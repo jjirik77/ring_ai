@@ -224,7 +224,7 @@
                         <div class="space-y-4 md:col-span-5">
                             <h1 class="text-2xl lg:text-3xl xl:text-4xl font-extrabold text-slate-900 tracking-tight leading-tight font-display">What is a Decision Threshold?</h1>
                             <p class="text-sm text-slate-600 leading-relaxed">
-                                AI models rarely think in pure black and white. Instead of a simple "yes" or "no", they calculate a <b>Probability Score</b> or confidence rating (e.g., <i>"This email has an 85% chance of being spam"</i>).
+                                AI models rarely think in pure black and white. Instead of a simple "yes" or "no", they give each item a <b>confidence score</b> from 0 to 1 (e.g., <i>"This email scores 0.85 for spam"</i>). A score is not the same as a probability: how often a 0.85 is really spam depends on how common spam is.
                             </p>
                             <p class="text-sm text-slate-600 leading-relaxed">
                                 To turn this numerical score into a real-world action, humans must define a <b>Decision Threshold</b>—the specific line where we choose to act.
@@ -244,12 +244,12 @@
                             <!-- Interactive Slider -->
                             <div class="space-y-3 bg-white p-4 md:p-5 rounded-xl border border-slate-200/60 shadow-sm">
                                 <div class="flex justify-between items-center">
-                                    <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Set Sensor Sensitivity</span>
-                                    <span id="brief-thresh-val" class="font-mono text-xs font-bold text-blue-600 bg-blue-50 border border-blue-100 px-2.5 py-0.5 rounded-md">50% Sensitivity</span>
+                                    <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Set the Alarm Threshold</span>
+                                    <span id="brief-thresh-val" class="font-mono text-xs font-bold text-blue-600 bg-blue-50 border border-blue-100 px-2.5 py-0.5 rounded-md">Threshold 50%</span>
                                 </div>
-                                <input type="range" id="brief-thresh-slider" min="0" max="100" value="50" oninput="updateBriefingSlider(this.value)" class="w-full h-2 bg-slate-100 rounded-lg appearance-none cursor-pointer focus:outline-none accent-blue-600" aria-label="Adjust School Smoke Sensor Sensitivity">
+                                <input type="range" id="brief-thresh-slider" min="0" max="100" value="50" oninput="updateBriefingSlider(this.value)" class="w-full h-2 bg-slate-100 rounded-lg appearance-none cursor-pointer focus:outline-none accent-blue-600" aria-label="Adjust the smoke alarm threshold">
                                 <div class="flex justify-between text-[9px] text-slate-400 font-bold uppercase tracking-wider px-0.5 font-mono">
-                                    <span>0% (Trigger on anything)</span>
+                                    <span>0% (Alarm on anything)</span>
                                     <span>100% (Strict fire only)</span>
                                 </div>
                             </div>
@@ -407,58 +407,58 @@
                     </div>
 
                     <!-- Performance Matrix Card (Compact) -->
-                    <div class="bg-slate-950 text-slate-100 p-4 rounded-2xl shadow-xl flex-1 flex flex-col min-h-0 border border-slate-800">
+                    <div class="bg-white text-slate-800 p-4 rounded-2xl shadow-sm flex-1 flex flex-col min-h-0 border border-slate-200">
                         <div class="flex justify-between items-center mb-3 shrink-0">
                             <h2 class="text-[9px] font-bold uppercase tracking-widest text-slate-500 font-display">Confusion Matrix</h2>
-                            <div class="text-[9px] text-slate-400 font-mono bg-slate-900 px-2 py-0.5 rounded border border-slate-800">N=50</div>
+                            <div class="text-[9px] text-slate-400 font-mono bg-slate-100 px-2 py-0.5 rounded border border-slate-200">N=50</div>
                         </div>
                         <!-- 2x2 Grid -->
-                        <div class="grid grid-cols-2 gap-2 mb-3 shrink-0">
-                            <div class="bg-slate-900/80 p-3 rounded-xl border border-slate-800 flex flex-col justify-center items-center transition-all duration-300 hover:border-slate-700" id="cell-tn">
-                                <div class="text-xl lg:text-2xl font-bold text-slate-300 font-mono leading-none mb-1" id="mat-tn">0</div>
+                        <div class="grid grid-cols-2 gap-2 mb-2 shrink-0">
+                            <div class="bg-slate-50 p-2 rounded-xl border border-slate-200 flex flex-col justify-center items-center transition-all duration-300 hover:border-slate-300" id="cell-tn">
+                                <div class="text-xl font-bold text-slate-700 font-mono leading-none mb-1" id="mat-tn">0</div>
                                 <div class="text-[8px] uppercase text-slate-400 tracking-wider">True Neg (TN)</div>
                             </div>
-                            <div class="bg-slate-900/80 p-3 rounded-xl border border-red-950/40 flex flex-col justify-center items-center transition-all duration-300 hover:border-red-900/40" id="cell-fp">
-                                <div class="text-xl lg:text-2xl font-bold text-red-400 font-mono leading-none mb-1" id="mat-fp">0</div>
-                                <div class="text-[8px] uppercase text-red-300 tracking-wider font-semibold">False Pos (FP)</div>
+                            <div class="bg-slate-50 p-2 rounded-xl border border-red-200 flex flex-col justify-center items-center transition-all duration-300 hover:border-red-300" id="cell-fp">
+                                <div class="text-xl font-bold text-red-600 font-mono leading-none mb-1" id="mat-fp">0</div>
+                                <div class="text-[8px] uppercase text-red-700 tracking-wider font-semibold">False Pos (FP)</div>
                             </div>
-                            <div class="bg-slate-900/80 p-3 rounded-xl border border-amber-950/40 flex flex-col justify-center items-center transition-all duration-300 hover:border-amber-900/40" id="cell-fn">
-                                <div class="text-xl lg:text-2xl font-bold text-amber-500 font-mono leading-none mb-1" id="mat-fn">0</div>
-                                <div class="text-[8px] uppercase text-amber-400 tracking-wider font-semibold">False Neg (FN)</div>
+                            <div class="bg-slate-50 p-2 rounded-xl border border-amber-200 flex flex-col justify-center items-center transition-all duration-300 hover:border-amber-300" id="cell-fn">
+                                <div class="text-xl font-bold text-amber-600 font-mono leading-none mb-1" id="mat-fn">0</div>
+                                <div class="text-[8px] uppercase text-amber-700 tracking-wider font-semibold">False Neg (FN)</div>
                             </div>
-                            <div class="bg-slate-900/80 p-3 rounded-xl border border-blue-950/40 flex flex-col justify-center items-center transition-all duration-300 hover:border-blue-900/40" id="cell-tp">
-                                <div class="text-xl lg:text-2xl font-bold text-blue-400 font-mono leading-none mb-1" id="mat-tp">0</div>
-                                <div class="text-[8px] uppercase text-blue-300 tracking-wider font-semibold">True Pos (TP)</div>
+                            <div class="bg-slate-50 p-2 rounded-xl border border-blue-200 flex flex-col justify-center items-center transition-all duration-300 hover:border-blue-300" id="cell-tp">
+                                <div class="text-xl font-bold text-blue-600 font-mono leading-none mb-1" id="mat-tp">0</div>
+                                <div class="text-[8px] uppercase text-blue-700 tracking-wider font-semibold">True Pos (TP)</div>
                             </div>
                         </div>
 
                         <!-- Derived Metrics -->
-                        <div class="flex-1 flex flex-col justify-end space-y-2 border-t border-slate-900 pt-3 min-h-0">
+                        <div class="flex-1 flex flex-col justify-end space-y-1.5 border-t border-slate-200 pt-3 min-h-0">
                             <div class="flex justify-between items-center group relative cursor-help" tabindex="0">
                                 <div class="flex items-center gap-1.5">
-                                    <div class="text-[9px] font-bold text-slate-400 uppercase tracking-widest text-blue-300 font-mono">Precision</div>
-                                    <div class="w-3 h-3 rounded-full bg-slate-900 text-slate-500 border border-slate-800 flex items-center justify-center text-[7px] font-bold font-mono">?</div>
+                                    <div class="text-[9px] font-bold text-slate-400 uppercase tracking-widest text-blue-700 font-mono">Precision</div>
+                                    <div class="w-3 h-3 rounded-full bg-slate-100 text-slate-500 border border-slate-200 flex items-center justify-center text-[7px] font-bold font-mono">?</div>
                                 </div>
-                                <div id="metric-precision" class="font-mono text-xs text-blue-300 font-bold">0.000</div>
-                                <div id="tooltip-precision" class="absolute bottom-full left-0 mb-2 w-48 bg-slate-900 text-white text-[10px] p-2.5 rounded-xl shadow-lg border border-slate-800 opacity-0 group-hover:opacity-100 group-focus:opacity-100 transition-opacity pointer-events-none z-10 leading-tight"></div>
+                                <div id="metric-precision" class="font-mono text-xs text-blue-700 font-bold">0.000</div>
+                                <div id="tooltip-precision" class="absolute bottom-full left-0 mb-2 w-48 bg-slate-900 text-white text-[10px] p-2.5 rounded-xl shadow-lg border border-slate-200 opacity-0 group-hover:opacity-100 group-focus:opacity-100 transition-opacity pointer-events-none z-10 leading-tight"></div>
                             </div>
                             
                             <div class="flex justify-between items-center group relative cursor-help" tabindex="0">
                                 <div class="flex items-center gap-1.5">
-                                    <div class="text-[9px] font-bold text-slate-400 uppercase tracking-widest text-amber-300 font-mono">Recall</div>
-                                    <div class="w-3 h-3 rounded-full bg-slate-900 text-slate-500 border border-slate-800 flex items-center justify-center text-[7px] font-bold font-mono">?</div>
+                                    <div class="text-[9px] font-bold text-slate-400 uppercase tracking-widest text-amber-700 font-mono">Recall</div>
+                                    <div class="w-3 h-3 rounded-full bg-slate-100 text-slate-500 border border-slate-200 flex items-center justify-center text-[7px] font-bold font-mono">?</div>
                                 </div>
-                                <div id="metric-recall" class="font-mono text-xs text-amber-300 font-bold">0.000</div>
-                                <div id="tooltip-recall" class="absolute bottom-full left-0 mb-2 w-48 bg-slate-900 text-white text-[10px] p-2.5 rounded-xl shadow-lg border border-slate-800 opacity-0 group-hover:opacity-100 group-focus:opacity-100 transition-opacity pointer-events-none z-10 leading-tight"></div>
+                                <div id="metric-recall" class="font-mono text-xs text-amber-700 font-bold">0.000</div>
+                                <div id="tooltip-recall" class="absolute bottom-full left-0 mb-2 w-48 bg-slate-900 text-white text-[10px] p-2.5 rounded-xl shadow-lg border border-slate-200 opacity-0 group-hover:opacity-100 group-focus:opacity-100 transition-opacity pointer-events-none z-10 leading-tight"></div>
                             </div>
 
-                            <div class="flex justify-between items-center pt-2.5 border-t border-slate-900 mt-1.5 group relative cursor-help" tabindex="0">
+                            <div class="flex justify-between items-center pt-2.5 border-t border-slate-200 mt-1.5 group relative cursor-help" tabindex="0">
                                 <div class="flex items-center gap-1.5">
-                                    <div class="text-[9px] font-bold text-slate-400 uppercase tracking-widest text-emerald-400 font-mono">Cost Score</div>
-                                    <div class="w-3 h-3 rounded-full bg-slate-900 text-slate-500 border border-slate-800 flex items-center justify-center text-[7px] font-bold font-mono">?</div>
+                                    <div class="text-[9px] font-bold text-slate-400 uppercase tracking-widest text-emerald-700 font-mono">Cost Score</div>
+                                    <div class="w-3 h-3 rounded-full bg-slate-100 text-slate-500 border border-slate-200 flex items-center justify-center text-[7px] font-bold font-mono">?</div>
                                 </div>
-                                <div id="metric-cost" class="font-mono text-sm font-bold text-emerald-400">0</div>
-                                <div id="tooltip-cost" class="absolute bottom-full left-0 mb-2 w-48 bg-slate-900 text-white text-[10px] p-2.5 rounded-xl shadow-lg border border-slate-800 opacity-0 group-hover:opacity-100 group-focus:opacity-100 transition-opacity pointer-events-none z-10 leading-tight"></div>
+                                <div id="metric-cost" class="font-mono text-sm font-bold text-emerald-700">0</div>
+                                <div id="tooltip-cost" class="absolute bottom-full left-0 mb-2 w-48 bg-slate-900 text-white text-[10px] p-2.5 rounded-xl shadow-lg border border-slate-200 opacity-0 group-hover:opacity-100 group-focus:opacity-100 transition-opacity pointer-events-none z-10 leading-tight"></div>
                             </div>
                         </div>
                     </div>
@@ -466,7 +466,7 @@
 
                 <!-- CENTER COLUMN: Histogram & Scenario Walkthrough -->
                 <div class="flex-1 flex flex-col gap-3 min-h-0 h-full">
-                    <div class="bg-white p-4 lg:p-6 rounded-2xl shadow-sm border border-slate-200/80 flex-1 flex flex-col min-h-0">
+                    <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 flex-1 flex flex-col min-h-0">
                         <div class="flex justify-between items-center mb-3 shrink-0">
                             <div>
                                 <span id="lab-scenario-badge" class="px-2 py-0.5 bg-blue-50 text-blue-600 border border-blue-100 rounded text-[8px] font-bold uppercase tracking-wider mb-1 inline-block font-mono">Scenario</span>
@@ -507,7 +507,7 @@
                                 <p id="mission-explanation" class="text-[11px] leading-relaxed text-slate-600"></p>
                                 
                                 <!-- Connection Map (Pipeline) -->
-                                <div class="flex flex-wrap md:flex-nowrap items-center justify-between gap-1.5 pt-3 border-t border-slate-100 text-[10px] font-medium text-slate-500 w-full overflow-x-auto no-scrollbar font-mono">
+                                <div class="hidden flex-wrap md:flex-nowrap items-center justify-between gap-1.5 pt-3 border-t border-slate-100 text-[10px] font-medium text-slate-500 w-full overflow-x-auto no-scrollbar font-mono">
                                     <div class="flex items-center gap-1 bg-slate-50 border border-slate-200/50 px-2.5 py-1 rounded-lg" id="conn-input">Inputs: -</div>
                                     <span class="text-slate-300 font-bold shrink-0">➔</span>
                                     <div class="flex items-center gap-1 bg-slate-50 border border-slate-200/50 px-2.5 py-1 rounded-lg" id="conn-dist">Dist: -</div>
@@ -526,7 +526,7 @@
                         </div>
 
                         <!-- Mirrored Histogram -->
-                        <div class="flex-1 relative min-h-[110px]" id="histogram-container">
+                        <div class="flex-1 relative min-h-[120px] overflow-hidden" id="histogram-container">
                             <div class="absolute top-2 left-2 text-[8px] font-bold text-slate-400 uppercase tracking-wider opacity-60 pointer-events-none font-mono">Actual Positives (TP/FN)</div>
                             <div class="absolute bottom-2 left-2 text-[8px] font-bold text-slate-400 uppercase tracking-wider opacity-60 pointer-events-none font-mono">Actual Negatives (TN/FP)</div>
                             <div class="h-full w-full relative" id="histogram">
@@ -610,19 +610,19 @@
                     </div>
 
                     <div class="quiz-question" id="q2">
-                        <p class="font-bold text-slate-800 text-sm mb-3 font-display">2. If an event is extremely rare (like a Base Rate of 1%), what is the most likely error the model will make?</p>
+                        <p class="font-bold text-slate-800 text-sm mb-3 font-display">2. A disease affects 1% of people. The threshold is set low enough to catch the sick patients. What will most of the flagged patients be?</p>
                         <div class="space-y-2">
                             <label class="quiz-option cursor-pointer block">
                                 <input type="radio" name="q2" value="wrong1" class="hidden">
-                                <div class="p-3 border border-slate-200 rounded-xl hover:bg-slate-50 transition-colors text-xs">It will classify everything as Positive.</div>
+                                <div class="p-3 border border-slate-200 rounded-xl hover:bg-slate-50 transition-colors text-xs">Mostly sick patients (True Positives).</div>
                             </label>
                             <label class="quiz-option cursor-pointer block">
                                 <input type="radio" name="q2" value="wrong2" class="hidden">
-                                <div class="p-3 border border-slate-200 rounded-xl hover:bg-slate-50 transition-colors text-xs">False Negatives (Missing the rare events).</div>
+                                <div class="p-3 border border-slate-200 rounded-xl hover:bg-slate-50 transition-colors text-xs">Mostly missed patients (False Negatives).</div>
                             </label>
                             <label class="quiz-option cursor-pointer block">
                                 <input type="radio" name="q2" value="correct" class="hidden">
-                                <div class="p-3 border border-slate-200 rounded-xl hover:bg-slate-50 transition-colors text-xs">False Positives (Flagging safe items by accident simply because there are so many of them).</div>
+                                <div class="p-3 border border-slate-200 rounded-xl hover:bg-slate-50 transition-colors text-xs">Mostly healthy patients flagged by mistake (False Positives).</div>
                             </label>
                         </div>
                         <div class="feedback mt-2 text-xs hidden px-1 font-medium"></div>
@@ -653,7 +653,7 @@
             const title = document.getElementById('brief-feedback-title');
             const desc = document.getElementById('brief-feedback-desc');
 
-            if (vSpan) vSpan.innerText = `${val}% Sensitivity`;
+            if (vSpan) vSpan.innerText = `Threshold ${val}%`;
 
             if (val < 25) {
                 if (card) {
@@ -664,7 +664,7 @@
                     title.className = "font-bold text-xs text-red-950";
                     title.innerText = "Extremely Sensitive Setting";
                 }
-                if (desc) desc.innerText = "The cafeteria alarm triggers if anyone sprays deodorant or makes toast. Zero fires are missed (High Recall), but constant false alarms (High False Positives) will make students stand in the cold rain!";
+                if (desc) desc.innerText = "The cafeteria alarm triggers if anyone sprays deodorant or makes toast. Almost no fires are missed (high recall), but constant false alarms (many False Positives) will make students stand in the cold rain!";
             } else if (val >= 25 && val <= 75) {
                 if (card) {
                     card.className = "mt-4 p-3 rounded-xl border border-blue-200 bg-blue-50/50 flex gap-3 items-start transition-all duration-200 shadow-sm";
@@ -684,7 +684,7 @@
                     title.className = "font-bold text-xs text-amber-950";
                     title.innerText = "Conservative Setting";
                 }
-                if (desc) desc.innerText = "The alarm only triggers if half the school is already engulfed in thick smoke. Zero false alarms (High Precision), but a real fire might destroy the school before you notice it (Dangerous False Negatives)!";
+                if (desc) desc.innerText = "The alarm only triggers if half the school is already engulfed in thick smoke. Very few false alarms (high precision), but a real fire might destroy the school before you notice it (Dangerous False Negatives)!";
             }
         }
 
@@ -772,11 +772,11 @@
             if (focus === 'precision') {
                 btnP.className = "px-4 py-2.5 rounded-xl text-xs md:text-sm font-black border border-blue-600 bg-blue-600 text-white shadow-sm focus:outline-none";
                 seesaw.style.transform = "rotate(-12deg)";
-                expl.innerHTML = "🎯 <b>High Precision (Strict Policy)</b>: We prioritize high confidence. We only sound the alarm if we are 100% sure. <b>Result</b>: Zero False Positives (no false alarms), but we will miss a few small fires (high False Negatives).";
+                expl.innerHTML = "🎯 <b>High Precision (Strict Policy)</b>: We prioritize high confidence. We only sound the alarm when the evidence is strong. <b>Result</b>: few False Positives (false alarms), but we miss more small fires (more False Negatives).";
             } else if (focus === 'recall') {
                 btnR.className = "px-4 py-2.5 rounded-xl text-xs md:text-sm font-black border border-amber-500 bg-amber-500 text-white shadow-sm focus:outline-none";
                 seesaw.style.transform = "rotate(12deg)";
-                expl.innerHTML = "📢 <b>High Recall (Sensitive Policy)</b>: We prioritize total safety. We catch every single real fire. <b>Result</b>: Zero False Negatives (no missed fires), but we trigger massive False Positives (annoying false alarms).";
+                expl.innerHTML = "📢 <b>High Recall (Sensitive Policy)</b>: We prioritize safety. We catch almost every real fire. <b>Result</b>: few False Negatives (missed fires), but many more False Positives (annoying false alarms).";
             } else {
                 btnB.className = "px-4 py-2.5 rounded-xl text-xs md:text-sm font-black border border-slate-700 bg-slate-700 text-white shadow-sm focus:outline-none";
                 seesaw.style.transform = "rotate(0deg)";
@@ -856,7 +856,7 @@
             },
             {
                 title: "Measure the Impact 💥",
-                content: "Watch the <b>Cost Score</b>. In different scenarios, mistakes have different real-world consequences. Blocking a real email is annoying (-10 pts), but missing a sick patient is dangerous (-50 pts). Can you find the optimal threshold for each scenario?"
+                content: "Watch the <b>Cost Score</b>. In different scenarios, mistakes have different real-world consequences. Blocking a real email costs -10 pts. Missing a sick patient costs -100 pts. Can you find the best threshold for each scenario?"
             }
         ];
 
@@ -941,21 +941,21 @@
                 insightFN: "Critical Risk: You are missing sick patients. You likely need a lower threshold.",
                 precDesc: "Out of all patients flagged as SICK, how many actually had the disease?",
                 recDesc: "Out of ALL the truly SICK patients, what percentage did we catch?",
-                costDesc: "<b>Penalty Scale:</b><br/>True Positive = +10<br/>False Positive (Stress/Test) = -2<br/>False Negative (Missed Disease) = -50",
-                costCalc: (tp, fp, tn, fn) => (tp * 10) + (fp * -2) + (fn * -50),
+                costDesc: "<b>Penalty Scale:</b><br/>True Positive = +10<br/>False Positive (Follow-up Test) = -1<br/>False Negative (Missed Disease) = -100",
+                costCalc: (tp, fp, tn, fn) => (tp * 10) + (fp * -1) + (fn * -100),
                 icon: '<svg class="w-3 h-3 md:w-3.5 md:h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="8.5" cy="7" r="4"></circle><path d="M19 11h6m-3-3v6"></path></svg>',
                 footer: `
                     <div class="bg-white p-3 md:p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-center h-full">
                         <h4 class="font-bold text-slate-800 text-xs md:text-sm mb-1 leading-tight">Goal: Save Lives</h4>
-                        <p class="text-[10px] md:text-xs text-slate-600 leading-snug">Missing a diagnosis (False Negative) is much worse than a false alarm. We set a <b>low</b> threshold.</p>
+                        <p class="text-[10px] md:text-xs text-slate-600 leading-snug">Missing a diagnosis (False Negative) is much worse than a false alarm, so the threshold goes <b>lower</b>.</p>
                     </div>
                     <div class="bg-white p-3 md:p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-center h-full">
                         <h4 class="font-bold text-slate-800 text-xs md:text-sm mb-1 leading-tight">Screening Step</h4>
-                        <p class="text-[10px] md:text-xs text-slate-600 leading-snug">Screening tests catch everyone who *might* be sick. We accept error to ensure we don't miss anyone.</p>
+                        <p class="text-[10px] md:text-xs text-slate-600 leading-snug">Screening tests try to catch everyone who <i>might</i> be sick. We accept error to ensure we don't miss anyone.</p>
                     </div>
                     <div class="bg-white p-3 md:p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-center h-full">
-                        <h4 class="font-bold text-slate-800 text-xs md:text-sm mb-1 leading-tight">Base Rate Fallacy</h4>
-                        <p class="text-[10px] md:text-xs text-slate-600 leading-snug">Because diseases are rare, an accurate test will still produce many False Positives. Look at the matrix!</p>
+                        <h4 class="font-bold text-slate-800 text-xs md:text-sm mb-1 leading-tight">Rare Disease, Low Precision</h4>
+                        <p class="text-[10px] md:text-xs text-slate-600 leading-snug">When a disease is rare, most flagged patients can still be healthy. Look at the matrix!</p>
                     </div>
                 `
             }
@@ -1009,11 +1009,11 @@
                     prob: "Recall = 1.000, Score drops"
                 },
                 {
-                    title: "Mission 3: Base Rate Fallacy (Rare Spam)",
+                    title: "Mission 3: Rare Spam, Low Precision",
                     shortTitle: "Rare Spam (2%)",
                     prevalence: 2,
                     threshold: 50,
-                    explanation: "Keep <b>Threshold at 50%</b> but lower <b>Prevalence to 2%</b>. Look at the histogram: the bottom half (Actual Negatives) is massive, while the top half (Actual Positives) has almost vanished! Because spam is so rare, even a balanced threshold produces more False Positives (accidental blocks) than True Positives! This is the <b>Base Rate Fallacy</b>.",
+                    explanation: "Keep <b>Threshold at 50%</b> but lower <b>Prevalence to 2%</b>. Look at the histogram: the bottom half (Actual Negatives) is massive, while the top half (Actual Positives) has almost vanished! Because spam is so rare, even a balanced threshold produces more False Positives (accidental blocks) than True Positives, so <b>precision drops</b>. Ignoring how rare something is when judging a flag is called the <b>base rate fallacy</b>.",
                     highlights: ['metric-precision', 'mat-fp', 'histogram-container'],
                     inputs: "2% Prev, 0.50 Thresh",
                     dist: "Huge negative curve",
@@ -1023,23 +1023,23 @@
             ],
             medical: [
                 {
-                    title: "Mission 1: Maximize Recall (Low Threshold)",
-                    shortTitle: "Low Threshold",
+                    title: "Mission 1: Maximize Recall (Lower Threshold)",
+                    shortTitle: "Lower Threshold",
                     prevalence: 5,
-                    threshold: 20,
-                    explanation: "Set <b>Prevalence to 5%</b> and <b>Threshold to 20% (0.20)</b>. In medicine, a missed diagnosis is extremely dangerous. Shifting the threshold line left captures almost all sick patients (<b>Recall reaches 1.000</b>). We accept more False Positives (healthy patients flagged) to avoid the severe -50 point missed disease penalty!",
+                    threshold: 40,
+                    explanation: "Set <b>Prevalence to 5%</b> and <b>Threshold to 40% (0.40)</b>. In medicine, a missed diagnosis is very dangerous. Moving the line left catches every sick patient (<b>Recall = 1.000</b>). We accept more False Positives (healthy patients sent for a follow-up test) to avoid the -100 point missed-disease penalty.",
                     highlights: ['mat-fn', 'metric-recall', 'metric-cost'],
-                    inputs: "5% Prev, 0.20 Thresh",
+                    inputs: "5% Prev, 0.40 Thresh",
                     dist: "Threshold line cut left",
                     matrix: "FN = 0 (No missed diseases)",
-                    prob: "Recall = 1.000, Cost protected"
+                    prob: "Recall = 1.000, score stays positive"
                 },
                 {
                     title: "Mission 2: Conservative Diagnostics (High Threshold)",
                     shortTitle: "High Threshold",
                     prevalence: 5,
                     threshold: 75,
-                    explanation: "Raise <b>Threshold to 75% (0.75)</b>. Shifting the line right ensures we only flag patients who are definitely sick. While this reduces patient anxiety from false alarms (False Positives drop to 0), it creates critical <b>False Negatives</b>. Missing sick patients triggers the devastating -50 penalty, plunging our Cost Score.",
+                    explanation: "Raise <b>Threshold to 75% (0.75)</b>. Shifting the line right means we only flag patients with very high scores. This cuts false alarms (False Positives drop to 0), but it creates <b>False Negatives</b>. Missing a sick patient triggers the -100 penalty, and the score plunges.",
                     highlights: ['mat-fn', 'metric-cost', 'threshold-line'],
                     inputs: "5% Prev, 0.75 Thresh",
                     dist: "Threshold line cut right",
@@ -1051,7 +1051,7 @@
                     shortTitle: "Rare Outbreak (1%)",
                     prevalence: 1,
                     threshold: 30,
-                    explanation: "Set <b>Prevalence to 1%</b> and <b>Threshold to 30% (0.30)</b>. When a disease is extremely rare, mass-screening healthy populations produces a massive percentage of False Positives compared to actual positive cases. Even with an accurate test, the sheer number of healthy people means most flags are false alarms.",
+                    explanation: "Set <b>Prevalence to 1%</b> and <b>Threshold to 30% (0.30)</b>. When a disease is extremely rare, mass-screening healthy populations produces a massive percentage of False Positives compared to actual positive cases. Because healthy people far outnumber sick people, most flags are false alarms.",
                     highlights: ['grid-container', 'mat-fp', 'metric-precision'],
                     inputs: "1% Prev, 0.30 Thresh",
                     dist: "Extremely thin positive curve",
@@ -1202,12 +1202,16 @@
             const baseRate = parseInt(elBaserate.value) / 100;
             data = [];
             // N = 50 Items
-            for (let i = 0; i < 50; i++) {
-                const isPositive = Math.random() < baseRate;
-                let prob = isPositive ? gaussianRandom(0.70, 0.15) : gaussianRandom(0.30, 0.15);
-                prob = Math.max(0.00, Math.min(1.00, prob));
-                data.push({ id: i + 1, isPositive, prob });
-            }
+            // Fixed counts so every run of a mission gives the same result
+            const nPos = Math.max(1, Math.round(50 * baseRate));
+            const items = [];
+            const spread = (n, mean) => Array.from({ length: n }, (_, k) => Math.max(0, Math.min(1, mean + 0.15 * invNorm((k + 0.5) / n))));
+            spread(nPos, 0.70).forEach(prob => items.push({ isPositive: true, prob }));
+            spread(50 - nPos, 0.30).forEach(prob => items.push({ isPositive: false, prob }));
+            let seed = 7;
+            const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+            for (let k = items.length - 1; k > 0; k--) { const r = Math.floor(rnd() * (k + 1)); [items[k], items[r]] = [items[r], items[k]]; }
+            items.forEach((it, i) => data.push({ id: i + 1, isPositive: it.isPositive, prob: it.prob }));
             updateUI(true);
         }
 
@@ -1302,8 +1306,8 @@
             matrix.fn.innerText = stats.fn;
             matrix.tp.innerText = stats.tp;
             
-            const precisionVal = (stats.tp / (stats.tp + stats.fp) || 0).toFixed(3);
-            const recallVal = (stats.tp / (stats.tp + stats.fn) || 0).toFixed(3);
+            const precisionVal = (stats.tp + stats.fp) ? (stats.tp / (stats.tp + stats.fp)).toFixed(3) : 'n/a';
+            const recallVal = (stats.tp + stats.fn) ? (stats.tp / (stats.tp + stats.fn)).toFixed(3) : 'n/a';
             matrix.precision.innerText = precisionVal;
             matrix.recall.innerText = recallVal;
 
@@ -1388,6 +1392,19 @@
             elHistogram.appendChild(wrapper);
         }
 
+        function invNorm(p) {
+            // Acklam's approximation of the inverse normal CDF
+            const a = [-39.6968302866538, 220.946098424521, -275.928510446969, 138.357751867269, -30.6647980661472, 2.50662827745924];
+            const b = [-54.4760987982241, 161.585836858041, -155.698979859887, 66.8013118877197, -13.2806815528857];
+            const c = [-0.00778489400243029, -0.322396458041136, -2.40075827716184, -2.54973253934373, 4.37466414146497, 2.93816398269878];
+            const d = [0.00778469570904146, 0.32246712907004, 2.445134137143, 3.75440866190742];
+            const pl = 0.02425;
+            if (p < pl) { const q = Math.sqrt(-2 * Math.log(p)); return (((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5]) / ((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1); }
+            if (p > 1 - pl) { const q = Math.sqrt(-2 * Math.log(1 - p)); return -(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5]) / ((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1); }
+            const q = p - 0.5, r = q * q;
+            return (((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q / (((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1);
+        }
+
         function gaussianRandom(mean = 0, stdev = 1) {
             const u = 1 - Math.random(), v = Math.random();
             const z = Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
@@ -1408,11 +1425,15 @@
                     return;
                 }
                 
+                const why = {
+                    q1: "A lower threshold catches more sick patients (higher recall). The price is more false alarms, which is acceptable when a miss is far worse.",
+                    q2: "Healthy people far outnumber sick people, so even a small share of them flagged adds up to more False Positives than True Positives. Precision drops."
+                }[qId];
                 if (qObj.value === 'correct') {
-                    feedbackDiv.innerText = "✅ Correct! Excellent understanding.";
+                    feedbackDiv.innerText = "✅ Correct. " + why;
                     feedbackDiv.className = "feedback mt-1.5 text-xs font-bold text-emerald-600 px-1";
                 } else {
-                    feedbackDiv.innerText = "❌ Not quite. Review the scenario explanations again.";
+                    feedbackDiv.innerText = "❌ Not quite. " + why;
                     feedbackDiv.className = "feedback mt-1.5 text-xs font-bold text-red-500 px-1";
                 }
             };

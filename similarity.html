@@ -400,7 +400,7 @@
                 
                 <p>In Machine Learning, data (like words, images, or user preferences) is turned into <strong>vectors</strong>—mathematical arrows pointing in specific directions. <strong>Cosine similarity</strong> is a tool from trigonometry that measures the angle between two vectors.</p>
                 
-                <p>Why do we care about the angle? Because in AI, <em>direction is meaning</em>. Cosine similarity allows a computer to see if two concepts point in the same direction, completely ignoring how "long" the vectors are (their magnitude). If they point the same way, they mean the same thing!</p>
+                <p>Why do we care about the angle? Because in AI, <em>direction is meaning</em>. Cosine similarity allows a computer to see if two concepts point in the same direction, completely ignoring how "long" the vectors are (their magnitude). If they point the same way, the computer treats them as similar in meaning.</p>
             </div>
             
             <div style="text-align: center; margin-top: 2rem;">
@@ -432,7 +432,7 @@
             <div class="options-grid" data-q="q1">
                 <button class="opt-btn" data-correct="true" data-exp="Correct! An angle of 0° means a cosine similarity of 1. They point exactly the same way, so they have high similarity.">High similarity</button>
                 <button class="opt-btn" data-correct="false" data-exp="Incorrect. Look at the direction. They point exactly the same way!">No similarity</button>
-                <button class="opt-btn" data-correct="false" data-exp="Incorrect. Opposite meaning would require them pointing away from each other.">Opposite meaning</button>
+                <button class="opt-btn" data-correct="false" data-exp="Opposite directions would mean pointing away from each other.">Opposite direction</button>
             </div>
             <div class="feedback" id="q1-feedback"></div>
         </div>
@@ -456,11 +456,11 @@
                     <rect x="40" y="100" width="20" height="20" fill="none" stroke="var(--text-muted)" stroke-width="2" />
                 </svg>
             </div>
-            <p>The angle here is exactly 90°. They share absolutely no direction.</p>
+            <p>The angle here is exactly 90°. How similar are their directions?</p>
             <div class="options-grid" data-q="q2">
-                <button class="opt-btn" data-correct="false" data-exp="Incorrect. They don't point in the same direction at all.">High similarity</button>
-                <button class="opt-btn" data-correct="true" data-exp="Correct! A 90° angle means a cosine similarity of 0. They are completely unrelated (orthogonal).">No similarity</button>
-                <button class="opt-btn" data-correct="false" data-exp="Incorrect. Opposite meaning would be a 180° angle.">Opposite meaning</button>
+                <button class="opt-btn" data-correct="false" data-exp="They do not point in the same direction at all.">High similarity</button>
+                <button class="opt-btn" data-correct="true" data-exp="A 90° angle gives a cosine similarity of 0. The vectors share no direction (they are orthogonal).">No similarity</button>
+                <button class="opt-btn" data-correct="false" data-exp="Opposite directions would be a 180° angle.">Opposite direction</button>
             </div>
             <div class="feedback" id="q2-feedback"></div>
         </div>
@@ -484,11 +484,11 @@
                     <path d="M 80 50 A 20 20 0 0 1 120 50" fill="none" stroke="var(--text-muted)" stroke-width="2" stroke-dasharray="4,4" />
                 </svg>
             </div>
-            <p>The angle is 180°. They are completely turning their backs on each other.</p>
+            <p>The angle is 180°. How similar are their directions?</p>
             <div class="options-grid" data-q="q3">
-                <button class="opt-btn" data-correct="false" data-exp="Incorrect. They are pointing in totally conflicting directions.">High similarity</button>
-                <button class="opt-btn" data-correct="false" data-exp="Incorrect. While they aren't similar, 'no similarity' usually means 90°. These actively oppose each other.">No similarity</button>
-                <button class="opt-btn" data-correct="true" data-exp="Correct! A 180° angle means a cosine similarity of -1. They represent complete opposites.">Opposite meaning</button>
+                <button class="opt-btn" data-correct="false" data-exp="They point in opposite directions.">High similarity</button>
+                <button class="opt-btn" data-correct="false" data-exp="'No similarity' means 90°. These point in exactly opposite directions.">No similarity</button>
+                <button class="opt-btn" data-correct="true" data-exp="A 180° angle gives a cosine similarity of -1: exactly opposite directions. Note: in real AI word vectors, opposite words like hot and cold usually score fairly high, because they show up in similar sentences.">Opposite direction</button>
             </div>
             <div class="feedback" id="q3-feedback"></div>
         </div>
@@ -502,19 +502,19 @@
             <h3>Question 4</h3>
             <p>Which pair of phrases would an AI assign a <strong>higher</strong> cosine similarity score?</p>
             <div class="options-grid" data-q="q4">
-                <button class="opt-btn" data-correct="false" data-exp="Incorrect. While they are both greetings, they use entirely different words. Their vectors will be somewhat similar, but not the highest.">"Good morning!" and "Hello world!"</button>
-                <button class="opt-btn" data-correct="true" data-exp="Correct! These share the exact same root meaning and words. Their vectors will point in nearly the exact same direction (close to 0° angle).">"Good morning!" and "Good morning!!"</button>
+                <button class="opt-btn" data-correct="false" data-exp="Both are greetings, so their vectors are somewhat similar, but not as close as two copies of the same phrase.">"Good morning!" and "Hello world!"</button>
+                <button class="opt-btn" data-correct="true" data-exp="These share the same words and meaning, so their vectors point in nearly the same direction (close to a 0° angle).">"Good morning!" and "Good morning!!"</button>
             </div>
             <div class="feedback" id="q4-feedback"></div>
         </div>
 
         <div class="card" id="q5-container">
             <h3>Question 5</h3>
-            <p>Consider the phrases <em>"Bank of a river"</em> and <em>"Bank account balance"</em>. They share the word "Bank". In a smart modern AI, what should their cosine similarity be?</p>
+            <p>Compare two pairs: <em>"Bank account balance"</em> with <em>"Bank loan interest"</em>, and <em>"Bank account balance"</em> with <em>"Bank of a river"</em>. All of them share the word "bank". How would a modern AI score the river pair?</p>
             <div class="options-grid" data-q="q5">
-                <button class="opt-btn" data-correct="false" data-exp="Incorrect. An old, dumb system might think they are identical because of the word 'Bank', but a smart AI looks at meaning.">High (near 1)</button>
-                <button class="opt-btn" data-correct="true" data-exp="Correct! Even though they share a word, their context and meaning are entirely different. They point in different conceptual directions.">Low (near 0)</button>
-                <button class="opt-btn" data-correct="false" data-exp="Incorrect. They aren't exact opposites (like hot and cold), they are just unrelated.">Opposite (near -1)</button>
+                <button class="opt-btn" data-correct="false" data-exp="An old word-matching system might, because of the shared word. A modern AI reads the context, so the river meaning pulls the vectors apart.">Higher than the money pair</button>
+                <button class="opt-btn" data-correct="true" data-exp="A modern AI reads context, so the river sentence points in a different direction from the money sentences. Its score is lower, though usually still above 0, because real text vectors rarely point in opposite directions.">Lower than the money pair</button>
+                <button class="opt-btn" data-correct="false" data-exp="Real text vectors almost never reach -1. Even unrelated sentences usually score a little above 0.">Exactly -1 (opposite)</button>
             </div>
             <div class="feedback" id="q5-feedback"></div>
         </div>
@@ -528,9 +528,9 @@
             <h3>Question 6</h3>
             <p>What property of a vector does cosine similarity primarily <strong>ignore</strong>?</p>
             <div class="options-grid" data-q="q6">
-                <button class="opt-btn" data-correct="true" data-exp="Correct! It ignores magnitude (length). Whether a document says 'Happy' once or 100 times, the direction of the emotion is the same.">Magnitude (length)</button>
-                <button class="opt-btn" data-correct="false" data-exp="Incorrect. Angle is exactly what cosine similarity measures!">Angle</button>
-                <button class="opt-btn" data-correct="false" data-exp="Incorrect. Direction is essentially what the angle represents.">Direction</button>
+                <button class="opt-btn" data-correct="true" data-exp="It ignores magnitude (length). Whether a document says 'happy' once or 100 times, the direction stays the same.">Magnitude (length)</button>
+                <button class="opt-btn" data-correct="false" data-exp="Angle is exactly what cosine similarity measures.">Angle</button>
+                <button class="opt-btn" data-correct="false" data-exp="Direction is what the angle represents.">Direction</button>
             </div>
             <div class="feedback" id="q6-feedback"></div>
         </div>
@@ -539,9 +539,9 @@
             <h3>Question 7</h3>
             <p>If you calculate the cosine similarity between two word vectors and the result is <strong>0</strong>, what does this tell you about their angles and meaning?</p>
             <div class="options-grid" data-q="q7">
-                <button class="opt-btn" data-correct="false" data-exp="Incorrect. A value near 1 indicates strong similarity (0° angle).">They mean the same thing.</button>
-                <button class="opt-btn" data-correct="true" data-exp="Correct! A value of 0 means the angle is 90°. They are completely unrelated conceptually.">They have little to no similarity.</button>
-                <button class="opt-btn" data-correct="false" data-exp="Incorrect. A value near -1 indicates opposite meaning (180° angle).">They have opposite meanings.</button>
+                <button class="opt-btn" data-correct="false" data-exp="A value near 1 means strong similarity (0° angle).">They mean the same thing.</button>
+                <button class="opt-btn" data-correct="true" data-exp="A value of 0 means the angle is 90°. The vectors share no direction.">They have little to no similarity.</button>
+                <button class="opt-btn" data-correct="false" data-exp="A value near -1 means opposite directions (180° angle).">They point in opposite directions.</button>
             </div>
             <div class="feedback" id="q7-feedback"></div>
         </div>
@@ -570,8 +570,8 @@
                 <li><strong>Cosine Similarity</strong> uses the angle between vectors to measure similarity.</li>
                 <li>It ignores <strong>magnitude</strong> (how long the vector is).</li>
                 <li>Values near <strong>1</strong> (0° angle) = Strong similarity / Same meaning.</li>
-                <li>Values near <strong>0</strong> (90° angle) = No similarity / Unrelated.</li>
-                <li>Values near <strong>-1</strong> (180° angle) = Opposite direction / Conflicting meaning.</li>
+                <li>Values near <strong>0</strong> (90° angle) = No shared direction.</li>
+                <li>Values near <strong>-1</strong> (180° angle) = Opposite direction. Real text vectors rarely go below 0, and opposite words like hot and cold often score high.</li>
             </ul>
         </section>
     </div>
@@ -673,8 +673,9 @@
                 group.dataset.answered = 'true';
 
                 const isCorrect = this.getAttribute('data-correct') === 'true';
-                const explanationText = this.getAttribute('data-exp');
+                const explanationText = this.getAttribute('data-exp').replace(/^(Correct!|Incorrect\.)\s*/, '');
                 const feedbackDiv = group.nextElementSibling;
+                feedbackDiv.style.display = '';
 
                 // Disable all buttons in this group & style them
                 buttons.forEach(b => {
