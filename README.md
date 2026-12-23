@@ -30,7 +30,7 @@ RING AI (Region Investing in Next Generation): hands-on AI labs for high school 
 
 The bonus cybersecurity lab, Night Shift, now lives in [Cybersecurity Labs](https://jjirik77.github.io/cyber_labs/night_shift.html).
 
-Old addresses still work: `index.html` opens the Teaching Library, `similarity.html` opens VectorVerse and `ai_technology.html` opens AI Spotter.
+`index.html` opens the Teaching Library, where every lab is listed.
 
 ## How to use
 
