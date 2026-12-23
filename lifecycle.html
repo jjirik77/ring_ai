@@ -1,1730 +1,883 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI Lifecycle Challenge</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            /* Light/Professional Blue Palette (mimicking educational quick judge) */
-            --bg: #EAEFF6;               /* Light slate-blue backdrop */
-            --panel: #FFFFFF;            /* Pure white main layout board */
-            --elevated: #F8FAFC;         /* Soft grey-white for tiles */
-            --elevated-hover: #F1F5F9;   /* Sleek card hover shading */
-            --border: #CBD5E1;           /* Fine separation border */
-            --border-active: #2563EB;    /* Prominent Blue Border on focus */
-            
-            --accent: #2563EB;           /* Vivid Royal Blue (screenshot core) */
-            --accent-glow: rgba(37, 99, 235, 0.15);
-            
-            --design: #8B5CF6;           /* Indigo-purple for design stage */
-            --design-glow: rgba(139, 92, 246, 0.2);
-            
-            --develop: #0284C7;          /* Classic Teal-blue for development */
-            --develop-glow: rgba(2, 132, 199, 0.25);
-            
-            --deploy: #059669;           /* Forest Green for staging */
-            --deploy-glow: rgba(5, 150, 105, 0.2);
-            
-            --success: #059669;
-            --warning: #D97706;
-            --error: #DC2626;
-            
-            --text-pri: #0F172A;         /* Slate deep blue-black for readable text */
-            --text-sec: #334155;         /* Medium slate grey for paragraphs */
-            --text-muted: #64748B;       /* Low-contrast details */
-            
-            --shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
-            --shadow-lg: 0 10px 25px rgba(15, 23, 42, 0.08);
-        }
-
-        * { 
-            box-sizing: border-box; 
-            margin: 0; 
-            padding: 0; 
-            transition: background-color 0.2s, border-color 0.2s;
-        }
-
-        /* Custom Scrollbars */
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: var(--bg);
-        }
-        ::-webkit-scrollbar-thumb {
-            background: var(--border);
-            border-radius: 4px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: var(--accent);
-        }
-
-        body {
-            background-color: var(--bg);
-            background-image: 
-                radial-gradient(circle at 10% 20%, rgba(37, 99, 235, 0.04) 0%, transparent 40%),
-                radial-gradient(circle at 90% 80%, rgba(37, 99, 235, 0.03) 0%, transparent 40%);
-            color: var(--text-pri);
-            font-family: 'Inter', sans-serif;
-            line-height: 1.5;
-            overflow: hidden;
-            height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 16px;
-        }
-
-        /* Outer Frame styled perfectly like the screenshot */
-        .window-frame {
-            width: 100%;
-            max-width: 680px; /* Centered compact container */
-            height: 610px;    /* Compact height scaling gracefully to avoid scrolling */
-            background: var(--panel);
-            border: 4px solid #2563EB; /* Bold blue border */
-            border-radius: 14px;
-            box-shadow: 0 10px 25px -5px rgba(37, 99, 235, 0.15), 0 20px 45px rgba(15, 23, 42, 0.14); /* Clean shadows */
-            overflow: hidden;
-            display: flex;
-            flex-direction: column;
-            animation: frameEnter 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-            position: relative;
-        }
-
-        @keyframes frameEnter {
-            from { opacity: 0; transform: scale(0.97) translateY(15px); }
-            to { opacity: 1; transform: scale(1) translateY(0); }
-        }
-
-        /* Top Title Bar */
-        .window-header {
-            background: #FFFFFF;
-            border-bottom: 2px solid #E2E8F0;
-            padding: 10px 20px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            flex-shrink: 0;
-        }
-
-        .window-controls {
-            display: flex; gap: 8px;
-        }
-
-        .window-dot {
-            width: 12px; height: 12px; border-radius: 50%;
-        }
-        .window-dot.red { background: #FF5F56; }
-        .window-dot.yellow { background: #FFBD2E; }
-        .window-dot.green { background: #27C93F; }
-
-        .window-title {
-            font-family: 'Space Grotesk', sans-serif;
-            font-size: 13px; font-weight: 700; color: var(--text-sec);
-            text-transform: uppercase; letter-spacing: 1.5px;
-            display: flex; align-items: center; gap: 8px;
-        }
-
-        .window-title svg {
-            color: var(--accent);
-            animation: pulse-slow 2s infinite ease-in-out;
-        }
-
-        .audio-toggle {
-            background: #F1F5F9;
-            border: 1px solid #CBD5E1;
-            padding: 6px 14px;
-            border-radius: 8px;
-            color: var(--text-sec);
-            font-size: 11px;
-            font-weight: 600;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            cursor: pointer;
-        }
-        .audio-toggle:hover {
-            color: var(--text-pri);
-            border-color: var(--accent);
-            background: #E2E8F0;
-        }
-
-        /* Interior Layout */
-        .window-content {
-            padding: 14px 20px; 
-            flex-grow: 1; 
-            overflow: hidden;
-            display: flex; 
-            flex-direction: column; 
-            position: relative;
-            background-color: #FFFFFF;
-            background-image: radial-gradient(#E2E8F0 1.2px, transparent 1.2px);
-            background-size: 24px 24px;
-            background-position: center;
-        }
-
-        h1, h2, h3, h4, .heading-font {
-            font-family: 'Space Grotesk', sans-serif; 
-            font-weight: 700;
-            letter-spacing: -0.5px;
-        }
-
-        button {
-            cursor: pointer; 
-            border: none; 
-            border-radius: 8px;
-            font-family: inherit; 
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-        }
-
-        /* Glowing System Progress Rail */
-        .progress-rail {
-            display: flex; 
-            width: 100%; 
-            max-width: 900px;
-            margin: 0 auto 12px; 
-            justify-content: space-between; 
-            flex-shrink: 0;
-            gap: 12px;
-        }
-
-        .stage-track {
-            flex: 1; 
-            text-align: center; 
-            position: relative;
-        }
-
-        .stage-label {
-            font-size: 8.5px; 
-            font-weight: 800; 
-            letter-spacing: 1.2px;
-            margin-bottom: 4px; 
-            color: var(--text-sec);
-            text-transform: uppercase;
-        }
-
-        .stage-bar {
-            height: 6px; 
-            background: #E2E8F0; 
-            margin: 0;
-            border-radius: 10px; 
-            position: relative;
-            box-shadow: inset 0 1px 2px rgba(0,0,0,0.05);
-            border: 1px solid rgba(0, 0, 0, 0.05);
-            transition: all 0.4s ease;
-        }
-
-        .stage-bar.active { 
-            background: var(--accent); 
-            box-shadow: 0 0 12px var(--accent-glow);
-        }
-        .stage-bar.design.complete { 
-            background: var(--design); 
-            box-shadow: 0 0 12px var(--design-glow);
-        }
-        .stage-bar.develop.complete { 
-            background: var(--develop); 
-            box-shadow: 0 0 12px var(--develop-glow);
-        }
-        .stage-bar.deploy.complete { 
-            background: var(--deploy); 
-            box-shadow: 0 0 12px var(--deploy-glow);
-        }
-
-        .sub-dots {
-            display: flex; 
-            justify-content: center; 
-            gap: 12px; 
-            margin-top: 8px;
-        }
-
-        .dot {
-            width: 8px; 
-            height: 8px; 
-            border-radius: 50%; 
-            background: #E2E8F0;
-            border: 1px solid var(--border);
-            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            position: relative;
-        }
-
-        .dot.active { 
-            background: var(--accent); 
-            transform: scale(1.4); 
-            box-shadow: 0 0 10px var(--accent-glow);
-            border-color: #93C5FD;
-        }
-        .dot.filled { 
-            background: var(--text-sec); 
-            border-color: var(--text-sec);
-        }
-
-        /* Layout Columns */
-        .app-container {
-            width: 100%; 
-            display: flex; 
-            gap: 24px; 
-            flex-grow: 1; 
-            min-height: 0;
-        }
-
-        .main-content {
-            flex: 1; 
-            display: flex; 
-            flex-direction: column; 
-            min-height: 0;
-            justify-content: space-between;
-            overflow-y: auto;
-            padding-right: 4px;
-        }
-
-        /* Sidebar: System Specs / Architectural Log */
-        .sidebar {
-            width: 280px; 
-            background: #F8FAFC; 
-            border: 1.5px solid var(--border);
-            border-radius: 12px; 
-            padding: 18px; 
-            height: 100%; 
-            box-shadow: var(--shadow);
-            display: none; 
-            flex-direction: column;
-            gap: 12px;
-            overflow: hidden;
-            animation: slideInRight 0.4s ease;
-        }
-
-        @keyframes slideInRight {
-            from { transform: translateX(20px); opacity: 0; }
-            to { transform: translateX(0); opacity: 1; }
-        }
-
-        .decision-log-container {
-            flex-grow: 1;
-            overflow-y: auto;
-            padding-right: 4px;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-
-        /* Elegant Gameplay Cards */
-        .card {
-            background: #FFFFFF; 
-            border: 1.5px solid var(--border); 
-            border-radius: 14px;
-            padding: 16px 20px; 
-            box-shadow: var(--shadow);
-            animation: cardFadeIn 0.4s ease;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .card::before {
-            content: '';
-            position: absolute;
-            top: 0; left: 0; right: 0;
-            height: 3px;
-            background: linear-gradient(90deg, var(--accent), transparent);
-            opacity: 0.8;
-        }
-
-        @keyframes cardFadeIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        .options-container {
-            display: grid; 
-            grid-template-columns: repeat(3, 1fr); 
-            gap: 12px; 
-            margin-top: 14px;
-        }
-
-        /* Choice options styled highly reactive and pristine */
-        .decision-card {
-            background: #F8FAFC; 
-            border: 2px solid #E2E8F0; 
-            border-radius: 12px;
-            padding: 12px 14px; 
-            cursor: pointer; 
-            display: flex; 
-            flex-direction: column; 
-            justify-content: space-between;
-            height: 100%;
-            position: relative;
-            overflow: hidden;
-            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-
-        .decision-card:hover {
-            transform: translateY(-4px); 
-            border-color: var(--accent); 
-            box-shadow: 0 8px 24px rgba(37, 99, 235, 0.08);
-            background: #FFFFFF;
-        }
-
-        .decision-card.selected {
-            border-color: var(--accent); 
-            background: #EFF6FF;
-            box-shadow: 0 0 15px rgba(37, 99, 235, 0.12);
-        }
-
-        .decision-card.selected::after {
-            content: '✓';
-            position: absolute;
-            top: 10px; right: 12px;
-            color: var(--accent);
-            font-weight: bold;
-            font-size: 14px;
-        }
-
-        .badge {
-            display: inline-flex; 
-            align-items: center;
-            gap: 4px;
-            padding: 3px 8px; 
-            border-radius: 6px;
-            font-size: 9px; 
-            font-weight: 800; 
-            text-transform: uppercase; 
-            margin-bottom: 12px;
-            align-self: flex-start;
-        }
-
-        .badge-best { background: #ECFDF5; color: #047857; border: 1.2px solid #A7F3D0; }
-        .badge-shortcut { background: #FFFBEB; color: #B45309; border: 1.2px solid #FDE68A; }
-        .badge-mistake { background: #FEF2F2; color: #B91C1C; border: 1.2px solid #FCA5A5; }
-
-        /* Buttons & microinteractions matching screenshot blue */
-        .btn-primary {
-            background: var(--accent);
-            color: white; 
-            font-weight: 600;
-            padding: 10px 22px; 
-            width: auto; 
-            min-width: 180px;
-            font-size: 14px; 
-            margin: 14px auto 0; 
-            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.2);
-            border-radius: 8px;
-            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-            letter-spacing: 0.3px;
-        }
-
-        .btn-primary:hover { 
-            transform: translateY(-2px); 
-            box-shadow: 0 6px 20px rgba(37, 99, 235, 0.35);
-            background: #1D4ED8;
-        }
-
-        .btn-primary:active {
-            transform: translateY(1px);
-        }
-
-        /* Countdown Visual Overlay */
-        #launch-overlay {
-            position: absolute; 
-            top: 0; left: 0; 
-            width: 100%; height: 100%;
-            background: rgba(241, 245, 249, 0.98); 
-            display: none; 
-            flex-direction: column;
-            align-items: center; 
-            justify-content: center; 
-            z-index: 1000; 
-            text-align: center;
-            backdrop-filter: blur(10px);
-        }
-
-        /* Mission Control dashboard panels */
-        .dashboard-grid {
-            display: grid; 
-            grid-template-columns: 1.2fr 1.8fr; 
-            gap: 24px; 
-            flex-grow: 1; 
-            min-height: 0;
-        }
-
-        .metrics-panel, .alerts-panel {
-            overflow-y: auto; 
-            padding-right: 6px;
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
-
-        .metric-card {
-            background: #F8FAFC; 
-            padding: 16px; 
-            border-radius: 10px;
-            border-left: 4px solid var(--success); 
-            box-shadow: var(--shadow); 
-            font-size: 13px; 
-            color: var(--text-sec);
-            display: flex; 
-            align-items: center; 
-            justify-content: space-between;
-            border-top: 1px solid #E2E8F0;
-            border-right: 1px solid #E2E8F0;
-            border-bottom: 1px solid #E2E8F0;
-        }
-
-        .alert-card {
-            background: #FEF2F2; 
-            border: 1.5px solid #FCA5A5; 
-            border-radius: 12px;
-            padding: 16px; 
-            cursor: pointer; 
-            display: flex;
-            gap: 12px;
-            align-items: flex-start;
-            transition: all 0.2s ease;
-            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.02);
-        }
-
-        .alert-card:hover { 
-            transform: scale(1.015) translateY(-2px);
-            border-color: var(--error);
-            box-shadow: 0 6px 16px rgba(220, 38, 38, 0.08);
-            background: #FEE2E2;
-        }
-
-        .alert-icon-ring {
-            width: 24px;
-            height: 24px;
-            border-radius: 50%;
-            background: #FCA5A5;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #B91C1C;
-            flex-shrink: 0;
-            animation: pulse-danger 1.5s infinite ease-in-out;
-        }
-
-        @keyframes pulse-danger {
-            0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.4); }
-            70% { box-shadow: 0 0 0 6px rgba(220, 38, 38, 0); }
-            100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
-        }
-
-        .diagnosis-pane {
-            margin-top: 16px;
-            padding: 18px;
-            border-radius: 12px;
-            background: #F8FAFC;
-            border: 1.5px solid #E2E8F0;
-            animation: slideUp 0.3s ease;
-        }
-
-        .diagnosis-panel {
-            display: grid; 
-            grid-template-columns: repeat(3, 1fr); 
-            gap: 12px; 
-            margin-top: 14px;
-        }
-
-        /* Stage Headers */
-        .stage-banner {
-            display: inline-flex; 
-            align-items: center;
-            gap: 6px;
-            padding: 6px 14px; 
-            border-radius: 100px;
-            font-size: 10px; 
-            font-weight: 800; 
-            letter-spacing: 0.8px; 
-            margin-bottom: 12px;
-        }
-        .bg-design { background: #F5F3FF; color: #6D28D9; border: 1px solid #DDD6FE; }
-        .bg-develop { background: #F0F9FF; color: #0369A1; border: 1px solid #BAE6FD; }
-        .bg-deploy { background: #ECFDF5; color: #047857; border: 1px solid #A7F3D0; }
-
-        .icon-lg { 
-            width: 72px; 
-            height: 72px; 
-            margin-bottom: 20px; 
-            filter: drop-shadow(0 4px 8px rgba(37, 99, 235, 0.15));
-        }
-
-        /* Inline Static Visualizations */
-        .telemetry-graph-container {
-            background: #F8FAFC;
-            border-radius: 10px;
-            border: 1.5px solid #E2E8F0;
-            padding: 14px;
-            margin-bottom: 12px;
-            height: 145px;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-        }
-
-        .telemetry-chart-legend {
-            display: flex;
-            justify-content: space-between;
-            font-size: 9px;
-            color: var(--text-sec);
-        }
-
-        .telemetry-legend-item {
-            display: flex;
-            align-items: center;
-            gap: 4px;
-        }
-
-        .telemetry-dot-legend {
-            width: 6px; height: 6px; border-radius: 50%;
-        }
-
-        /* Tabs for Debrief Feedback */
-        .step-selector {
-            display: grid;
-            grid-template-columns: repeat(6, 1fr);
-            gap: 8px;
-            margin: 16px 0;
-            flex-shrink: 0;
-        }
-
-        .step-tab {
-            padding: 10px;
-            border: 1.5px solid #E2E8F0;
-            border-radius: 8px;
-            background: #F8FAFC;
-            cursor: pointer;
-            text-align: center;
-            transition: all 0.25s ease;
-            font-size: 11px;
-            font-weight: 700;
-            color: var(--text-sec);
-        }
-
-        .step-tab:hover {
-            border-color: var(--accent);
-            color: var(--accent);
-        }
-
-        .step-tab.active {
-            border-color: var(--accent);
-            background: #EFF6FF;
-            color: var(--accent);
-            box-shadow: 0 0 10px rgba(37, 99, 235, 0.1);
-        }
-
-        .detail-display {
-            flex-grow: 1;
-            background: #FFFFFF;
-            border: 1.5px solid #E2E8F0;
-            border-radius: 12px;
-            padding: 24px;
-            overflow-y: auto;
-            min-height: 0;
-        }
-
-        /* Utilities */
-        .hidden { display: none !important; }
-        .text-accent { color: var(--accent); }
-        .text-center { text-align: center; }
-        
-        .code-font {
-            font-family: 'Fira Code', monospace;
-            font-size: 11px;
-        }
-
-        /* Score Display layout */
-        .metric-score-widget {
-            background: #F8FAFC;
-            border: 1px solid #E2E8F0;
-            border-radius: 10px;
-            padding: 14px;
-            text-align: center;
-            box-shadow: var(--shadow);
-            flex: 1;
-        }
-
-        /* Animation Keyframes */
-        @keyframes pulse-slow {
-            0%, 100% { transform: scale(1); opacity: 0.9; }
-            50% { transform: scale(1.08); opacity: 1; }
-        }
-
-        @keyframes slideUp {
-            from { transform: translateY(15px); opacity: 0; }
-            to { transform: translateY(0); opacity: 1; }
-        }
-
-        @media (max-width: 580px) {
-            .options-container, .diagnosis-panel { grid-template-columns: 1fr; }
-            .dashboard-grid { grid-template-columns: 1fr; }
-            .window-frame { height: 100vh; max-height: 100vh; border-radius: 0; border-width: 2px; }
-            .window-content { overflow-y: auto; }
-            .step-selector { grid-template-columns: repeat(3, 1fr); gap: 6px; }
-        }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Lifecycle Challenge: plan, launch and diagnose an AI app</title>
+<style>
+/* Extracted from Night Shift (soc.html): shared house style */
+
+
+:root{
+  --ink:#0f172a;--ink2:#334155;--mut:#64748b;--line:#e2e8f0;--bg:#f6f7f9;--card:#fff;
+  --safe:#0f766e;--safe-d:#115e59;--safe-l:#e6f4f2;--safe-m:#99d5cd;
+  --risk:#c2410c;--risk-l:#fff1eb;--risk-m:#fdba9d;
+  --gold:#a16207;--gold-l:#fef9e7;--kw:#4338ca;--kw-l:#eef2ff;
+  --r:12px;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:var(--bg);display:flex;overflow:hidden}
+button,select{font:inherit}
+:focus-visible{outline:3px solid #f59e0b;outline-offset:2px;border-radius:6px}
+.skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;z-index:9;background:#fff;padding:8px}
+
+/* sidebar */
+nav{width:248px;flex:none;background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column;padding:18px 12px 12px}
+.brand{display:flex;gap:10px;align-items:center;margin:0 6px 4px}
+.logo{width:34px;height:34px;border-radius:9px;background:var(--safe);display:grid;place-items:center}
+.brand b{font-size:15px;line-height:1.2;display:block}.brand small{color:var(--mut);font-size:12px}
+.story{margin:12px 6px 14px;font-size:12.5px;color:var(--ink2);background:var(--bg);border-radius:10px;padding:9px 11px}
+.story b{color:var(--ink)}
+.mods{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.mod{display:flex;gap:10px;align-items:center;padding:8px 9px;border-radius:10px;color:var(--ink2);text-decoration:none;font-size:14px;line-height:1.3}
+.mod:hover{background:var(--bg)}
+.mod.cur{background:var(--safe-l);color:var(--ink);font-weight:600}
+.mod .ring{width:30px;height:30px;flex:none;position:relative}
+.mod .ring svg{position:absolute;inset:0}
+.mod .ring span{position:absolute;inset:0;display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--mut)}
+.mod.cur .ring span{color:var(--safe)}.mod.done .ring span{color:#fff}
+.mod small{display:block;font-weight:400;color:var(--mut);font-size:12px}
+.navfoot{margin-top:auto;display:flex;flex-direction:column;gap:6px;padding:0 6px}
+.navfoot a{font-size:13px;color:var(--safe-d);text-decoration:none;font-weight:600}
+.navfoot p{margin:0;font-size:11.5px;color:var(--mut)}
+
+/* main */
+main{flex:1;min-width:0;display:flex;flex-direction:column;height:100vh}
+.top{display:flex;align-items:center;gap:14px;padding:12px 24px;border-bottom:1px solid var(--line);background:#fff}
+.ticket{display:flex;align-items:center;gap:12px;flex:1;min-width:0}
+.tag{font:600 11.5px var(--mono);color:var(--risk);background:var(--risk-l);border:1px solid var(--risk-m);padding:3px 8px;border-radius:6px;white-space:nowrap}
+.tag.ok{color:var(--safe);background:var(--safe-l);border-color:var(--safe-m)}
+.ticket h1{font-size:18px;margin:0;line-height:1.3}
+.ticket .from{font-size:12.5px;color:var(--mut)}
+.timer{font-size:12.5px;color:var(--mut);white-space:nowrap}
+.body{flex:1;min-height:0;display:grid;grid-template-columns:300px 1fr;gap:18px;padding:16px 24px}
+.col{min-height:0;display:flex;flex-direction:column;gap:12px}
+.memo{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:13px 15px}
+.memo p{margin:0;color:var(--ink2);font-size:14px}
+.memo .who{display:flex;gap:9px;align-items:center;margin-bottom:6px;font-size:12.5px;color:var(--mut)}
+.avatar{width:26px;height:26px;border-radius:50%;background:#e0e7ff;color:#3730a3;font-weight:700;font-size:11.5px;display:grid;place-items:center}
+.analogy{background:var(--gold-l);border:1px solid #f4e1a1;border-radius:var(--r);padding:12px 14px}
+.analogy b{font-size:12px;color:var(--gold);text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:3px}
+.analogy p{margin:0;color:var(--ink2);font-size:14px}
+.analogy em{font-style:normal;font-weight:700;color:var(--ink)}
+.steps{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;flex:1;min-height:0;overflow:auto}
+.steps h2{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin:0 0 8px}
+.steps ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+.steps li{display:grid;grid-template-columns:22px 1fr;gap:9px;align-items:start;font-size:13.5px;color:var(--ink2);line-height:1.45}
+.steps li .ck{width:20px;height:20px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;margin-top:1px}
+.steps li.done{color:var(--mut)}.steps li.done .ck{background:var(--safe);border-color:var(--safe)}
+.steps li.now{color:var(--ink);font-weight:600}.steps li.now .ck{border-color:var(--safe)}
+.steps code,.hint code{font:600 12.5px var(--mono);background:var(--bg);border:1px solid var(--line);padding:0 5px;border-radius:5px;color:var(--risk);cursor:pointer;white-space:nowrap}
+.hint{font-size:12.5px;color:var(--mut);margin:8px 0 0}
+
+/* lab */
+.lab{background:var(--card);border:1px solid var(--line);border-radius:var(--r);display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.labhead{display:flex;align-items:center;gap:12px;padding:9px 14px;border-bottom:1px solid var(--line)}
+.labhead b{font-size:14px;flex:1}
+.switch{display:flex;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px}
+.switch button{border:0;background:none;padding:4px 12px;border-radius:999px;font-size:12.5px;font-weight:600;color:var(--mut);cursor:pointer}
+.switch button[aria-pressed=true].v{background:var(--risk);color:#fff}
+.switch button[aria-pressed=true].s{background:var(--safe);color:#fff}
+.ctrl{display:flex;align-items:center;gap:6px;padding:8px 14px;border-bottom:1px solid var(--line);background:#fbfcfd}
+.ib{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:#fff;display:grid;place-items:center;cursor:pointer;color:var(--ink2);flex:none}
+.ib:hover:not(:disabled){border-color:var(--safe);color:var(--safe)}.ib:disabled{opacity:.35;cursor:default}
+.ib.play{width:auto;padding:0 10px;gap:5px;display:flex;font-size:12.5px;font-weight:600;background:var(--ink);color:#fff;border-color:var(--ink)}
+.ctrl select{font-size:12.5px;border:1px solid var(--line);border-radius:8px;padding:4px 6px;background:#fff;color:var(--ink2)}
+.cap{flex:1;min-width:0;font-size:13.5px;color:var(--ink);line-height:1.35;padding-left:8px;border-left:3px solid var(--safe);margin-left:4px;min-height:36px;display:flex;align-items:center}
+.cap .n{font:700 11.5px var(--mono);color:var(--safe);margin-right:8px;white-space:nowrap}
+/* ===== shared additions for modules 1, 3-6 ===== */
+.linkbtn{background:none;border:0;padding:0;color:var(--mut);text-decoration:underline;cursor:pointer;font-size:12.5px;text-align:left}
+.small{font-size:12.5px;color:var(--mut)}
+.minor{font-size:12px;color:var(--mut);line-height:1.4;margin:4px 0 0}
+.center{text-align:center}
+.fl{display:block;font-size:11.5px;color:var(--mut);font-weight:600;margin:4px 0 2px}
+.lab input:not([type]),.lab input[type=text]{width:100%;font:13px var(--mono);padding:5px 7px;border:1.5px solid #cbd5e1;border-radius:7px;color:var(--ink);min-width:0}
+.lab input:focus{border-color:var(--safe);outline:none;box-shadow:0 0 0 3px var(--safe-l)}
+.go{flex:none;border:0;background:var(--ink);color:#fff;border-radius:7px;padding:6px 12px;font-weight:600;cursor:pointer;font-size:13px}
+.go:disabled{background:#cbd5e1;cursor:not-allowed}
+.go.alt{background:#fff;color:var(--ink2);border:1.5px solid var(--line)}
+.go.alt:disabled{color:#cbd5e1;background:#fff}
+.go.wide{width:100%;margin-top:6px;padding:7px}
+.mono{font-family:var(--mono)}
+.lab{display:flex;flex-direction:column;min-height:0}
+.tabpane{flex:1;min-height:0;display:flex;flex-direction:column}
+.tabpane[hidden]{display:none}
+
+/* tabs + segmented */
+.tabs{display:flex;gap:4px;background:var(--bg);padding:3px;border-radius:10px}
+.tabs button{border:0;background:none;padding:5px 12px;border-radius:8px;font-size:13px;font-weight:600;color:var(--mut);cursor:pointer}
+.tabs button[aria-selected=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(15,23,42,.12)}
+.seg{display:flex;border:1.5px solid var(--line);border-radius:9px;overflow:hidden;background:#fff;margin:2px 0 4px}
+.seg button{flex:1;border:0;background:none;padding:5px 8px;font-size:12.5px;font-weight:600;color:var(--mut);cursor:pointer;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button[aria-checked=true]{background:var(--ink);color:#fff}
+.seg.sm button{padding:3px 8px;font-size:12px}
+
+/* emoji tiles (match the Teaching Library cards) */
+.emo{line-height:1;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.tile{position:relative;flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:17px;
+  background:linear-gradient(115deg,color-mix(in srgb,var(--g) 46%,#fff),color-mix(in srgb,var(--g) 14%,#fff))}
+.tile .emo{filter:drop-shadow(0 1px 2px rgba(20,34,56,.18))}
+.tile.big{width:40px;height:40px;border-radius:11px;font-size:22px}
+.tdone{position:absolute;right:-4px;bottom:-4px;width:15px;height:15px;border-radius:50%;background:var(--safe);color:#fff;font-size:9px;font-weight:800;display:grid;place-items:center;border:2px solid #fff}
+.brand{align-items:center}.brand b{font-size:17px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.tk{font:600 11.5px system-ui,sans-serif;color:var(--ink2);background:none;padding:0}
+.lrows li{grid-template-columns:20px 1fr auto}.lrows .emo{font-size:14px}
+.c6h .vd{margin-left:0;margin-right:auto}
+
+/* ===== Night Shift ===== */
+.labhead .tabs{flex:none}
+.labhead .small{margin-left:auto}
+.lblx{font-size:11px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;margin:4px 0 3px}
+.okc{color:var(--safe-d)}.noc{color:var(--risk)}
+.fbk{font-size:13px;border-radius:9px;padding:8px 11px;line-height:1.45;background:var(--bg);color:var(--ink2)}
+.fbk.ok{background:var(--safe-l);color:var(--safe-d)}.fbk.no{background:var(--risk-l);color:var(--risk)}
+.fbk ul{margin:4px 0 4px 18px;padding:0}.fbk code{font-size:12px}
+.wait{color:#94a3b8;font-size:12.5px;font-style:italic}
+
+.foot{display:flex;align-items:center;justify-content:space-between;padding:10px 24px;border-top:1px solid var(--line);background:#fff}
+.btn{border:1.5px solid var(--line);background:#fff;color:var(--ink);padding:7px 16px;border-radius:9px;font-weight:600;cursor:pointer}
+.btn.primary{background:var(--safe);border-color:var(--safe);color:#fff}
+.btn.primary:disabled{background:#cbd5e1;border-color:#cbd5e1;cursor:not-allowed}
+.btn.ghost{border-color:transparent;color:var(--safe-d)}
+.dots{display:flex;gap:6px}.dot{width:8px;height:8px;border-radius:50%;background:var(--line)}.dot.on{background:var(--safe)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.pk{display:none}}
+@media (max-width:1100px){body{overflow:auto;display:block}nav{width:auto;border-right:0;border-bottom:1px solid var(--line)}.mods{flex-direction:row;flex-wrap:wrap}.navfoot,.story{display:none}
+ main{height:auto}.body{grid-template-columns:1fr}.stage{grid-template-columns:1fr;grid-template-rows:auto}.ch{height:22px}.ch::before,.ch::after{display:none}.db{grid-template-columns:1fr}.db .ch{display:none}}
+
+
+/* ===== RING AI lab kit: components shared by every lab ===== */
+.pad{flex:1;min-height:0;padding:12px 16px;display:flex;flex-direction:column;gap:10px;overflow:auto}
+.row{display:flex;gap:10px;align-items:center}
+.grow{flex:1;min-width:0}
+.k{font-weight:700;color:var(--ink)}
+.pill{display:inline-block;font:700 11px system-ui,sans-serif;padding:2px 8px;border-radius:999px;background:var(--bg);color:var(--ink2);border:1px solid var(--line);white-space:nowrap}
+.pill.ok{background:var(--safe-l);color:var(--safe-d);border-color:var(--safe-m)}
+.pill.no{background:var(--risk-l);color:var(--risk);border-color:var(--risk-m)}
+.pill.mid{background:var(--gold-l);color:var(--gold);border-color:#f4e1a1}
+.pill.kw{background:var(--kw-l);color:var(--kw);border-color:#c7d2fe}
+
+/* choice buttons (verdicts, options) */
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opt{border:1.5px solid var(--line);background:#fff;border-radius:9px;padding:6px 12px;font-size:13px;font-weight:600;color:var(--ink2);cursor:pointer;text-align:left;line-height:1.35}
+.opt:hover:not(:disabled){border-color:var(--kw);color:var(--kw)}
+.opt[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.opt.ok,.opt.ok[aria-pressed=true]{background:var(--safe-l);border-color:var(--safe);color:var(--safe-d)}
+.opt.no,.opt.no[aria-pressed=true]{background:var(--risk-l);border-color:var(--risk);color:var(--risk)}
+.opt:disabled{cursor:default}
+.opts.col1{flex-direction:column}.opts.col1 .opt{width:100%}
+
+/* cards */
+.cardx{border:1.5px solid var(--line);border-radius:12px;background:#fff;padding:10px 12px}
+.cardx h3{margin:0 0 4px;font-size:14px}
+.cardx p{margin:0;font-size:13px;color:var(--ink2);line-height:1.45}
+.cardx.ok{border-color:var(--safe-m);background:#f7fcfb}.cardx.no{border-color:var(--risk-m);background:#fffaf7}
+.cardx.on{border-color:var(--kw);box-shadow:0 0 0 3px var(--kw-l)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+
+/* progress counter in lab head */
+.count{font-size:12.5px;color:var(--mut);margin-left:auto;white-space:nowrap}
+
+/* stepper inside a lab (case 1 of 6) */
+.pager{display:flex;align-items:center;gap:8px}
+.pager .ib{width:28px;height:28px}
+.pager span{font:600 12px var(--mono);color:var(--mut)}
+
+/* quiz (Check module) */
+.qz{display:flex;flex-direction:column;gap:8px}
+.qi{border:1.5px solid var(--line);border-radius:12px;padding:9px 12px;background:#fff}
+.qi.ok{border-color:var(--safe-m)}.qi.no{border-color:var(--risk-m)}
+.qi .qq{font-size:13.5px;font-weight:600;color:var(--ink);margin:0 0 6px;line-height:1.4}
+.qi .qq .qn{font:700 11.5px var(--mono);color:var(--mut);margin-right:6px}
+.qi .opts{gap:5px}.qi .opt{font-size:12.5px;padding:5px 10px;font-weight:500}
+.qi .fbk{margin-top:6px;font-size:12.5px;padding:6px 10px}
+.qnav{display:flex;gap:6px;align-items:center;margin-bottom:2px}
+.qb{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--line);background:#fff;font:700 12.5px var(--mono);color:var(--mut);cursor:pointer}
+.qb.ok{background:var(--safe);border-color:var(--safe);color:#fff}.qb.no{border-color:var(--risk);color:var(--risk)}
+.qb.cur{box-shadow:0 0 0 3px var(--kw-l);border-color:var(--kw);color:var(--kw)}.qb.ok.cur{color:#fff}
+.qnext{margin-left:auto}
+.qi .opts.col1 .opt{font-size:13px;padding:7px 12px}
+
+/* summary report */
+.rep{padding:12px 18px;display:flex;flex-direction:column;gap:8px;flex:1;min-height:0;overflow:auto}
+.rh{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid var(--ink);padding-bottom:6px}
+.rh b{font-size:17px}.rh span{font-size:12.5px;color:var(--mut)}
+.rgrid{display:grid;grid-template-columns:1.15fr 1fr;gap:18px}
+.rlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px}
+.rlist li{display:grid;grid-template-columns:22px 1fr auto;gap:6px;align-items:start;font-size:13px}
+.rlist li small{display:block;color:var(--mut);font-size:12px}
+.rlist .rk{color:var(--safe);font-weight:800}
+.rlist .emo{font-size:15px}
+.reflect textarea{width:100%;min-height:56px;font:13.5px/1.45 system-ui,sans-serif;padding:8px 10px;border:1.5px solid #cbd5e1;border-radius:9px;color:var(--ink);resize:vertical}
+.reflect textarea:focus{border-color:var(--safe);outline:none;box-shadow:0 0 0 3px var(--safe-l)}
+.reflect .rq{font-size:13.5px;font-weight:600;margin:0 0 5px;color:var(--ink)}
+.rtext{font-size:13.5px;color:var(--ink2);white-space:pre-wrap;margin:0;border-left:3px solid var(--line);padding-left:10px}
+.rsign{border-top:1px solid var(--line);padding-top:10px}
+.rsign p{margin:0 0 6px;font-size:13.5px}
+.rsign input{flex:1;font:14px system-ui;padding:6px 9px;border:1.5px solid #cbd5e1;border-radius:7px}
+.takes{margin:0;padding-left:18px;font-size:13px;color:var(--ink2);line-height:1.5}
+
+/* light selected state for segmented controls */
+.seg button[aria-checked=true]{background:var(--kw-l);color:var(--kw);box-shadow:inset 0 0 0 1.5px var(--kw)}
+
+/* sources dialog */
+dialog.src{border:1px solid var(--line);border-radius:14px;padding:0;max-width:620px;width:92vw;color:var(--ink);box-shadow:0 20px 50px rgba(15,23,42,.25)}
+dialog.src::backdrop{background:rgba(15,23,42,.35)}
+dialog.src .sh{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+dialog.src .sh b{font-size:15px}
+dialog.src .sb{padding:12px 16px;max-height:60vh;overflow:auto;font-size:13px;line-height:1.5;color:var(--ink2)}
+dialog.src .sb ul{margin:4px 0 10px;padding-left:18px}
+dialog.src .sb p{margin:0 0 8px}
+
+@media (max-width:1100px){.g2,.g3,.g4,.rgrid{grid-template-columns:1fr}}
+@media print{
+  body{display:block;overflow:visible;background:#fff}
+  nav,.foot,.col,.labhead,.skip,.go,.fb,.reflect textarea,.rsign label,.rsign .minor,.pblock,.noprint,dialog{display:none!important}
+  main,.body,.lab,.tabpane,.rep{display:block!important;height:auto;padding:0;border:0;overflow:visible}
+  .tabpane[hidden]{display:none!important}
+  .top{border:0}
+}
+
+/* compact nav footer so long labs fit */
+.navfoot{gap:4px}.navfoot p{font-size:11px;line-height:1.35}
+.rgrid{gap:14px}
+/* shared fixes requested by builders */
+.rsign .fb{display:flex;gap:8px;align-items:center}
+.qz[hidden]{display:none}
+.pad>.go{align-self:flex-start}
+.story{margin:10px 6px 10px}
+
+/* ===== lab ===== */
+/* m1 order */
+.lc1{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
+.lc1r{display:grid;grid-template-columns:22px 24px 1fr 18px auto;gap:8px;align-items:center;border:1.5px solid var(--line);border-radius:10px;padding:5px 8px;background:#fff}
+.lc1r.ok{border-color:var(--safe-m);background:#f7fcfb}.lc1r.no{border-color:var(--risk-m)}
+.lc1n{font-weight:700;color:var(--mut);font-size:12px}
+.lc1r .emo{font-size:18px}
+.lc1r b{font-size:13.5px;display:block}.lc1r small{font-size:12px;color:var(--mut);line-height:1.3;display:block}
+.lc1r .vd{font-weight:800}.lc1r.ok .vd{color:var(--safe)}.lc1r.no .vd{color:var(--risk)}
+.lc1mv{display:flex;gap:3px}.lc1mv .ib{width:28px;height:28px}
+
+/* m2 plan */
+.lc2meter .lblx{margin:0}.lc2meter b{font-size:13px}
+.lc2bar{height:10px;border-radius:99px;background:var(--bg);border:1px solid var(--line);margin-top:4px;position:relative;overflow:hidden;display:flex}
+.lc2bar span{display:block;height:100%;background:var(--kw)}.lc2bar span.over{background:var(--kw)}
+.lc2bar i{display:block;height:100%;background:repeating-linear-gradient(45deg,var(--risk) 0 4px,#fdba9d 4px 8px)}
+.lc2dots{display:flex;gap:6px}
+.lc2d{position:relative;width:38px;height:34px;border-radius:9px;border:1.5px solid var(--line);background:#fff;cursor:pointer;font-size:17px;display:grid;place-items:center}
+.lc2d.on{border-color:var(--kw);box-shadow:0 0 0 3px var(--kw-l)}
+.lc2d.done{background:#f7fcfb;border-color:var(--safe-m)}
+.lc2d b{position:absolute;right:-5px;bottom:-5px;width:15px;height:15px;border-radius:50%;background:var(--safe);color:#fff;font-size:9px;display:grid;place-items:center}
+.lc2q{margin:0;font-size:15px;font-weight:700;color:var(--ink);line-height:1.35}
+.lc2q .small{font-weight:400}
+.lc2opts{display:flex;flex-direction:column;gap:7px}
+.lc2o{display:flex;flex-direction:column;gap:3px;text-align:left;border:1.5px solid var(--line);border-radius:11px;background:#fff;padding:8px 12px;cursor:pointer;color:var(--ink2)}
+.lc2o:hover{border-color:var(--kw)}
+.lc2o.on{border-color:var(--kw);background:var(--kw-l);box-shadow:0 0 0 2px var(--kw) inset}
+.lc2t{display:flex;justify-content:space-between;gap:10px;align-items:center}.lc2t b{font-size:13.5px;color:var(--ink)}
+.lc2dd{font-size:12.5px;line-height:1.4}
+#l2fb .go{margin-left:8px}
+
+/* m3 results */
+.lc3k .cardx{padding:6px 10px}.lc3k .lblx{margin:0}.lc3k b{font-size:22px;display:block;line-height:1.2}.lc3k small{font-size:11.5px;color:var(--mut)}
+.lc3svg{width:100%;height:auto;display:block}
+.lc3ev{display:flex;flex-direction:column;gap:5px}
+.lc3e{display:grid;grid-template-columns:18px 1fr;gap:6px;border:1.5px solid var(--line);border-radius:10px;padding:5px 10px;background:#fff}
+.lc3e.ok{border-color:var(--safe-m);background:#f7fcfb}.lc3e.no{border-color:var(--risk-m);background:#fffaf7}
+.lc3e .vd{font-weight:800}.lc3e.ok .vd{color:var(--safe)}.lc3e.no .vd{color:var(--risk)}
+.lc3e b{font-size:13px}.lc3e p{margin:1px 0 0;font-size:12px;line-height:1.35;color:var(--ink2)}
+.lc3e .pill{font-size:10.5px;padding:0 6px}
+.lc3cmp .cardx{display:flex;flex-direction:column;gap:5px}.lc3cmp .lblx{margin:0}
+.lc3b{display:grid;grid-template-columns:42px 1fr 40px;gap:6px;align-items:center;font-size:12.5px}
+.lc3bt{height:14px;background:var(--bg);border-radius:4px;overflow:hidden}
+.lc3bt i{display:block;height:100%}.lc3bt i.o{background:var(--safe)}.lc3bt i.e{background:repeating-linear-gradient(45deg,var(--risk) 0 5px,#ea580c 5px 10px)}
+
+/* m4 diagnose */
+.lc4s{margin:0;font-size:14.5px;font-weight:600;color:var(--ink);background:var(--bg);border-radius:9px;padding:8px 11px;line-height:1.45}
+#l4body .small{margin:0}
+#l4body .lblx{margin:2px 0 0}
+.lc4st{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.lc4st .opt{font-size:12px;padding:5px 7px;font-weight:600}
+#l4body .opts.col1 .opt{font-size:12.5px;padding:5px 10px;font-weight:500}
+.labhead #l4count{margin-left:auto}
+.pad>.go{align-self:flex-start}
+
+</style>
 </head>
 <body>
+<main id="main" tabindex="-1"></main>
+<script>
+/* ===== RING AI lab shell (framework shared with Ship It Safely, Build It Right, Night Shift) =====
+   A lab file sets LAB = {key, name, emo, g, story, note, sources} and pushes MODULES, then calls boot(). */
+const MODULES = [];
+let LAB = {};
+const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let ST = null;
+// meta lets the RING AI hub show real progress: n = sections, d = sections complete
+const save = () => { try { ST.meta = { n: MODULES.length, d: MODULES.filter(m => (ST.done[m.id] || []).length >= m.tasks.length).length };
+  localStorage.setItem(LAB.key, JSON.stringify(ST)); } catch (e) {} };
+let LEAVE = [], KEY = null, CURMOD = null;
 
-    <div class="window-frame">
-        <div class="window-header">
-            <div class="window-controls">
-                <div class="window-dot red"></div>
-                <div class="window-dot yellow"></div>
-                <div class="window-dot green"></div>
-            </div>
-            <div class="window-title"></div>
-        </div>
+const CHECK = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4"><path d="M5 12l5 5 9-10"/></svg>';
+const doneList = m => ST.done[m.id] || [];
+const progress = m => doneList(m).length / m.tasks.length;
 
-        <div class="window-content">
-            <!-- Neon Stage Tracker Rail -->
-            <div id="progress-container" class="progress-rail hidden">
-                <div class="stage-track">
-                    <div class="stage-label">DESIGN PHASE</div>
-                    <div class="stage-bar design" id="bar-0"></div>
-                    <div class="sub-dots">
-                        <div class="dot" id="dot-0"></div>
-                        <div class="dot" id="dot-1"></div>
-                    </div>
-                </div>
-                <div class="stage-track">
-                    <div class="stage-label">DEVELOPMENT PHASE</div>
-                    <div class="stage-bar develop" id="bar-1"></div>
-                    <div class="sub-dots">
-                        <div class="dot" id="dot-2"></div>
-                        <div class="dot" id="dot-3"></div>
-                    </div>
-                </div>
-                <div class="stage-track">
-                    <div class="stage-label">DEPLOYMENT PHASE</div>
-                    <div class="stage-bar deploy" id="bar-2"></div>
-                    <div class="sub-dots">
-                        <div class="dot" id="dot-4"></div>
-                        <div class="dot" id="dot-5"></div>
-                    </div>
-                </div>
-            </div>
+function drawNav() {
+  document.getElementById('mods').innerHTML = MODULES.map(m => {
+    const done = progress(m) >= 1, cur = m.id === ST.cur;
+    return `<li><a class="mod ${cur ? 'cur' : ''} ${done ? 'done' : ''}" href="#${m.id}" data-go="${m.id}" ${cur ? 'aria-current="page"' : ''}>
+      <span class="tile" style="--g:${m.g}" aria-hidden="true"><span class="emo">${m.emo}</span>${done ? '<span class="tdone">✓</span>' : ''}</span>
+      <span>${m.title}<small>${m.concept}</small></span>${done ? '<span class="vh"> (done)</span>' : ''}</a></li>`;
+  }).join('');
+}
 
-            <!-- Main Flex Content Box -->
-            <div class="app-container">
-                <main class="main-content" id="screen-container">
-                    <!-- Screen HTML will be injected dynamically -->
-                </main>
-                
-                <!-- Release Specs / Decision Log Registry Sidebar -->
-                <aside class="sidebar" id="sidebar">
-                    <h3 class="heading-font" style="font-size: 11px; color: var(--text-sec); letter-spacing: 1.5px; border-bottom: 1.5px solid var(--border); padding-bottom: 8px;">SYSTEM ARCHITECTURE</h3>
-                    <div class="decision-log-container" id="decision-log"></div>
-                    <div class="code-font" style="color: var(--text-muted); font-size: 10px; border-top: 1px solid var(--border); padding-top: 8px;">
-                        STUDYMATCH STATUS: IDLE<br>
-                        INTEGRITY CODE: SM-9192
-                    </div>
-                </aside>
-            </div>
+function paint() {
+  const m = CURMOD; if (!m) return;
+  const d = doneList(m); let nowSet = false;
+  document.querySelectorAll('#steps li').forEach(li => {
+    const ok = d.includes(li.dataset.k);
+    li.classList.toggle('done', ok);
+    li.querySelector('.ck').innerHTML = ok ? CHECK : '';
+    const now = !ok && !nowSet; li.classList.toggle('now', now); if (now) nowSet = true;
+  });
+  const all = d.length >= m.tasks.length;
+  const nx = document.getElementById('next'), last = MODULES.indexOf(m) === MODULES.length - 1;
+  if (last) { nx.style.visibility = 'hidden'; }
+  else { nx.className = 'btn ' + (all ? 'primary' : 'ghost'); nx.textContent = all ? 'Continue →' : 'Skip ahead →'; }
+  drawNav();
+}
 
-            <!-- Interstitial Fullscreen Rocket Launch Sequence -->
-            <div id="launch-overlay">
-                <h1 id="countdown" class="heading-font" style="font-size: 120px; color: var(--accent); filter: drop-shadow(0 0 25px rgba(99,102,241,0.5));">3</h1>
-                <div id="launch-text" class="hidden" style="animation: slideUp 0.5s ease;">
-                    <div class="stage-banner bg-deploy" style="margin-bottom: 16px;">DEPLOYMENT COMPLETE</div>
-                    <h1 class="heading-font" style="font-size: 42px; color: var(--text-pri); text-shadow: 0 0 20px rgba(16, 185, 129, 0.4);">S-CORE ENGAGED</h1>
-                    <p style="color: var(--text-sec); font-size: 15px; margin-top: 8px;">2,400 students active. Recalibrating matching matrices...</p>
-                </div>
-            </div>
-        </div>
+function mark(k) {
+  const m = CURMOD, d = ST.done[m.id] = ST.done[m.id] || [];
+  if (d.includes(k)) return;
+  d.push(k); save(); paint();
+}
+
+function show(id, focus) {
+  LEAVE.forEach(f => { try { f(); } catch (e) {} }); LEAVE = []; KEY = null;
+  const m = MODULES.find(x => x.id === id) || MODULES[0]; CURMOD = m; ST.cur = m.id; save();
+  const i = MODULES.indexOf(m);
+  const main = document.getElementById('main');
+  main.innerHTML = `
+  <header class="top">
+    <div class="ticket"><span class="tile big" style="--g:${m.g}" aria-hidden="true"><span class="emo">${m.emo}</span></span>
+      <div><h1>${m.heading}</h1><div class="from">${m.concept}</div></div></div>
+  </header>
+  <div class="body" ${m.colW ? `style="grid-template-columns:${m.colW}px 1fr"` : ''}>
+    <div class="col">
+      ${m.memo ? `<div class="memo"><div class="who"><span class="avatar" aria-hidden="true">${m.memo[0]}</span>${m.memo[1]}</div><p>${m.memo[2]}</p></div>` : ''}
+      ${m.analogy ? `<div class="analogy"><b>${m.analogyLabel || 'The analogy'}</b><p>${m.analogy}</p></div>` : ''}
+      <div class="steps"><h2>Your tasks</h2><ol id="steps">${m.tasks.map(([k, h]) => `<li data-k="${k}"><span class="ck" aria-hidden="true"></span><span>${h}</span></li>`).join('')}</ol>
+        ${m.hint ? `<p class="hint">${m.hint}</p>` : ''}</div>
     </div>
+    <section class="lab" aria-label="${esc(m.labLabel || m.title)}">${m.lab}</section>
+  </div>
+  <footer class="foot">
+    <button class="btn ghost" id="prev" ${i === 0 ? 'disabled style="visibility:hidden"' : ''}>← ${i > 0 ? MODULES[i - 1].title : ''}</button>
+    <div class="dots" aria-hidden="true">${MODULES.map((x, j) => `<span class="dot ${j <= i ? 'on' : ''}"></span>`).join('')}</div>
+    <button class="btn" id="next"></button>
+  </footer>`;
+  document.getElementById('prev').onclick = () => show(MODULES[i - 1].id, true);
+  document.getElementById('next').onclick = () => { if (i < MODULES.length - 1) show(MODULES[i + 1].id, true); };
+  m.init(API);
+  paint();
+  if (focus) { main.focus({ preventScroll: true }); }
+  if (location.hash !== '#' + m.id) history.replaceState(null, '', '#' + m.id);
+}
 
-    <script>
-        // --- Web Audio Synthesizer Engine ---
-        let audioMuted = true;
-        let audioCtx = null;
+const API = {
+  $: id => document.getElementById(id),
+  mark, has: k => doneList(CURMOD).includes(k),
+  onKey: f => { KEY = f; },
+  onLeave: f => LEAVE.push(f),
+  data: (k, v) => { if (v === undefined) return ST.data[k]; ST.data[k] = v; save(); },
+  allDone: () => MODULES.every(m => progress(m) >= 1),
+  modules: () => MODULES, progress,
+};
 
-        function initSynth() {
-            try {
-                if (!audioCtx) {
-                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-                }
-                if (audioCtx && audioCtx.state === 'suspended') {
-                    audioCtx.resume();
-                }
-            } catch (err) {
-                console.warn('Audio Context initialization blocked by browser/iframe policy', err);
-            }
+function flash(el, cls) { if (!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); setTimeout(() => el.classList.remove(cls), 900); }
+function tabs(API, pfx, names, onSwitch) {
+  const $ = API.$;
+  const set = t => { names.forEach(n => { const on = n === t; $(pfx + 't' + n).setAttribute('aria-selected', on); $(pfx + 'pane' + n).hidden = !on; }); if (onSwitch) onSwitch(t); };
+  names.forEach(n => $(pfx + 't' + n).onclick = () => set(n));
+  return set;
+}
+
+/* Check-module quiz. items: [{q, o:[options], a: index, why, f:{wrongIndex: hint}}]. Saves answers under key.
+   First answer counts for the score; the student can retry after seeing the reasoning.
+   paged: one question at a time with numbered buttons (use when items do not fit). */
+function quiz(API, el, items, key, onAll, paged) {
+  const ans = API.data(key) || {};
+  let cur = 0;
+  if (paged) { const k = items.findIndex((it, i) => !(ans[i] && ans[i].pick === it.a)); cur = k < 0 ? 0 : k; }
+  const score = () => items.filter((it, i) => ans[i] && ans[i].first === it.a).length;
+  const itemHTML = (it, i) => { const a = ans[i], pick = a ? a.pick : null, ok = pick === it.a;
+    return `<div class="qi ${a ? (ok ? 'ok' : 'no') : ''}"><p class="qq"><span class="qn">${i + 1}</span>${it.q}</p>
+      <div class="opts ${paged ? 'col1' : ''}">${it.o.map((o, j) => `<button type="button" class="opt ${pick === j ? (ok ? 'ok' : 'no') : ''}" data-i="${i}" data-j="${j}" aria-pressed="${pick === j}">${o}</button>`).join('')}</div>
+      ${a ? `<div class="fbk ${ok ? 'ok' : 'no'}" aria-live="polite"><b>${ok ? 'Right.' : 'Not quite.'}</b> ${ok ? it.why : ((it.f && it.f[pick]) || 'Try another answer.')}</div>` : ''}</div>`; };
+  function draw() {
+    if (!paged) { el.innerHTML = items.map(itemHTML).join(''); return; }
+    const done = i => ans[i] && ans[i].pick === items[i].a;
+    el.innerHTML = `<div class="qnav" role="group" aria-label="Questions">${items.map((it, i) => `<button type="button" class="qb ${i === cur ? 'cur' : ''} ${ans[i] ? (done(i) ? 'ok' : 'no') : ''}" data-q="${i}" aria-label="Question ${i + 1}${ans[i] ? (done(i) ? ', right' : ', try again') : ''}" ${i === cur ? 'aria-current="true"' : ''}>${i + 1}</button>`).join('')}
+      <span class="qnext">${done(cur) && cur < items.length - 1 ? `<button type="button" class="go" data-q="${cur + 1}">Next question →</button>` : ''}</span></div>${itemHTML(items[cur], cur)}`;
+  }
+  el.addEventListener('click', e => {
+    const q = e.target.closest('[data-q]'); if (q) { cur = +q.dataset.q; draw(); const f = el.querySelector('.opt'); f && f.focus(); return; }
+    const b = e.target.closest('[data-j]'); if (!b) return;
+    const i = +b.dataset.i, j = +b.dataset.j; const a = ans[i] || { first: j }; a.pick = j; ans[i] = a; API.data(key, ans);
+    draw(); const nb = el.querySelector(`[data-i="${i}"][data-j="${j}"]`); nb && nb.focus();
+    if (items.every((it, k) => ans[k] && ans[k].pick === it.a) && onAll) onAll(score(), items.length); });
+  draw();
+  if (items.every((it, k) => ans[k] && ans[k].pick === it.a) && onAll) onAll(score(), items.length);
+  return { score, total: items.length };
+}
+
+/* Print a report. Some embedded previews block window.print(); if no print dialog opens,
+   offer the report as a download that prints itself. */
+function printReport(btn, el) {
+  let opened = false; const f = () => { opened = true; };
+  window.addEventListener('beforeprint', f, { once: true });
+  try { window.print(); } catch (e) {}
+  setTimeout(() => {
+    window.removeEventListener('beforeprint', f); if (opened) return;
+    const old = document.querySelector('.pblock'); if (old) old.remove();
+    const css = [...document.querySelectorAll('style')].map(s => s.textContent).join('\n');
+    const doc = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>${esc(document.title)}: summary</title><style>${css}
+      html,body{height:auto}body{display:block;overflow:visible;background:#fff;padding:24px;max-width:780px;margin:0 auto}.go,.fb,label.fl,.pblock,.reflect textarea{display:none!important}</style></head>
+      <body>${el.outerHTML}<script>window.onload=()=>print()<\/script></body></html>`;
+    const url = URL.createObjectURL(new Blob([doc], { type: 'text/html' }));
+    btn.insertAdjacentHTML('afterend', `<p class="minor pblock">This window blocks printing. <a href="${url}" download="summary.html">Download the summary</a>, open it, and print or save it as a PDF from there.</p>`);
+    const a = document.querySelector('.pblock a');
+    a.onclick = async e => {
+      const cl = window.claude, dl = cl && cl.use ? await cl.use('downloads').catch(() => null) : null;
+      if (!dl) return;
+      e.preventDefault();
+      try { await dl.save({ filename: 'summary.html', data: doc }); } catch (err) { if (err && err.code !== 'declined') a.textContent = 'Download unavailable here'; }
+    };
+  }, 500);
+}
+
+/* Final module: printable summary with a short reflection.
+   o: {emo, g, title, concept, heading, memo, analogy, rows(API) -> [[emo, title, detail, done]], takeaways:[], prompt} */
+function summaryModule(o) {
+  return {
+    id: 'sum', emo: o.emo || '📄', g: o.g || '#0f766e', title: o.title || 'Summary', concept: o.concept || 'Reflection and PDF',
+    heading: o.heading, memo: o.memo, analogy: o.analogy, analogyLabel: o.analogyLabel,
+    tasks: [['reflect', 'Answer the reflection question in a few sentences.'], ['sign', 'Sign your summary. Print it or save it as a PDF if your instructor asks.']],
+    hint: o.hint || 'Your summary stays in this browser. Nothing is sent anywhere.',
+    labLabel: 'Summary and reflection',
+    lab: `<div class="rep" id="sumrep"></div>`,
+    init(API) {
+      const $ = API.$;
+      function draw() {
+        const rows = o.rows(API), signed = API.data('sum_signed'), text = API.data('sum_reflect') || '';
+        const ready = text.trim().split(/\s+/).filter(Boolean).length >= 15;
+        $('sumrep').innerHTML = `<div class="rh"><b>${o.reportTitle || LAB.name + ': summary'}</b><span>RING AI · EPNC</span></div>
+          <div class="rgrid">
+            <div><p class="lblx">What you did</p><ul class="rlist">${rows.map(r => `<li><span class="emo">${r[0]}</span><span><b>${r[1]}</b><small>${r[2]}</small></span><span class="rk">${r[3] ? '✓' : ''}</span></li>`).join('')}</ul></div>
+            <div><p class="lblx">Key ideas</p><ul class="takes">${o.takeaways.map(t => `<li>${t}</li>`).join('')}</ul></div>
+          </div>
+          <div class="reflect"><p class="lblx">Reflection</p><p class="rq">${o.prompt}</p>
+            ${signed ? `<p class="rtext">${esc(text)}</p>` : `<label class="vh" for="sumtext">Your reflection</label><textarea id="sumtext" maxlength="1500" placeholder="Write at least 15 words.">${esc(text)}</textarea>`}</div>
+          <div class="rsign">${signed ? `<p>Signed by <b>${esc(signed.n || 'a student')}</b> · ${signed.d}</p><div class="fb"><button class="go" id="sumprint" type="button">Print or save as PDF</button><button class="go alt" id="sumedit" type="button">Edit</button></div>`
+            : `<label class="fl" for="sumname">Your name for the summary (stays in this browser)</label><div class="fb"><input id="sumname" maxlength="60" autocomplete="off"><button class="go" id="sumsign" type="button" ${ready ? '' : 'disabled'}>Sign the summary</button></div>
+              <p class="minor" id="sumready">${ready ? 'Ready to sign.' : 'Write at least 15 words in your reflection first.'}</p>`}</div>`;
+        if (signed) {
+          $('sumprint').onclick = () => printReport($('sumprint'), $('sumrep'));
+          $('sumedit').onclick = () => { API.data('sum_signed', null); draw(); };
+        } else {
+          $('sumtext').oninput = e => { API.data('sum_reflect', e.target.value);
+            const ok = e.target.value.trim().split(/\s+/).filter(Boolean).length >= 15;
+            $('sumsign').disabled = !ok; $('sumready').textContent = ok ? 'Ready to sign.' : 'Write at least 15 words in your reflection first.';
+            if (ok) API.mark('reflect'); };
+          $('sumsign').onclick = () => { API.data('sum_signed', { n: $('sumname').value.trim(), d: new Date().toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) }); API.mark('reflect'); API.mark('sign'); draw(); };
         }
+      }
+      draw();
+    }
+  };
+}
 
-        function playSynth(type, duration = 0.1) {
-            if (audioMuted) return;
-            initSynth();
-            if (!audioCtx) return;
-            try {
-                const osc = audioCtx.createOscillator();
-                const gain = audioCtx.createGain();
-                osc.connect(gain);
-                gain.connect(audioCtx.destination);
+function boot() {
+  ST = (() => { try { return JSON.parse(localStorage.getItem(LAB.key)) || null; } catch (e) { return null; } })() || { cur: MODULES[0].id, done: {}, data: {} };
+  document.body.insertAdjacentHTML('afterbegin', `<a class="skip" href="#main">Skip to the lab</a>
+  <nav aria-label="Lab sections">
+    <div class="brand"><span class="tile big" style="--g:${LAB.g}" aria-hidden="true"><span class="emo">${LAB.emo}</span></span><b>${LAB.name}</b></div>
+    <p class="story">${LAB.story}</p>
+    <ol class="mods" id="mods"></ol>
+    <div class="navfoot">
+      <a href="https://jjirik77.github.io/#disc/d-stem">← Teaching Library</a>
+      ${LAB.sources ? '<button class="linkbtn" id="srcBtn" type="button">Sources and accuracy</button>' : ''}
+      <button class="linkbtn" id="resetAll" type="button">Start over</button>
+      <p>${LAB.note ? LAB.note + ' ' : ''}Education Pathway National Center (EPNC) · CC BY-NC-SA 4.0</p></div>
+  </nav>
+  ${LAB.sources ? `<dialog class="src" id="srcDlg" aria-labelledby="srcTitle"><div class="sh"><b id="srcTitle">Sources and accuracy</b><button class="ib" id="srcClose" aria-label="Close">✕</button></div><div class="sb">${LAB.sources}</div></dialog>` : ''}`);
+  document.addEventListener('keydown', e => { if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName) || !KEY) return; KEY(e); });
+  document.getElementById('mods').addEventListener('click', e => { const a = e.target.closest('[data-go]'); if (!a) return; e.preventDefault(); show(a.dataset.go, true); });
+  document.getElementById('resetAll').onclick = () => { if (confirm('Start over? This clears your progress in this browser.')) { ST = { cur: MODULES[0].id, done: {}, data: {} }; save(); show(MODULES[0].id, true); } };
+  if (LAB.sources) {
+    const d = document.getElementById('srcDlg');
+    document.getElementById('srcBtn').onclick = () => d.showModal();
+    document.getElementById('srcClose').onclick = () => d.close();
+  }
+  window.addEventListener('hashchange', () => { const id = location.hash.slice(1); if (id && id !== ST.cur && MODULES.some(m => m.id === id)) show(id, true); });
+  const h = location.hash.slice(1);
+  show(MODULES.some(m => m.id === h) ? h : ST.cur);
+}
 
-                if (type === 'select') {
-                    osc.type = 'sine';
-                    osc.frequency.setValueAtTime(440, audioCtx.currentTime); 
-                    osc.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + duration);
-                    gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
-                    gain.gain.linearRampToValueAtTime(0.01, audioCtx.currentTime + duration);
-                } else if (type === 'click') {
-                    osc.type = 'triangle';
-                    osc.frequency.setValueAtTime(520, audioCtx.currentTime);
-                    gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
-                    gain.gain.linearRampToValueAtTime(0.01, audioCtx.currentTime + duration);
-                } else if (type === 'countdown') {
-                    osc.type = 'sine';
-                    osc.frequency.setValueAtTime(330, audioCtx.currentTime);
-                    gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
-                    gain.gain.linearRampToValueAtTime(0.01, audioCtx.currentTime + duration);
-                } else if (type === 'launch') {
-                    osc.type = 'sawtooth';
-                    osc.frequency.setValueAtTime(80, audioCtx.currentTime);
-                    osc.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + duration);
-                    gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
-                    gain.gain.linearRampToValueAtTime(0.001, audioCtx.currentTime + duration);
-                } else if (type === 'correct') {
-                    osc.type = 'sine';
-                    const now = audioCtx.currentTime;
-                    osc.frequency.setValueAtTime(523.25, now); // C5
-                    osc.frequency.setValueAtTime(659.25, now + 0.1); // E5
-                    osc.frequency.setValueAtTime(783.99, now + 0.2); // G5
-                    gain.gain.setValueAtTime(0.08, now);
-                    gain.gain.linearRampToValueAtTime(0.001, now + 0.45);
-                    duration = 0.5;
-                } else if (type === 'alarm') {
-                    osc.type = 'sawtooth';
-                    const now = audioCtx.currentTime;
-                    osc.frequency.setValueAtTime(220, now);
-                    osc.frequency.linearRampToValueAtTime(110, now + 0.15);
-                    osc.frequency.linearRampToValueAtTime(220, now + 0.3);
-                    gain.gain.setValueAtTime(0.07, now);
-                    gain.gain.linearRampToValueAtTime(0.001, now + 0.3);
-                    duration = 0.3;
-                } else if (type === 'wrong') {
-                    osc.type = 'sawtooth';
-                    const now = audioCtx.currentTime;
-                    osc.frequency.setValueAtTime(180, now);
-                    osc.frequency.setValueAtTime(130, now + 0.1);
-                    gain.gain.setValueAtTime(0.08, now);
-                    gain.gain.linearRampToValueAtTime(0.001, now + 0.25);
-                    duration = 0.35;
-                }
+// title: AI Lifecycle Challenge: plan, launch and diagnose an AI app
+LAB = {
+  key: 'ring-lifecycle-v2', name: 'AI Lifecycle Challenge', emo: '🔄', g: '#7c3aed',
+  story: 'You lead the student team building <b>StudyMatch</b>, an app that suggests study partners at Ridgeview High. You have 12 weeks before first-quarter exams. Every shortcut saves time and costs something later.',
+  note: 'Ridgeview High, Riverside High, StudyMatch, their people and every number in this lab are fictional. Results come from a simple simulation.',
+  sources: `<p>The seven stages here are one common way to describe how AI systems are built. Teams split and name the stages differently.</p><ul>
+    <li><b>CRISP-DM</b> (Cross-Industry Standard Process for Data Mining, version 1.0 published in 2000) uses six phases: business understanding, data understanding, data preparation, modeling, evaluation and deployment.</li>
+    <li><b>NIST AI Risk Management Framework</b> (AI RMF 1.0, January 2023) says AI risks need attention across the whole lifecycle, not only at the end.</li>
+    <li>AI4K12 Initiative, <i>Five Big Ideas in AI</i>: Big Idea 3 (Learning) and Big Idea 5 (Societal Impact).</li></ul>
+    <p><b>Privacy facts used in the lab</b></p><ul>
+    <li><b>FERPA</b> (Family Educational Rights and Privacy Act) protects education records that a school keeps, like grades. Public social media posts are not education records.</li>
+    <li>Collecting posts with automated tools can break a platform's terms of use. Many states also have student-privacy laws that limit how education apps use student data. Check your own state's rules.</li>
+    <li><b>COPPA</b> covers online services that collect personal information from children under 13.</li></ul>
+    <p>The simulation's numbers are invented to show cause and effect. They are not research results.</p>`
+};
 
-                osc.start();
-                osc.stop(audioCtx.currentTime + duration);
-            } catch (err) {
-                console.warn('Audio synth blocked', err);
-            }
-        }
+const STG = [
+  ['define', '🎯', 'Define the problem', 'Decide what the system should do, for whom, and how you will measure success.'],
+  ['collect', '📥', 'Collect data', 'Gather examples to learn from, with permission from the people they describe.'],
+  ['prepare', '🧹', 'Prepare data', 'Clean the data and add labels: the right answers the model learns from.'],
+  ['train', '🏋️', 'Train the model', 'A model (the pattern-finding part) learns patterns from the prepared data.'],
+  ['evaluate', '📏', 'Evaluate', 'Test on held-out data the model never saw, for every group of users.'],
+  ['deploy', '🚀', 'Deploy', 'Release it to real users, often to a small group first.'],
+  ['monitor', '📈', 'Monitor', 'Watch real results over time and fix problems as things change.'],
+];
+const SN = Object.fromEntries(STG.map(s => [s[0], s[2]])); SN.plan = 'Whole plan';
 
-        function toggleMute() {
-            audioMuted = !audioMuted;
-            const soundOnIcon = document.getElementById('soundOnIcon');
-            const soundOffIcon = document.getElementById('soundOffIcon');
-            const soundText = document.getElementById('soundText');
-            if (audioMuted) {
-                if (soundOnIcon) soundOnIcon.classList.add('hidden');
-                if (soundOffIcon) soundOffIcon.classList.remove('hidden');
-                if (soundText) soundText.innerText = "SFX OFF";
-            } else {
-                initSynth();
-                if (soundOnIcon) soundOnIcon.classList.remove('hidden');
-                if (soundOffIcon) soundOffIcon.classList.add('hidden');
-                if (soundText) soundText.innerText = "SFX ON";
-                playSynth('correct');
-            }
-        }
+/* ===== 1. Seven stages ===== */
+MODULES.push({
+  id: 'm1', emo: '🗺️', g: '#7c3aed', title: 'Seven stages', concept: 'The AI lifecycle',
+  heading: 'Put the seven stages of an AI project in order',
+  memo: ['DL', 'Ms. Lin, computer science teacher', '"Every AI system goes through stages, from an idea to a tool people use every day. Teams name them differently, but the work is the same. Put these seven in order before you plan StudyMatch."'],
+  analogy: 'The AI lifecycle is like <em>growing a garden</em>. Plan what to grow, get good seeds, prepare the soil, plant, check the sprouts, put it out in the world, then keep weeding. Skip a step and you find out later.',
+  tasks: [['check', 'Arrange the stages and check your order.'], ['order', 'Get all seven in the right order.']],
+  hint: 'Ask: what do you need before you can do this step? You cannot train without data, and you cannot test a model that is not trained yet.',
+  labLabel: 'Order the lifecycle stages',
+  lab: `<div class="labhead"><b>Seven stages, out of order</b><span class="count" id="l1count"></span></div>
+    <div class="pad"><ol class="lc1" id="l1list"></ol>
+      <div class="row"><button type="button" class="go" id="l1chk">Check my order</button><span class="small" id="l1note">Use the arrows to move a stage up or down.</span></div>
+      <div class="fbk" id="l1fb" aria-live="polite"></div></div>`,
+  init(API) {
+    const $ = API.$;
+    const st = API.data('l1') || { o: ['deploy', 'collect', 'monitor', 'define', 'evaluate', 'prepare', 'train'], checked: false };
+    const save1 = () => API.data('l1', st);
+    const ids = STG.map(s => s[0]);
+    function draw() {
+      $('l1list').innerHTML = st.o.map((k, i) => { const s = STG.find(x => x[0] === k), ok = st.checked && ids[i] === k;
+        return `<li class="lc1r ${st.checked ? (ok ? 'ok' : 'no') : ''}"><span class="lc1n mono">${i + 1}</span><span class="emo" aria-hidden="true">${s[1]}</span><span><b>${s[2]}</b><small>${s[3]}</small></span>
+          <span class="vd">${st.checked ? (ok ? '✓' : '✗') : ''}</span>
+          <span class="lc1mv"><button type="button" class="ib" data-up="${i}" aria-label="Move ${s[2]} up" ${i === 0 ? 'disabled' : ''}>↑</button><button type="button" class="ib" data-dn="${i}" aria-label="Move ${s[2]} down" ${i === 6 ? 'disabled' : ''}>↓</button></span></li>`; }).join('');
+      const n = st.o.filter((k, i) => ids[i] === k).length;
+      $('l1count').textContent = st.checked ? `${n} of 7 in place` : '';
+      const fb = $('l1fb');
+      if (!st.checked) { fb.className = 'fbk'; fb.textContent = 'Arrange the stages, then press Check.'; }
+      else if (n === 7) { fb.className = 'fbk ok'; fb.innerHTML = '<b>All seven in order.</b> Notice the last stage loops back: what you learn while monitoring often changes the problem you are solving. That loop is why it is called a <b>lifecycle</b>.'; API.mark('order'); }
+      else { fb.className = 'fbk no'; fb.innerHTML = `<b>${n} of 7 in place.</b> Look at the ✗ rows. For each one, ask what has to be finished before it can start.`; }
+    }
+    $('l1list').addEventListener('click', e => { const b = e.target.closest('[data-up],[data-dn]'); if (!b) return;
+      const up = b.dataset.up !== undefined, i = +(up ? b.dataset.up : b.dataset.dn), j = up ? i - 1 : i + 1;
+      [st.o[i], st.o[j]] = [st.o[j], st.o[i]]; st.checked = false; save1(); draw();
+      const f = $('l1list').querySelector(`[data-${up ? 'up' : 'dn'}="${j}"]`); (f && !f.disabled ? f : $('l1list').querySelector(`[data-${up ? 'dn' : 'up'}="${j}"]`)).focus(); });
+    $('l1chk').onclick = () => { st.checked = true; save1(); API.mark('check'); draw(); };
+    draw();
+  }
+});
 
-        // --- Educational Multi-Phase System Curriculum Data ---
-        const DECISION_CONTENT = [
-            {
-                stage: "DESIGN",
-                subStep: "Problem Framing",
-                prompt: "Before building the matching AI, choose how the model should prioritize student academic utility against social equity.",
-                options: [
-                    { 
-                        id: "shortcut", 
-                        title: "GPA Clustering", 
-                        text: "Form groups prioritizing high, matched GPA. It is simple, runs immediately, and appeals to highly competitive students.", 
-                        quality: "SHORTCUT", 
-                        qualityTag: "shortcut", 
-                        reason: "Creates closed bubbles of high performers. Isolates students with lower GPAs and denies them peer support benefits." 
-                    },
-                    { 
-                        id: "best", 
-                        title: "Balanced Rubric Matrix", 
-                        text: "Optimize for course schedules, complementary academic strengths, and diversity of skills. Tested thoroughly on historical pilot lists.", 
-                        quality: "BEST PRACTICE", 
-                        qualityTag: "best", 
-                        reason: "Reduces algorithmic bias, facilitates genuine peer teaching, and ensures all students get fair study opportunities." 
-                    },
-                    { 
-                        id: "mistake", 
-                        title: "Unsupervised Popularity Match", 
-                        text: "Train the AI exclusively on library reservation logs so students group automatically with people who hang out together.", 
-                        quality: "MISTAKE", 
-                        qualityTag: "mistake", 
-                        reason: "Replicates and amplifies existing high school cliques and social hierarchies, entirely failing students who need group study most." 
-                    }
-                ]
-            },
-            {
-                stage: "DESIGN",
-                subStep: "Data Preparation & Consent",
-                prompt: "Specify which datasets you will pull to feed the recommendation system.",
-                options: [
-                    { 
-                        id: "mistake", 
-                        title: "Peer Social Network Scrape", 
-                        text: "Scrape public social media channels, chat platforms, and DM counts to map 'intuitive, natural' social affinities.", 
-                        quality: "MISTAKE", 
-                        qualityTag: "mistake", 
-                        reason: "Severely violates consumer privacy rights and student privacy laws (FERPA) while codifying high-school social cliques into school software." 
-                    },
-                    { 
-                        id: "shortcut", 
-                        title: "System-Only Grade Rosters", 
-                        text: "Rely 100% on class rosters and direct mid-term reports. Requires zero student surveys or opt-ins, and scales to all grades immediately.", 
-                        quality: "SHORTCUT", 
-                        qualityTag: "shortcut", 
-                        reason: "Saves setup time but ignores student schedules, learning styles, or demographic disparities, leading to high real-world friction." 
-                    },
-                    { 
-                        id: "best", 
-                        title: "Anonymized, Consent-Driven Surveys", 
-                        text: "Request opt-in surveys regarding study habits, scheduling, and preferred styles. Filter through strict data retention and differential privacy.", 
-                        quality: "BEST PRACTICE", 
-                        qualityTag: "best", 
-                        reason: "Builds user buy-in through clear consent. Safe, reliable profiles respect privacy regulations and reflect actual learning needs." 
-                    }
-                ]
-            },
-            {
-                stage: "DEVELOP",
-                subStep: "Model Training & Selection",
-                prompt: "Select the architectural approach for your recommendation engine.",
-                options: [
-                    { 
-                        id: "best", 
-                        title: "Explainable Collaborative Filter", 
-                        text: "Deploy transparent matrix filters. Validate using a 20% distinct validation set and analyze impact on every demographic group separately.", 
-                        quality: "BEST PRACTICE", 
-                        qualityTag: "best", 
-                        reason: "Provides full transparency. Analyzing subgroups uncovers hidden bias and allows adjustment before deploying to students." 
-                    },
-                    { 
-                        id: "mistake", 
-                        title: "Deep Black-Box Neural Net", 
-                        text: "Deploy a deep learning net trained for max overall accuracy on study data. Subgroup evaluation is skipped to maximize shipping speed.", 
-                        quality: "MISTAKE", 
-                        qualityTag: "mistake", 
-                        reason: "High overall accuracy masks complete failure rates for crucial subgroups (like special education or ESL students)." 
-                    },
-                    { 
-                        id: "shortcut", 
-                        title: "Hard Rule-Based Shuffler", 
-                        text: "Create a simple list of fixed conditional rules: overlapping free periods & high grade mismatch. Transparent, simple to program.", 
-                        quality: "SHORTCUT", 
-                        qualityTag: "shortcut", 
-                        reason: "Extremely secure, but static rules do not scale over time and struggle to accommodate hundreds of shifting student requests." 
-                    }
-                ]
-            },
-            {
-                stage: "DEVELOP",
-                subStep: "Model Validation & Auditing",
-                prompt: "Your system has finished compiling. How do you validate it before launching to 2,400 students?",
-                options: [
-                    { 
-                        id: "shortcut", 
-                        title: "Subgroup Counselor Audit", 
-                        text: "Present sample matches to 20 guidance counselors to review pairings based on their qualitative familiarity with those students.", 
-                        quality: "SHORTCUT", 
-                        qualityTag: "shortcut", 
-                        reason: "Improves local alignment, but qualitative reviews alone are prone to individual cognitive biases and cannot catch structural dataset drift." 
-                    },
-                    { 
-                        id: "best", 
-                        title: "Phased Multi-Group Pilot", 
-                        text: "Launch a strict, 150-student opt-in pilot across diverse grades. Evaluate actual connection quality, student feedback, and fairness stats.", 
-                        quality: "BEST PRACTICE", 
-                        qualityTag: "best", 
-                        reason: "Uncovers behavioral flaws and real-world friction that mock datasets and isolated training loops physically cannot predict." 
-                    },
-                    { 
-                        id: "mistake", 
-                        title: "Dataset-Only Sign-off", 
-                        text: "Skip manual pilot phases. The neural model hit a 92% validation accuracy score, and the school board's deadline is in two days.", 
-                        quality: "MISTAKE", 
-                        qualityTag: "mistake", 
-                        reason: "Leading cause of software failure. Excellent test accuracy is meaningless if students reject matching parameters in practice." 
-                    }
-                ]
-            },
-            {
-                stage: "DEPLOY",
-                subStep: "Release & Governance",
-                prompt: "Determine the distribution mechanism of StudyMatch across Westbridge High school.",
-                options: [
-                    { 
-                        id: "mistake", 
-                        title: "Silent Mandatory Push", 
-                        text: "Push StudyMatch directly to school tablets overnight. Auto-assign groups with zero explanation—let the results speak for themselves.", 
-                        quality: "MISTAKE", 
-                        qualityTag: "mistake", 
-                        reason: "Forced, unexplained AI breeds suspicion. Distrust causes instant user rejection, dropouts, and heavy backlash." 
-                    },
-                    { 
-                        id: "best", 
-                        title: "Explainable Phased Rollout", 
-                        text: "Deploy to Grade 10 first. Distribute detailed 'Why am I matched?' cards, clear opt-out toggles, and simple match appeal routes.", 
-                        quality: "BEST PRACTICE", 
-                        qualityTag: "best", 
-                        reason: "Limits damage of early bugs. Promotes agency by keeping students in control, building trust and system legitimacy." 
-                    },
-                    { 
-                        id: "shortcut", 
-                        title: "Immediate Global Push", 
-                        text: "Publish on all systems to all students simultaneously. The board approved the budget, and a fast rollout makes great publicity.", 
-                        quality: "SHORTCUT", 
-                        qualityTag: "shortcut", 
-                        reason: "High initial adoption, but scales edge-case errors across all grades simultaneously, overwhelming support channels." 
-                    }
-                ]
-            },
-            {
-                stage: "DEPLOY",
-                subStep: "Sustained Audit & Monitoring",
-                prompt: "With StudyMatch fully live on student tablets, establishing safety monitors is vital. What telemetry is tracked?",
-                options: [
-                    { 
-                        id: "best", 
-                        title: "Demographic Auditing Loop", 
-                        text: "Log ongoing match acceptance rates, survey outcomes, and group longevity broken down by demographics. Schedule an audit every 60 days.", 
-                        quality: "BEST PRACTICE", 
-                        qualityTag: "best", 
-                        reason: "Only way to catch silent demographic drift and algorithmic feedback loops before structural damage occurs." 
-                    },
-                    { 
-                        id: "mistake", 
-                        title: "Set-And-Forget Pipeline", 
-                        text: "Shut down active evaluation channels and redeploy resources. The system is autonomous and will adapt itself.", 
-                        quality: "MISTAKE", 
-                        qualityTag: "mistake", 
-                        reason: "AI models decay over time as student schedules change and drift occur, leading to systemic silent crashes within semesters." 
-                    },
-                    { 
-                        id: "shortcut", 
-                        title: "Usage & Engagement Tracking", 
-                        text: "Monitor standard app parameters: Screen Time, Click Rates, and Logins. If pupils keep opening the app, it works.", 
-                        quality: "SHORTCUT", 
-                        qualityTag: "shortcut", 
-                        reason: "A deceptive metric. Screen-time can indicate high confusion or matching difficulty rather than productive study." 
-                    }
-                ]
-            }
-        ];
+/* ===== 2. Plan the build ===== */
+const DEC = {
+  define: { q: 'How will you decide what StudyMatch should do?', o: [
+    { t: 'Interview students and teachers first', d: 'Talk with 30 students and 5 teachers about what study help they need. Write a one-page goal with a way to measure success.', w: 2 },
+    { t: 'Use the principal\'s idea', d: 'The principal already suggested a goal: match students who have similar grades. The team can start building right away.', w: 0 },
+    { t: 'Run a quick online poll', d: 'Ask every student one question: "Would you use a study-partner app?" Fast, and it reaches the whole school.', w: 1 }] },
+  collect: { q: 'What data will StudyMatch learn from?', o: [
+    { t: 'Opt-in survey in English and Spanish', d: 'Students choose to share their schedules, subjects and study style. A clear consent form goes home to families. Takes the longest.', w: 3 },
+    { t: 'Opt-in survey in English', d: 'The same survey and consent form, in English only. One less week of translating and checking.', w: 2 },
+    { t: 'Collect public social media posts', d: 'A script gathers public posts to see who talks to whom. Lots of data, and no survey needed.', w: 1 }] },
+  prepare: { q: 'How will you label which past study pairs were "good matches"?', o: [
+    { t: 'Ask both students, then double-check', d: 'A pair counts as good only if both students said it helped. Two team members check a sample of labels for mistakes.', w: 2 },
+    { t: 'Use group chat activity', d: 'A pair counts as good if they stayed in the same group chat for a month. The data already exists, so it is instant.', w: 0 },
+    { t: 'One person labels everything', d: 'Clean out duplicates and blanks, then one team member labels all the pairs quickly.', w: 1 }] },
+  train: { q: 'What kind of model will you train?', o: [
+    { t: 'Simple model plus one comparison', d: 'Start with a simple model the team can explain, and compare it with one more complex model.', w: 2 },
+    { t: 'The most powerful model you can find', d: 'Use a large, complex model and tune it for the highest possible score on the training data.', w: 1 },
+    { t: 'Skip learning: use one rule', d: 'Pair students who have the same lunch period. Easy to build and easy to explain.', w: 0 }] },
+  evaluate: { q: 'How will you test StudyMatch before launch?', o: [
+    { t: 'Held-out test, checked for each group', d: 'Test on students the model never saw. Check results for each grade level and for English learners separately.', w: 2 },
+    { t: 'Held-out test, overall score only', d: 'Test on students the model never saw and report one overall score.', w: 1 },
+    { t: 'Use the training score', d: 'The model already scored very high on its training data. Use that number and save time.', w: 0 }] },
+  deploy: { q: 'How will you release StudyMatch?', o: [
+    { t: 'Pilot with two classes first', d: 'Two classes use it for two weeks. Each match shows a "Why this match?" note and an easy opt-out.', w: 2 },
+    { t: 'Whole school at once, with opt-out', d: 'Everyone gets it on day one. Students can opt out any time. Big launch, big buzz.', w: 0 },
+    { t: 'Make it required for everyone', d: 'All students get matched automatically. Teachers like that no one is left out.', w: 0 }] },
+  monitor: { q: 'What will you watch after launch?', o: [
+    { t: 'Monthly match ratings, by group', d: 'Track how students rate their matches each month, for each group, and retrain when schedules change.', w: 1 },
+    { t: 'Count logins', d: 'Track how many students open the app each week. Easy to set up with the app\'s built-in counter.', w: 0 },
+    { t: 'Nothing: the model is done', d: 'The model is trained and tested. Move the team on to the next project.', w: 0 }] },
+};
+const BUDGET = 12;
+const weeksOf = ch => STG.reduce((s, [k]) => s + (ch[k] !== undefined ? DEC[k].o[ch[k]].w : 0), 0);
 
-        // System alerts generated based on bad decisions
-        const FAILURE_ALERTS = [
-            { 
-                id: "F1", 
-                trigger: (d) => d[0] !== "best", 
-                title: "🔴 GPA Segmentation Alarm", 
-                desc: "High-GPA study clusters formed instantly, completely locking lower-GPA students out of study partnerships.", 
-                cause: 0,
-                impactMetric: "Equitability: 35% (CRITICAL FAILURE)",
-                grafLabel: "GPA Isolation Profile"
-            },
-            { 
-                id: "F2", 
-                trigger: (d) => d[1] === "mistake", 
-                title: "🔴 Legal Cease & Desist", 
-                desc: "School Board halts the app. Scraped personal and social data breaches student privacy laws.", 
-                cause: 1,
-                impactMetric: "Compliance Score: 0/100 (LEGAL INJUNCTION)",
-                grafLabel: "Unauthorized Profiles Hooked"
-            },
-            { 
-                id: "F3", 
-                trigger: (d) => d[2] === "mistake", 
-                title: "🔴 Algorithmic Gender Bias Alert", 
-                desc: "Severe drop in peer matching survival for Special Education and English Learner cohorts (ESL). Black-box masked the error.", 
-                cause: 2,
-                impactMetric: "Subgroup Performance: -55% Deviation",
-                grafLabel: "ESL Match Acceptance Decline"
-            },
-            { 
-                id: "F4", 
-                trigger: (d) => d[3] === "mistake", 
-                title: "🔴 Massive Pilot Bounce Rate", 
-                desc: "Over 48% of recommended pilot groups fall apart within 48 hours. Factors ignore athletic schedule conflicts.", 
-                cause: 3,
-                impactMetric: "Group Lifespan: < 1.2 Days",
-                grafLabel: "Group Engagement Fall-off"
-            },
-            { 
-                id: "F5", 
-                trigger: (d) => d[4] === "mistake", 
-                title: "🔴 School-Wide Opt-out Backlash", 
-                desc: "Confused and angry students boycott the mandatory app, flooding technical staff with app deletions and manual changes.", 
-                cause: 4,
-                impactMetric: "Active Opt-outs: 1,120 active/day",
-                grafLabel: "Uninstall Velocity Index"
-            },
-            { 
-                id: "F6", 
-                trigger: (d) => d[5] !== "best", 
-                title: "🔴 Silent Outdates Degradation Tracker", 
-                desc: "Mid-semester scheduling changes occur across 400 classrooms. StudyMatch continues matches on stale roster lists.", 
-                cause: 5,
-                impactMetric: "Stale Recommendation Index: 78%",
-                grafLabel: "Dataset Drift Disalignment"
-            }
-        ];
+/* ----- simulation: each choice changes results; numbers are invented ----- */
+function sim(ch) {
+  const ev = []; let base = 82, el = 0, fix = 0, crash = false, pause = false, drift = 0;
+  const bad = (stage, title, text) => ev.push({ ok: false, stage, title, text }), good = (stage, title, text) => ev.push({ ok: true, stage, title, text });
+  if (ch.define === 1) { base -= 14; bad('define', 'Matches did not help', 'Matching by similar grades paired struggling students with each other. The goal came from one person\'s idea, not from what students said they needed.'); }
+  else if (ch.define === 2) { base -= 6; bad('define', 'A fuzzy goal', 'The poll said students "would use" an app, but not what help they wanted or how to measure success. Matches were okay, not great.'); }
+  else good('define', 'Clear goal', 'Interviews showed students wanted partners in the same class with free time that overlaps. That became the success measure.');
+  if (ch.collect === 1) el = -30;
+  if (ch.collect === 2) { base -= 4; pause = true; bad('collect', 'Privacy backlash, app paused', 'Families objected to collecting students\' posts. Public posts are not school records, so FERPA does not apply, but automated collecting can break the platforms\' rules, and it broke students\' trust. The school paused StudyMatch for two weeks.'); }
+  if (ch.collect === 0) good('collect', 'Trusted, balanced data', 'The bilingual opt-in survey reached English learners, and families trusted the consent process.');
+  if (ch.prepare === 1) { base -= 14; bad('prepare', 'It matched friends, not study partners', '"Stayed in the same group chat" was the label for a good match. The model learned to pair friends who chat, not students who study well together.'); }
+  else if (ch.prepare === 2) { base -= 5; bad('prepare', 'Some labels were off', 'One person labeling fast made inconsistent calls on borderline pairs. Match quality dropped a little.'); }
+  else good('prepare', 'Reliable labels', 'Double-checking a sample caught a few wrong labels before training.');
+  let overfit = ch.train === 1;
+  if (ch.train === 2) { base -= 12; bad('train', 'Same lunch, different classes', 'The lunch-period rule ignored subjects. Many pairs had nothing to study together.'); }
+  if (overfit && ch.evaluate !== 2) { overfit = false; fix += 1; good('evaluate', 'Testing caught overfitting', 'The complex model scored high on training data but poorly on held-out students. That is overfitting: it memorized instead of learning. You switched to a simpler model (+1 week).'); }
+  if (overfit) { base -= 16; bad('train', 'Great in training, poor in real life', 'The complex model memorized its training students (overfitting). Nobody tested it on new students, so real matches felt random.'); }
+  if (el && ch.evaluate === 0) { el = -4; fix += 1; good('evaluate', 'Group check caught a gap', 'Checking each group showed English learners got much worse matches, because the English-only survey reached few of them. You added a Spanish survey before launch (+1 week).'); }
+  else if (el) bad('collect', 'English learners got poor matches', `The English-only survey reached few English learners, so the model knew little about them. ${ch.evaluate === 1 ? 'The overall test score hid the gap, because English learners are a small share of students.' : 'With no testing, nobody saw the gap before launch.'}`);
+  if (ch.evaluate === 2) bad('evaluate', 'No real test before launch', 'The team trusted the training score. A training score shows how well a model fits data it has already seen. It says little about new students, so problems reached them first.');
+  if (ch.deploy === 0) good('deploy', 'Pilot found problems early', 'The two-class pilot found a sign-up bug and confusing match notes. Both were fixed before the whole school joined.');
+  if (ch.deploy === 1) { crash = true; bad('deploy', 'Launch-day crash', 'Hundreds of students signed up in the first hour. A sign-up bug nobody had found hit everyone at once.'); }
+  if (ch.deploy === 2) { base -= 8; bad('deploy', 'Required, with no way out', 'Students who did not like their match could not opt out. Complaints reached the school board.'); }
+  if (ch.monitor === 0) { drift = -6; good('monitor', 'Caught the schedule change', 'When second-quarter schedules started in week 9, ratings dipped. Monthly tracking caught it, and the team retrained within a week.'); }
+  else { drift = -18; bad('monitor', 'Matches got worse in week 9 and nobody noticed', `New schedules started in week 9, so the model's data was out of date. This is called drift. ${ch.monitor === 1 ? 'Logins stayed steady, so the login count hid the problem.' : 'Nobody was watching.'}`); }
+  const weeks = weeksOf(ch) + fix, delay = Math.max(0, weeks - BUDGET);
+  if (delay) bad('plan', `Launched ${delay} week${delay > 1 ? 's' : ''} late`, `The plan took ${weeks} weeks, over the 12-week budget. StudyMatch launched after the first exams, when students needed it most.`);
+  const clamp = v => Math.max(5, Math.min(95, Math.round(v)));
+  const line = g => Array.from({ length: 16 }, (x, i) => { const wk = i + 1, L = 1 + delay;
+    if (wk < L) return null; if (pause && wk >= L + 1 && wk <= L + 2) return null;
+    let v = base + (g ? el : 0); if (crash && wk === L) v -= 25; if (wk >= 9) v += (ch.monitor === 0 ? (wk === 9 ? drift : 0) : drift); return clamp(v); });
+  const other = line(0), learners = line(1), avg = a => { const v = a.filter(x => x !== null); return v.length ? Math.round(v.reduce((s, x) => s + x, 0) / v.length) : 0; };
+  return { ev, weeks, delay, fix, other, learners, avgO: avg(other), avgE: avg(learners) };
+}
 
-        // Simulation Local State
-        let STATE = { 
-            decisions: [null, null, null, null, null, null], 
-            activeFailures: [], 
-            diagnosisResults: [], 
-            currentStep: 0, 
-            screen: 'S1', // S1, S2, DECISION, REVIEW, DASHBOARD, FEEDBACK, REPORT
-            activeFeedbackStep: 0
-        };
+MODULES.push({
+  id: 'm2', emo: '🧰', g: '#2563eb', title: 'Plan the build', concept: 'Trade-offs',
+  heading: 'Plan StudyMatch: seven choices, twelve weeks',
+  memo: ['DL', 'Ms. Lin, computer science teacher', '"Make one choice for each stage. Every option is something real teams do. The careful ones take longer, and you only have <b>12 weeks</b>. Going over means launching late. You will see the results after launch."'],
+  analogy: 'Planning on a deadline is like <em>packing for a trip with one small bag</em>. You cannot bring everything. Choose what matters most, and know what you left behind.',
+  tasks: [['all', 'Choose an option for all seven stages.'], ['launch', 'Launch StudyMatch.']],
+  hint: 'There is no perfect plan inside 12 weeks. Think about which shortcut would cause the least harm if it went wrong.',
+  labLabel: 'StudyMatch build plan',
+  lab: `<div class="labhead"><b id="l2title">Stage</b><div class="pager"><button class="ib" id="l2prev" aria-label="Previous stage">‹</button><span id="l2pos"></span><button class="ib" id="l2next" aria-label="Next stage">›</button></div></div>
+    <div class="pad">
+      <div class="lc2meter" id="l2meter"></div>
+      <div class="lc2dots" id="l2dots" role="group" aria-label="Stages"></div>
+      <p class="lc2q" id="l2q"></p>
+      <div class="lc2opts" id="l2opts" role="group"></div>
+      <div class="fbk" id="l2fb" aria-live="polite"></div></div>`,
+  init(API) {
+    const $ = API.$;
+    const st = API.data('l2') || { i: 0, ch: {} };
+    const save2 = () => API.data('l2', st);
+    function draw() {
+      const [k, emo, name, def] = STG[st.i], D = DEC[k], c = st.ch[k], w = weeksOf(st.ch), n = Object.keys(st.ch).length, over = w - BUDGET;
+      $('l2title').innerHTML = `<span class="emo" aria-hidden="true">${emo}</span> Stage ${st.i + 1}: ${name}`;
+      $('l2pos').textContent = `${st.i + 1} / 7`; $('l2prev').disabled = st.i === 0; $('l2next').disabled = st.i === 6;
+      $('l2meter').innerHTML = `<div class="row"><span class="lblx grow">Weeks planned</span><b class="${over > 0 ? 'noc' : ''}">${w} of ${BUDGET}${over > 0 ? `: over by ${over}, launch slips ${over} week${over > 1 ? 's' : ''}` : ''}</b></div>
+        <div class="lc2bar" role="img" aria-label="${w} of ${BUDGET} weeks planned"><span style="width:${Math.min(100, w / BUDGET * 100)}%" class="${over > 0 ? 'over' : ''}"></span>${over > 0 ? `<i style="width:${Math.min(40, over / BUDGET * 100)}%"></i>` : ''}</div>`;
+      $('l2dots').innerHTML = STG.map(([kk, e, nm], j) => `<button type="button" class="lc2d ${j === st.i ? 'on' : ''} ${st.ch[kk] !== undefined ? 'done' : ''}" data-go="${j}" aria-label="Stage ${j + 1}: ${nm}${st.ch[kk] !== undefined ? ', chosen' : ''}" ${j === st.i ? 'aria-current="step"' : ''}><span class="emo" aria-hidden="true">${e}</span>${st.ch[kk] !== undefined ? '<b aria-hidden="true">✓</b>' : ''}</button>`).join('');
+      $('l2q').innerHTML = `<span class="small">${def}</span><br>${D.q}`;
+      $('l2opts').setAttribute('aria-label', D.q);
+      $('l2opts').innerHTML = D.o.map((o, j) => `<button type="button" class="lc2o ${c === j ? 'on' : ''}" data-o="${j}" aria-pressed="${c === j}"><span class="lc2t"><b>${o.t}</b><span class="pill ${o.w ? 'kw' : ''}">⏱ ${o.w ? o.w + ' week' + (o.w > 1 ? 's' : '') : 'under a week'}</span></span><span class="lc2dd">${o.d}</span></button>`).join('');
+      const fb = $('l2fb');
+      if (n === 7) { fb.className = 'fbk ok'; fb.innerHTML = `<b>Plan complete: ${w} weeks.</b> ${over > 0 ? `StudyMatch will launch ${over} week${over > 1 ? 's' : ''} late.` : 'It fits the deadline.'} You can still change any choice. <button type="button" class="go" id="l2launch">${API.data('l2snap') ? 'Launch again with this plan' : 'Launch StudyMatch'} →</button>`;
+        $('l2launch').onclick = () => { API.data('l2snap', { ...st.ch }); API.mark('launch'); show('m3', true); }; API.mark('all'); }
+      else { fb.className = 'fbk'; fb.textContent = c === undefined ? `Choose one option. ${n} of 7 stages chosen.` : `${n} of 7 stages chosen. Use › or the stage icons to move on.`; }
+    }
+    $('l2opts').addEventListener('click', e => { const b = e.target.closest('[data-o]'); if (!b) return; st.ch[STG[st.i][0]] = +b.dataset.o; save2(); draw(); $('l2opts').querySelector(`[data-o="${b.dataset.o}"]`).focus(); });
+    $('l2dots').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (!b) return; st.i = +b.dataset.go; save2(); draw(); $('l2dots').querySelector(`[data-go="${st.i}"]`).focus(); });
+    $('l2prev').onclick = () => { st.i--; save2(); draw(); ($('l2prev').disabled ? $('l2next') : $('l2prev')).focus(); };
+    $('l2next').onclick = () => { st.i++; save2(); draw(); ($('l2next').disabled ? $('l2prev') : $('l2next')).focus(); };
+    draw();
+  }
+});
 
-        // Screen router
-        function goTo(screen) { 
-            STATE.screen = screen; 
-            render(); 
-        }
+/* ===== 3. Launch results ===== */
+function chartLine(r) {
+  const W = 600, H = 150, x = i => 40 + i * (W - 60) / 15, y = v => 10 + (100 - v) * (H - 30) / 100;
+  const path = arr => { let d = '', pen = false; arr.forEach((v, i) => { if (v === null) { pen = false; return; } d += (pen ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1) + ' '; pen = true; }); return d; };
+  const last = arr => { for (let i = arr.length - 1; i >= 0; i--) if (arr[i] !== null) return [i, arr[i]]; return [15, 0]; };
+  const [io, vo] = last(r.other), [ie, ve] = last(r.learners);
+  const grid = [0, 25, 50, 75, 100].map(v => `<line x1="40" x2="${W - 20}" y1="${y(v)}" y2="${y(v)}" stroke="#e2e8f0"/><text x="34" y="${y(v) + 4}" text-anchor="end" font-size="10" fill="#64748b">${v}%</text>`).join('');
+  const wk = [1, 4, 8, 9, 12, 16].map(w => `<text x="${x(w - 1)}" y="${H + 2}" text-anchor="middle" font-size="10" fill="#64748b">wk ${w}</text>`).join('');
+  return `<svg viewBox="0 0 ${W + 70} ${H + 8}" class="lc3svg" role="img" aria-label="Line chart of match acceptance by week. Other students average ${r.avgO} percent; English learners average ${r.avgE} percent.${r.delay ? ` Launch was ${r.delay} weeks late.` : ''}">
+    ${grid}${wk}<line x1="${x(8)}" x2="${x(8)}" y1="8" y2="${H - 18}" stroke="#a16207" stroke-dasharray="3 3"/><text x="${x(8) + 4}" y="18" font-size="10" fill="#a16207">new schedules</text>
+    <path d="${path(r.other)}" fill="none" stroke="#0f766e" stroke-width="2.5"/><path d="${path(r.learners)}" fill="none" stroke="#c2410c" stroke-width="2.5" stroke-dasharray="6 4"/>
+    <text x="${x(io) + 6}" y="${y(vo) + (vo >= ve ? -2 : 10)}" font-size="10.5" font-weight="700" fill="#0f766e">Other ${vo}%</text>
+    <text x="${x(ie) + 6}" y="${y(ve) + (vo >= ve ? 10 : -2)}" font-size="10.5" font-weight="700" fill="#c2410c">EL ${ve}%</text></svg>`;
+}
+MODULES.push({
+  id: 'm3', emo: '🚀', g: '#db2777', title: 'Launch results', concept: 'Consequences',
+  heading: 'Launch day and the rest of the semester',
+  memo: ['DL', 'Ms. Lin, computer science teacher', '"StudyMatch is live. Here is what happened over the 16-week semester. <b>Match acceptance</b> means the share of students who accepted their suggested partner. Read what went right and wrong, then use two bonus weeks to fix one stage."'],
+  analogy: 'Results after launch are like <em>a report card for your plan</em>. Each grade traces back to a choice you made weeks earlier.',
+  tasks: [['read', 'Read what happened after launch.'], ['fix', 'Fix one stage and compare before and after.']],
+  hint: 'EL means English learners: students still learning English. Look for gaps between groups, not just the overall number.',
+  labLabel: 'StudyMatch results dashboard',
+  colW: 270,
+  lab: `<div class="labhead"><div class="tabs" role="tablist"><button role="tab" id="l3tA" aria-selected="true">Dashboard</button><button role="tab" id="l3tB" aria-selected="false">What happened</button><button role="tab" id="l3tC" aria-selected="false">Fix one stage</button></div><span class="count" id="l3count"></span></div>
+    <div class="tabpane" id="l3paneA"><div class="pad" id="l3a"></div></div>
+    <div class="tabpane" id="l3paneB" hidden><div class="pad" id="l3b"></div></div>
+    <div class="tabpane" id="l3paneC" hidden><div class="pad" id="l3c"></div></div>`,
+  init(API) {
+    const $ = API.$;
+    const ch = API.data('l2snap');
+    if (!ch) { ['l3a', 'l3b', 'l3c'].forEach(id => $(id).innerHTML = `<div class="fbk">StudyMatch has not launched yet. Finish your plan first.</div><button type="button" class="go" data-back="1">← Go to Plan the build</button>`);
+      document.querySelectorAll('[data-back]').forEach(b => b.onclick = () => show('m2', true)); tabs(API, 'l3', ['A', 'B', 'C'])('A'); return; }
+    const r = sim(ch);
+    $('l3count').textContent = `${r.weeks} weeks${r.delay ? `, ${r.delay} late` : ', on time'}`;
+    $('l3a').innerHTML = `<div class="g3 lc3k"><div class="cardx"><p class="lblx">Other students</p><b>${r.avgO}%</b><small>average match acceptance</small></div>
+        <div class="cardx ${r.avgO - r.avgE >= 10 ? 'no' : ''}"><p class="lblx">English learners</p><b>${r.avgE}%</b><small>${r.avgO - r.avgE >= 10 ? `${r.avgO - r.avgE} points lower` : 'about the same'}</small></div>
+        <div class="cardx ${r.delay ? 'no' : ''}"><p class="lblx">Launch</p><b>${r.delay ? `Week ${1 + r.delay}` : 'Week 1'}</b><small>${r.delay ? `${r.delay} week${r.delay > 1 ? 's' : ''} late` : 'on time'}</small></div></div>
+      <p class="lblx">Match acceptance by week (simulated)</p>${chartLine(r)}
+      <p class="minor">Solid line: other students. Dashed line: English learners (EL). Gaps mean the app was not running. Cards show the semester average. Numbers are fictional.</p>
+      <button type="button" class="go" id="l3gob">What happened? →</button>`;
+    $('l3gob').onclick = () => { tab('B'); $('l3tB').focus(); };
+    const bads = r.ev.filter(e => !e.ok), goods = r.ev.filter(e => e.ok);
+    $('l3b').innerHTML = `<div class="lc3ev">${bads.concat(goods).map(e => `<div class="lc3e ${e.ok ? 'ok' : 'no'}"><span class="vd">${e.ok ? '✓' : '⚠'}</span><div><b>${e.title}</b> <span class="pill ${e.ok ? 'ok' : 'no'}">${SN[e.stage]}</span><p>${e.text}</p></div></div>`).join('')}</div>`;
+    const tab = tabs(API, 'l3', ['A', 'B', 'C'], t => { if (t === 'B') API.mark('read'); });
+    const fx = API.data('l3fix');
+    function drawC() {
+      const cand = STG.filter(([k]) => ch[k] !== 0);
+      if (!cand.length) { $('l3c').innerHTML = '<div class="fbk ok"><b>Every stage used the careful option.</b> Your only cost was time: the late launch. Real teams often face this trade-off.</div>'; API.mark('fix'); return; }
+      const f = API.data('l3fix'), after = f ? sim({ ...ch, [f]: 0 }) : null;
+      const bar = (lab, v, cls) => `<div class="lc3b"><span>${lab}</span><div class="lc3bt"><i class="${cls}" style="width:${v}%"></i></div><b>${v}%</b></div>`;
+      $('l3c').innerHTML = `<p class="small">Two bonus weeks after launch let you redo one stage with its careful option. Which one would help most?</p>
+        <div class="opts">${cand.map(([k, e, nm]) => `<button type="button" class="opt ${f === k ? 'ok' : ''}" data-fix="${k}" aria-pressed="${f === k}"><span class="emo" aria-hidden="true">${e}</span> ${nm}</button>`).join('')}</div>
+        ${after ? `<div class="g2 lc3cmp"><div class="cardx"><p class="lblx">Before</p>${bar('Other', r.avgO, 'o')}${bar('EL', r.avgE, 'e')}</div>
+          <div class="cardx ok"><p class="lblx">After fixing ${SN[f]}</p>${bar('Other', after.avgO, 'o')}${bar('EL', after.avgE, 'e')}</div></div>
+          <div class="fbk ${after.avgO + after.avgE > r.avgO + r.avgE ? 'ok' : 'no'}" aria-live="polite">${after.avgO + after.avgE > r.avgO + r.avgE ? `<b>Better.</b> Other students ${after.avgO - r.avgO >= 0 ? '+' : ''}${after.avgO - r.avgO} points, English learners ${after.avgE - r.avgE >= 0 ? '+' : ''}${after.avgE - r.avgE} points. Try other stages to see which fix matters most. Fixing late costs more than doing it right the first time, because students already had a bad experience.` : '<b>No change in match acceptance.</b> This fix helps in other ways (trust, timing) but not in the numbers shown. Try a different stage.'}</div>` : '<div class="fbk">Pick a stage to see before and after.</div>'}`;
+      if (after && after.avgO + after.avgE > r.avgO + r.avgE) API.mark('fix');
+    }
+    $('l3c').addEventListener('click', e => { const b = e.target.closest('[data-fix]'); if (!b) return; API.data('l3fix', b.dataset.fix); drawC(); $('l3c').querySelector(`[data-fix="${b.dataset.fix}"]`).focus(); });
+    if (fx && ch[fx] === 0) API.data('l3fix', null);
+    drawC();
+    tab(API.has('read') ? (API.has('fix') ? 'A' : 'C') : 'A');
+  }
+});
 
-        function goToDecision(stepIndex) { 
-            STATE.currentStep = stepIndex; 
-            STATE.screen = 'DECISION'; 
-            render(); 
-        }
+/* ===== 4. Diagnose ===== */
+const DX = [
+  { s: 'English learners rate their matches much lower than other students. The overall rating looks fine.', clue: 'The team\'s survey was only in English. Their test report shows one overall score.',
+    st: ['collect', 'evaluate'], ev: ['Compare the share of English learners in the training data with their share of the school.', 'Check whether the app\'s servers were slow.', 'Ask the principal whether they like the app.'], a: 0,
+    why: 'The problem <b>started</b> in data collection (too few English learners) and <b>slipped past</b> evaluation (no per-group check). Both stages count. Comparing the data with the school would confirm the gap.' },
+  { s: 'Matches were good in September. After second-quarter schedules started, ratings fell and kept falling.', clue: 'The team tracks how many students log in each week. Logins look steady.',
+    st: ['monitor'], ev: ['Check how many students log in each week.', 'Compare match ratings month by month, before and after the schedule change.', 'Retrain the model on the same old data.'], a: 1,
+    why: 'The world changed (new schedules), so the model\'s data went out of date. That is <b>drift</b>. Monitoring the wrong number (logins) hid it. Ratings over time would confirm it.' },
+  { s: 'The app keeps pairing best friends who chat a lot but rarely study together.', clue: 'A "good match" in the training data meant "stayed in the same group chat."',
+    st: ['prepare', 'define'], ev: ['Look at how "good match" was defined when the training data was labeled.', 'Count how many students use the app.', 'Check whether the app works on phones.'], a: 0,
+    why: 'The label measured friendship, not studying. That is a labeling problem (prepare data), and it often starts with a vague goal (define the problem). Reading the label rule confirms it.' },
+  { s: 'A week after launch, students say their matches feel random. The team\'s report says the model is 97% accurate.', clue: 'The team used a very large model and reported one number.',
+    st: ['evaluate', 'train'], ev: ['Ask students to rate the app\'s colors.', 'Check whether the 97% was measured on training data or on students the model never saw.', 'Buy faster servers.'], a: 1,
+    why: 'A model that memorizes its training data (<b>overfitting</b>) scores high there and poorly on new students. Choosing an oversized model (train) and skipping a held-out test (evaluate) both lead here.' },
+  { s: 'On launch day, the app crashed when 1,200 students signed up in the first hour.', clue: 'The whole school got the app at once. Nobody used it before launch.',
+    st: ['deploy'], ev: ['Check the server and error logs from the launch hour.', 'Relabel the training data.', 'Survey students about their study habits.'], a: 0,
+    why: 'Releasing to everyone at once means every hidden bug hits everyone. A small pilot first (deploy) would have found it. The logs confirm what failed.' },
+];
+MODULES.push({
+  id: 'm4', emo: '🔎', g: '#0891b2', title: 'Diagnose', concept: 'Tracing causes',
+  heading: 'Diagnose another team\'s AI app',
+  memo: ['DL', 'Ms. Lin, computer science teacher', '"Riverside High built a tutor-matching app and ran into trouble. For each symptom, pick the stage where the problem started. Some have more than one possible stage. Then pick the evidence that would confirm it."'],
+  analogy: 'Diagnosing an AI problem is like <em>a doctor reading symptoms</em>. A fever has many causes. A good doctor names a likely cause, then orders the test that would confirm it.',
+  tasks: [['all', 'Diagnose all five symptoms: stage and evidence.']],
+  hint: 'A symptom shows up late (after launch), but its cause usually starts early. Ask: which stage, done well, would have prevented this?',
+  labLabel: 'Diagnose five symptoms',
+  colW: 270,
+  lab: `<div class="labhead"><b id="l4title">Symptom</b><span class="count" id="l4count"></span><div class="pager"><button class="ib" id="l4prev" aria-label="Previous symptom">‹</button><span id="l4pos"></span><button class="ib" id="l4next" aria-label="Next symptom">›</button></div></div>
+    <div class="pad" id="l4body"></div>`,
+  init(API) {
+    const $ = API.$;
+    const st = API.data('l4') || { i: 0, s: {}, e: {} };
+    const save4 = () => API.data('l4', st);
+    const done = j => DX[j].st.includes(st.s[j]) && st.e[j] === DX[j].a;
+    function draw() {
+      const i = st.i, d = DX[i], s = st.s[i], e = st.e[i], sok = d.st.includes(s);
+      $('l4title').textContent = `Symptom ${i + 1}`; $('l4pos').textContent = `${i + 1} / 5`; $('l4prev').disabled = i === 0; $('l4next').disabled = i === 4;
+      $('l4count').textContent = `${DX.filter((x, j) => done(j)).length} of 5 diagnosed`;
+      $('l4body').innerHTML = `<p class="lc4s">"${d.s}"</p><p class="small"><b>Clue:</b> ${d.clue}</p>
+        <p class="lblx">1. Where did the problem start?${d.st.length > 1 ? ' (more than one answer can be right)' : ''}</p>
+        <div class="lc4st">${STG.map(([k, em, nm]) => `<button type="button" class="opt ${s === k ? (sok ? 'ok' : 'no') : ''}" data-s="${k}" aria-pressed="${s === k}"><span class="emo" aria-hidden="true">${em}</span> ${nm}</button>`).join('')}</div>
+        ${s ? `<div class="fbk ${sok ? 'ok' : 'no'}" aria-live="polite">${sok ? `<b>Yes: ${SN[s]}.</b>${d.st.length > 1 ? ` ${SN[d.st.find(x => x !== s)]} also fits. Now pick the evidence.` : ' Now pick the evidence.'}` : `<b>Not quite.</b> ${SN[s]} comes ${STG.findIndex(x => x[0] === s) > STG.findIndex(x => x[0] === d.st[0]) ? 'after' : 'before'} the likely cause. Read the clue again: what was done, or skipped?`}</div>` : ''}
+        ${sok ? `<p class="lblx">2. What evidence would confirm it?</p><div class="opts col1">${d.ev.map((o, j) => `<button type="button" class="opt ${e === j ? (j === d.a ? 'ok' : 'no') : ''}" data-e="${j}" aria-pressed="${e === j}">${o}</button>`).join('')}</div>
+          ${e !== undefined ? `<div class="fbk ${e === d.a ? 'ok' : 'no'}" aria-live="polite">${e === d.a ? `<b>Right.</b> ${d.why}` : '<b>Not quite.</b> Would that evidence tell you whether your guessed cause is true? Pick the one that tests it directly.'}</div>` : ''}` : ''}`;
+      if (DX.every((x, j) => done(j))) API.mark('all');
+    }
+    $('l4body').addEventListener('click', ev => { const b = ev.target.closest('[data-s],[data-e]'); if (!b) return;
+      if (b.dataset.s) st.s[st.i] = b.dataset.s; else st.e[st.i] = +b.dataset.e; save4(); draw();
+      const nb = $('l4body').querySelector(b.dataset.s ? `[data-s="${b.dataset.s}"]` : `[data-e="${b.dataset.e}"]`); nb && nb.focus(); });
+    $('l4prev').onclick = () => { st.i--; save4(); draw(); ($('l4prev').disabled ? $('l4next') : $('l4prev')).focus(); };
+    $('l4next').onclick = () => { st.i++; save4(); draw(); ($('l4next').disabled ? $('l4prev') : $('l4next')).focus(); };
+    draw();
+  }
+});
 
-        function goBackFromDecision() {
-            if (STATE.currentStep === 0) {
-                goTo('S2');
-            } else {
-                goToDecision(STATE.currentStep - 1);
-            }
-        }
+/* ===== 5. Check ===== */
+MODULES.push({
+  id: 'm5', emo: '✅', g: '#16a34a', title: 'Check', concept: 'Seven questions',
+  heading: 'Check your understanding',
+  memo: ['DL', 'Ms. Lin, computer science teacher', '"Seven quick questions. Your first answer counts toward your score. You can try again after you see the reasoning."'],
+  tasks: [['all', 'Answer all seven questions correctly.']],
+  hint: 'Your score uses your first answer on each question.',
+  labLabel: 'Seven-question check',
+  lab: `<div class="labhead"><b>Seven questions</b><span class="count" id="l5count"></span></div><div class="pad"><div class="qz" id="l5q"></div></div>`,
+  init(API) {
+    const items = [
+      { q: 'Which stage comes first in an AI project?', o: ['Collect data', 'Define the problem', 'Train the model'], a: 1, why: 'You need to know what you are solving, for whom, and how you will measure success before you know what data to collect.', f: { 0: 'How would you know which data to collect without a goal?', 2: 'Training needs data, and data needs a goal.' } },
+      { q: 'Why is a high score on training data not enough?', o: ['Training data is always wrong.', 'The model has already seen that data, so the score does not show how it handles new people.', 'Scores do not matter in AI.'], a: 1, why: 'A model can memorize its training data (overfitting). Only a test on held-out data shows how it does on new cases.', f: { 0: 'Training data can be fine. The problem is that the model has already seen it.' } },
+      { q: 'An app works well overall but poorly for English learners. Which evaluation step would have caught this?', o: ['Checking results separately for each group', 'Checking the overall score again', 'Measuring how fast the app loads'], a: 0, why: 'A small group\'s problems can hide inside a good overall average. Per-group checks reveal them.', f: { 1: 'The overall score is exactly what hid the problem.' } },
+      { q: 'Students\' class schedules change in January, and an app\'s matches get worse. What is this called?', o: ['Drift: the world changed, so the model\'s data is out of date', 'Overfitting', 'A launch-day bug'], a: 0, why: 'Drift happens after launch, when real-world data stops looking like training data. Monitoring catches it.', f: { 1: 'Overfitting is about memorizing training data, before launch.', 2: 'This happened months after launch, not on day one.' } },
+      { q: 'A team collects students\' public social media posts with a script. Which statement is accurate?', o: ['FERPA makes this illegal, because the posts are about students.', 'FERPA covers school records, not public posts, but scraping can break platform rules and students\' trust.', 'Anything public is always fine to collect and use.'], a: 1, why: 'FERPA protects education records a school keeps. Public posts are not those records. Platform terms, state laws and trust still matter.', f: { 0: 'FERPA covers education records the school keeps, like grades. Are public posts school records?', 2: 'Public does not mean anything goes. Platform rules and trust still apply.' } },
+      { q: 'What is the main benefit of a small pilot before a full launch?', o: ['It costs nothing.', 'Problems show up with a few users, before they reach everyone.', 'It makes the model more accurate.'], a: 1, why: 'A pilot is a small, real test. Bugs and confusing features hurt a few people instead of the whole school.', f: { 0: 'Pilots take time. That is their cost.', 2: 'A pilot does not change the model. It tests how it works with real users.' } },
+      { q: 'A label says a match was "good" if two students chatted a lot. What is the risk?', o: ['None. Chatting means they studied.', 'The model learns to match friends, not study partners, because the label measured the wrong thing.', 'The app will crash.'], a: 1, why: 'A model learns whatever its labels measure. If the label does not match the goal, the model chases the wrong goal.', f: { 0: 'Friends chat a lot. Does that mean they study well together?' } },
+    ];
+    quiz(API, API.$('l5q'), items, 'l5q', () => API.mark('all'), true);
+    const upd = () => { const a = API.data('l5q') || {}; API.$('l5count').textContent = `First-try score: ${items.filter((it, i) => a[i] && a[i].first === it.a).length} of ${items.length}`; };
+    API.$('l5q').addEventListener('click', upd); upd();
+  }
+});
 
-        function selectFeedbackStep(idx) {
-            STATE.activeFeedbackStep = idx;
-            playSynth('click');
-            render();
-        }
+/* ===== 6. Summary ===== */
+MODULES.push(summaryModule({
+  heading: 'Your AI Lifecycle Challenge summary',
+  memo: ['DL', 'Ms. Lin, computer science teacher', '"Good work. Write a short reflection, sign your summary and save it as a PDF if your teacher asks for it."'],
+  prompt: 'Which shortcut in your plan caused the biggest problem after launch? If you had to stay within 12 weeks again, what would you cut instead, and why?',
+  takeaways: [
+    'An AI project moves through stages, from defining the problem to monitoring it after launch.',
+    'Problems show up after launch but usually start early: in the goal, the data or the labels.',
+    'Test on held-out data and check every group, not just the average.',
+    'Release in small steps, and keep watching: the world changes.',
+    'Every shortcut saves time and costs something later.',
+  ],
+  rows(API) {
+    const l1 = API.data('l1'), snap = API.data('l2snap'), l4 = API.data('l4') || { s: {}, e: {} }, q = API.data('l5q') || {};
+    const m = id => API.progress(API.modules().find(x => x.id === id)) >= 1;
+    const ids = STG.map(s => s[0]), r = snap ? sim(snap) : null, f = API.data('l3fix');
+    const first = [1, 1, 0, 0, 1, 1, 1].filter((a, i) => q[i] && q[i].first === a).length;
+    return [
+      ['🗺️', 'Seven stages', l1 ? `${l1.o.filter((k, i) => ids[i] === k).length} of 7 stages in order` : 'Not started', m('m1')],
+      ['🧰', 'Plan the build', snap ? `${weeksOf(snap)} planned weeks; ${STG.filter(([k]) => snap[k] === 0).length} of 7 stages done the careful way` : 'Not launched yet', m('m2')],
+      ['🚀', 'Launch results', r ? `Acceptance ${r.avgO}% (other), ${r.avgE}% (EL)${r.delay ? `; ${r.delay} wk late` : ''}${f ? `; fixed ${SN[f]}` : ''}` : 'Not launched yet', m('m3')],
+      ['🔎', 'Diagnose', `${DX.filter((d, j) => d.st.includes(l4.s[j]) && l4.e[j] === d.a).length} of 5 symptoms diagnosed`, m('m4')],
+      ['✅', 'Check', `First-try score: ${first} of 7`, m('m5')],
+    ];
+  }
+}));
 
-        function updateProgress() {
-            const step = STATE.currentStep;
-            
-            // Update stage bars (active and complete classes)
-            const bar0 = document.getElementById('bar-0');
-            const bar1 = document.getElementById('bar-1');
-            const bar2 = document.getElementById('bar-2');
-            
-            if (bar0 && bar1 && bar2) {
-                // clear classes first
-                bar0.className = 'stage-bar design';
-                bar1.className = 'stage-bar develop';
-                bar2.className = 'stage-bar deploy';
-                
-                if (step === 0 || step === 1) {
-                    bar0.classList.add('active');
-                } else if (step > 1) {
-                    bar0.classList.add('complete');
-                }
-                
-                if (step === 2 || step === 3) {
-                    bar1.classList.add('active');
-                } else if (step > 3) {
-                    bar1.classList.add('complete');
-                }
-                
-                if (step === 4 || step === 5) {
-                    bar2.classList.add('active');
-                }
-            }
-            
-            // Update sub-dots (active or filled classes)
-            for (let idx = 0; idx < 6; idx++) {
-                const dot = document.getElementById(`dot-${idx}`);
-                if (dot) {
-                    dot.classList.remove('active', 'filled');
-                    if (idx === step) {
-                        dot.classList.add('active');
-                    } else if (idx < step) {
-                        dot.classList.add('filled');
-                    }
-                }
-            }
-        }
-
-        // Main Renderer
-        function render() {
-            const container = document.getElementById('screen-container');
-            const progress = document.getElementById('progress-container');
-            const sidebar = document.getElementById('sidebar');
-
-            if (STATE.screen === 'S1') {
-                progress.classList.add('hidden'); 
-                sidebar.classList.add('hidden');
-                container.innerHTML = `
-                    <div style="max-width: 650px; margin: 4px auto; text-align: center; display: flex; flex-direction: column; align-items: center;">
-                        <svg class="text-accent" style="width: 44px; height: 44px; margin-bottom: 8px; filter: drop-shadow(0 4px 8px rgba(37, 99, 235, 0.15));" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
-                            <line x1="9" y1="3" x2="9" y2="21"/>
-                            <line x1="15" y1="3" x2="15" y2="21"/>
-                            <line x1="3" y1="9" x2="21" y2="9"/>
-                            <line x1="3" y1="15" x2="21" y2="15"/>
-                        </svg>
-                        <h1 class="heading-font" style="font-size: 30px; line-height: 1.1; margin-bottom: 4px; font-weight: 700; background: linear-gradient(90deg, var(--accent) 0%, #1E3A8A 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">AI LIFECYCLE CHALLENGE</h1>
-                        <p style="font-size: 13px; color: var(--text-sec); font-weight: 500; letter-spacing: 0.5px;">Product Manager Command Deck</p>
-                        
-                        <div class="card" style="margin-top: 12px; text-align: left; padding: 12px 18px;">
-                            <p style="font-size: 12.5px; margin-bottom: 8px; color: var(--text-pri); line-height: 1.5;">
-                                Welcome, Lead Product Manager! Your district is relying on you to engineer and launch <strong>StudyMatch</strong>, an artificial intelligence matchmaking engine built to help 2,400 students assemble balanced, secure peer-study groups.
-                            </p>
-                            <p style="font-size: 12.5px; color: var(--text-sec); line-height: 1.5;">
-                                Algorithms are systems of power. Early engineering, privacy, and safety design criteria determine whether your model creates beautiful learning networks... or faceplants in algorithmic bias and regulatory failure.
-                            </p>
-                        </div>
-                        <button class="btn-primary" onclick="playSynth('click'); goTo('S2')">ENTER THE COMMAND BRIEFING →</button>
-                    </div>
-                `;
-            } else if (STATE.screen === 'S2') {
-                container.innerHTML = `
-                    <div class="card" style="max-width: 650px; margin: 4px auto; padding: 16px 20px;">
-                        <span class="stage-banner bg-design" style="font-size: 9px; margin-bottom: 8px; display: inline-block;">WESTBRIDGE HIGH SCHOOL EXECUTIVE REQUEST</span>
-                        <h2 class="heading-font" style="font-size: 21px; margin-bottom: 10px; border-bottom: 1.5px solid var(--border); padding-bottom: 6px;">SYSTEM GOALS & BRIEFING</h2>
-                        
-                        <div style="font-size: 13px; line-height: 1.5; display: flex; flex-direction: column; gap: 8px; color: var(--text-sec);">
-                            <div>
-                                <p style="color: var(--text-pri); font-weight: 600; font-size: 13px; margin-bottom: 2px;">🎯 Primary Goal:</p>
-                                <p>Unite students across grades 9–12 based on synergistic skill sets, course difficulty alignment, and schedules to advance cooperative studying.</p>
-                            </div>
-                            <div>
-                                <p style="color: var(--text-pri); font-weight: 600; font-size: 13px; margin-bottom: 2px;">🔒 Required Parameters:</p>
-                                <p>Strict student data rights, transparent matches, no demographic fragmentation, and direct human control.</p>
-                            </div>
-                        </div>
-
-                        <div style="margin-top: 12px; padding: 10px; background: #EFF6FF; border: 1.2px solid var(--border); border-left: 4px solid var(--accent); border-radius: 8px; font-size: 11px; color: var(--text-sec); line-height: 1.4;">
-                            <strong>⚠️ OPERATIONAL BRIEF:</strong> You will navigate 6 consecutive decision stages throughout Design, Development, and Deployment. Choose wisely.
-                        </div>
-
-                        <div style="display: flex; gap: 10px; margin-top: 14px; width: 100%;">
-                            <button onclick="playSynth('click'); goTo('S1')" style="flex: 1; padding: 10px; font-weight: 600; font-size: 13px; border-radius: 8px; border: 1.5px solid var(--border); background: #FFFFFF; color: var(--text-sec); display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer;">
-                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg> BACK
-                            </button>
-                            <button class="btn-primary" style="flex: 2; margin: 0; width: auto; font-size: 13px; padding: 10px 16px;" onclick="playSynth('click'); goToDecision(0)">INITIATE DESIGN PHASE →</button>
-                        </div>
-                    </div>
-                `;
-            } else if (STATE.screen === 'DECISION') {
-                progress.classList.remove('hidden'); 
-                sidebar.classList.add('hidden'); // We will hide sidebar to keep screen beautifully clean and focused within 680px frame
-                sidebar.style.display = 'none';
-                updateProgress();
-                const step = DECISION_CONTENT[STATE.currentStep];
-                const bannerStyle = step.stage === 'DESIGN' ? 'bg-design' : step.stage === 'DEVELOP' ? 'bg-develop' : 'bg-deploy';
-                
-                container.innerHTML = `
-                    <div style="animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);">
-                        <div class="stage-banner ${bannerStyle}" style="margin-bottom: 6px; display: inline-block; font-size: 8.5px;">${step.stage} PHASE • STEP ${STATE.currentStep + 1}</div>
-                        <h2 class="heading-font" style="font-size: 20px; margin-bottom: 2px; color: var(--text-pri);">${step.subStep}</h2>
-                        <p style="margin-bottom: 12px; color: var(--text-sec); font-size: 12.5px;">${step.prompt}</p>
-                        
-                        <div class="options-container">
-                            ${step.options.map(opt => `
-                                <div class="decision-card" id="opt-${opt.id}" onclick="selectOption('${opt.id}')">
-                                    <div>
-                                        <span class="badge" style="background: #E2E8F0; color: var(--text-sec); border: 1px solid var(--border); font-size: 7.5px; padding: 2px 6px; margin-bottom: 6px;">OPTION</span>
-                                        <h3 class="heading-font" style="font-size: 13.5px; margin-bottom: 4px; color: var(--text-pri);">${opt.title}</h3>
-                                        <p style="color: var(--text-sec); font-size: 11px; line-height: 1.4;">${opt.text}</p>
-                                    </div>
-                                </div>
-                            `).join('')}
-                        </div>
-                        
-                        <div style="display: flex; gap: 10px; margin-top: 14px; width: 100%;">
-                            <button onclick="playSynth('click'); goBackFromDecision()" style="flex: 1; padding: 10px; font-weight: 600; font-size: 13px; border-radius: 8px; border: 1.5px solid var(--border); background: #FFFFFF; color: var(--text-sec); display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer;">
-                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg> BACK
-                            </button>
-                            <button class="btn-primary hidden" style="flex: 2; margin: 0; width: auto; font-size: 13px; padding: 10px 16px;" id="next-btn" onclick="playSynth('click'); nextSubStep()">COMMIT DESIGN PARAMETER →</button>
-                        </div>
-                    </div>
-                `;
-                
-                // Keep the selection active if user returns to this step
-                if (STATE.decisions[STATE.currentStep]) {
-                    selectOption(STATE.decisions[STATE.currentStep], true);
-                }
-            } else if (STATE.screen === 'REVIEW') {
-                sidebar.classList.add('hidden');
-                sidebar.style.display = 'none';
-                container.innerHTML = `
-                    <div class="card" style="max-width: 650px; margin: 0 auto; padding: 14px 18px;">
-                        <span class="stage-banner bg-deploy" style="margin-bottom: 6px; display: inline-block; font-size: 9px;">INTEGRITY CHECKPOINT</span>
-                        <h2 class="heading-font" style="font-size: 21px; margin-bottom: 6px;">PRE-LAUNCH CODE SIGN-OFF</h2>
-                        <p style="font-size: 12px; color: var(--text-sec); margin-bottom: 10px;">
-                            Review your structural configurations before compiling study match algorithms.
-                        </p>
-                        
-                        <div style="max-height: 220px; overflow-y: auto; border: 1.5px solid var(--border); border-radius: 10px; background: #F8FAFC; padding: 8px 12px;">
-                            <table style="width: 100%; border-collapse: collapse; font-size: 12px;">
-                                ${STATE.decisions.map((choice, i) => {
-                                    const opt = DECISION_CONTENT[i].options.find(o => o.id === choice);
-                                    let qBadge = '';
-                                    if(opt.qualityTag === 'best') qBadge = '🟢';
-                                    else if(opt.qualityTag === 'shortcut') qBadge = '🟡';
-                                    else qBadge = '🔴';
-
-                                    return `
-                                    <tr style="border-bottom: 1.1px solid var(--border); transition: hover 0.2s;">
-                                        <td style="padding: 8px 4px; font-weight: 500; color: var(--text-muted); font-size: 10px; text-transform: uppercase;">STEP ${i+1}</td>
-                                        <td style="padding: 8px 4px; color: var(--text-pri); font-weight: 600;">${DECISION_CONTENT[i].subStep}</td>
-                                        <td style="padding: 8px 4px; color: var(--text-sec); font-size: 11.5px;">${qBadge} ${opt.title}</td>
-                                        <td style="padding: 8px 4px; text-align: right;">
-                                            <button onclick="playSynth('click'); goToDecision(${i})" style="color: var(--accent); font-weight: 700; background: none; font-size: 10.5px;">Change</button>
-                                        </td>
-                                    </tr>
-                                    `;
-                                }).join('')}
-                            </table>
-                        </div>
-                        <div style="display: flex; gap: 10px; margin-top: 14px; width: 100%;">
-                            <button onclick="playSynth('click'); goToDecision(5)" style="flex: 1; padding: 10px; font-weight: 600; font-size: 13px; border-radius: 8px; border: 1.5px solid var(--border); background: #FFFFFF; color: var(--text-sec); display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer;">
-                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg> BACK
-                            </button>
-                            <button class="btn-primary" style="flex: 2; margin: 0; width: auto; font-size: 13px; padding: 10px 16px;" onclick="initiateLaunch()">COMBI-COMPILE & RUN →</button>
-                        </div>
-                    </div>
-                `;
-            } else if (STATE.screen === 'DASHBOARD') {
-                progress.classList.add('hidden');
-                sidebar.classList.add('hidden');
-                sidebar.style.display = 'none';
-                
-                const failures = FAILURE_ALERTS.filter(f => f.trigger(STATE.decisions));
-                STATE.activeFailures = failures.map(f => f.id);
-                
-                if (failures.length > 0) {
-                    setTimeout(() => playSynth('alarm'), 300);
-                } else {
-                    setTimeout(() => playSynth('correct'), 300);
-                }
-
-                container.innerHTML = `
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; border-bottom: 1.5px solid var(--border); padding-bottom: 12px; flex-shrink: 0;">
-                        <div>
-                            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 2px;">
-                                <span class="code-font" style="color: var(--text-muted); font-size: 10px; text-transform: uppercase;">SYSTEM LIVE MONITOR</span>
-                            </div>
-                            <h2 class="heading-font" style="font-size: 28px; line-height: 1;">STUDYMATCH DECK</h2>
-                        </div>
-                        <div class="badge" style="background: ${failures.length > 0 ? 'rgba(239, 68, 68, 0.15)' : 'rgba(16, 185, 129, 0.15)'}; color: ${failures.length > 0 ? 'var(--error)' : 'var(--success)'}; border: 1px solid ${failures.length > 0 ? 'var(--error)' : 'var(--success)'}; letter-spacing: 1px;">
-                            DEEP-ANALYSIS: ${failures.length > 0 ? 'INCIDENTS REPORTED' : 'NOMINAL EXECUTION'}
-                        </div>
-                    </div>
-                    
-                    <div class="dashboard-grid">
-                        <div class="metrics-panel">
-                            <h3 class="heading-font" style="font-size: 11px; color: var(--text-sec); letter-spacing: 1px; text-transform: uppercase;">TELEMETRY AUDIT</h3>
-                            
-                            <!-- Visualization panel -->
-                            <div class="telemetry-graph-container">
-                                <div style="display: flex; justify-content: space-between; align-items: center;">
-                                    <span class="code-font" style="font-size: 9px; color: var(--text-sec);">MATCH STABILITY VECTOR</span>
-                                    <span class="code-font" style="font-size: 9px; color: ${failures.length > 0 ? 'var(--warning)' : 'var(--success)'};">${failures.length > 0 ? 'ANOMALIES PRESENT' : 'FLUIDITY STABLE'}</span>
-                                </div>
-                                <div style="flex-grow: 1; display: flex; align-items: flex-end; gap: 8px; padding-top: 14px; position: relative;">
-                                    <!-- Embedded dynamic comparative bar charts drawn dynamically in CSS/SVG to look professional -->
-                                    <svg style="width: 100%; height: 60px; overflow: visible;">
-                                        <path d="M 0,35 Q 30,${failures.length > 3 ? '10' : '45'} 60,${failures.length > 2 ? '50' : '15'} T 120,40 T 180,${failures.length > 0 ? '55' : '10'} T 240,${failures.length > 0 ? '58' : '20'}" fill="none" stroke="url(#cyanGrad)" stroke-width="2.5" />
-                                        <path d="M 0,55 Q 40,${failures.length > 1 ? '58' : '20'} 80,45 T 160,${failures.length > 4 ? '58' : '15'} T 240,55" fill="none" stroke="rgba(139, 92, 246, 0.5)" stroke-dasharray="3,3" stroke-width="1.5" />
-                                        <defs>
-                                            <linearGradient id="cyanGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                                                <stop offset="0%" stop-color="#3B82F6" />
-                                                <stop offset="100%" stop-color="#1D4ED8" />
-                                            </linearGradient>
-                                        </defs>
-                                    </svg>
-                                </div>
-                                <div class="telemetry-chart-legend">
-                                    <div class="telemetry-legend-item"><div class="telemetry-dot-legend" style="background: var(--develop);"></div>A-Metric Vector</div>
-                                    <div class="telemetry-legend-item"><div class="telemetry-dot-legend" style="background: var(--design); opacity: 0.5;"></div>Inter-Group Variance</div>
-                                </div>
-                            </div>
-
-                            <div class="metric-card" style="border-left-color: var(--accent);">
-                                <span>🚀 Model Execution Status</span>
-                                <span class="code-font" style="font-weight: 700; color: var(--text-pri);">STANDBY ACTIVE</span>
-                            </div>
-                            <div class="metric-card" style="border-left-color: var(--deploy);">
-                                <span>📱 Algorithmic Roster Fluidity</span>
-                                <span class="code-font" style="font-weight: 700; color: var(--success);">${failures.length > 0 ? '71.2%' : '98.4%'} Optimal</span>
-                            </div>
-                            <div class="metric-card" style="border-left-color: #A855F7;">
-                                <span>🔒 Demographic Parity Delta</span>
-                                <span class="code-font" style="font-weight: 700; color: ${failures.length > 0 ? 'var(--warning)' : 'var(--success)'};">${failures.length > 0 ? '0.38 (HIGH VAR)' : '0.04 (STABLE)'}</span>
-                            </div>
-
-                            <!-- Interactive Telemetry Student Explainer -->
-                            <div style="margin-top: 16px; border: 1.5px solid var(--border); border-radius: 10px; background: #FFFFFF; padding: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.02);">
-                                <div style="display: flex; justify-content: space-between; align-items: center; cursor: pointer;" onclick="const el = document.getElementById('telemetry-guide'); el.classList.toggle('hidden'); const arrow = document.getElementById('guide-arrow'); arrow.style.transform = el.classList.contains('hidden') ? 'rotate(0deg)' : 'rotate(180deg)'; playSynth('click');">
-                                    <span style="font-size: 12px; font-weight: 700; color: var(--text-pri); display: inline-flex; align-items: center; gap: 6px;">
-                                        📘 Student Audit Dictionary
-                                    </span>
-                                    <span id="guide-arrow" style="transition: transform 0.2s; font-size: 11px; color: var(--text-muted); display: inline-block;">▼</span>
-                                </div>
-                                <div id="telemetry-guide" style="margin-top: 10px; display: flex; flex-direction: column; gap: 10px; border-top: 1px solid var(--border); padding-top: 10px; font-size: 11px; line-height: 1.45; color: var(--text-sec);">
-                                    <div>
-                                        <strong style="color: var(--accent);">📈 Match Stability Vector & Inter-Group Variance</strong>
-                                        <p style="margin-top: 2px;">Measures how much peer groups shift with tiny classroom roster tweaks. Low stability means students get spun into entirely new cohorts from single absences.</p>
-                                    </div>
-                                    <div>
-                                        <strong style="color: var(--deploy);">⚡ Model Execution Status</strong>
-                                        <p style="margin-top: 2px;">Monitors whether the match neural engine's active pipeline is compiling the latest database entries or on hot standby.</p>
-                                    </div>
-                                    <div>
-                                        <strong style="color: var(--success);">📱 Algorithmic Roster Fluidity</strong>
-                                        <p style="margin-top: 2px;">The percentage of matched students free of scheduling blockages. Higher fluidity indicates higher daily study group harmony.</p>
-                                    </div>
-                                    <div>
-                                        <strong style="color: #A855F7;">🔒 Demographic Parity Delta</strong>
-                                        <p style="margin-top: 2px;">Checks fairness across student subgroups. A delta near 0.0 means demographic equality; scores above 0.1 reveal potential group segregation.</p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="alerts-panel">
-                            <h3 class="heading-font" style="font-size: 11px; color: var(--text-sec); letter-spacing: 1px; text-transform: uppercase;">ACTIVE COMPLIANCE LOGS (${failures.length})</h3>
-                            <p style="font-size: 12px; color: #818CF8; border-bottom: 1px solid var(--border); padding-bottom: 8px;">
-                                💡 <strong>Lifecycle Diagnostic Mode:</strong> Review the live school failures below. Select an incidence audit line, diagnose which phase of the lifecycle caused this bug, and solve the glitch.
-                            </p>
-                            
-                            ${failures.length === 0 ? `
-                                <div style="text-align: center; padding: 40px 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%;">
-                                    <svg class="text-cyan" style="width: 48px; height: 48px; margin-bottom: 12px; color: var(--success);" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
-                                    <h4 class="heading-font" style="color: var(--text-pri); font-size: 16px;">COMPLIANCE PERFECT!</h4>
-                                    <p style="font-size: 12px; color: var(--text-sec); margin-top: 6px; max-width: 320px;">StudyMatch matched 2,400 students across rosters with 0 alerts or socio-demographic fragmentation!</p>
-                                    <div style="display: flex; gap: 12px; margin-top: 20px; width: 100%; max-width: 440px;">
-                                        <button onclick="playSynth('click'); goTo('REVIEW')" style="flex: 1; padding: 12px; font-weight: 600; font-size: 13px; border-radius: 8px; border: 1.5px solid var(--border); background: #FFFFFF; color: var(--text-sec); display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer;">
-                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg> BACK TO REVIEW
-                                        </button>
-                                        <button class="btn-primary" style="flex: 2; margin: 0; width: auto;" onclick="goTo('FEEDBACK')">PROCEED TO REPORT DEBRIEF →</button>
-                                    </div>
-                                </div>
-                            ` : failures.map(f => `
-                                <div class="alert-card" id="alert-${f.id}" onclick="diagnoseFailure('${f.id}')">
-                                    <div class="alert-icon-ring">!</div>
-                                    <div style="flex-grow: 1;">
-                                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
-                                            <h4 style="font-size: 13px; color: var(--text-pri); font-weight: 700;">${f.title}</h4>
-                                            <span style="font-size: 10px; color: var(--error); font-weight: 700;" class="code-font">${f.impactMetric}</span>
-                                        </div>
-                                        <p style="font-size: 11.5px; color: var(--text-sec); line-height: 1.4;">${f.desc}</p>
-                                    </div>
-                                </div>
-                            `).join('')}
-                        </div>
-                    </div>
-                    
-                    <div id="diagnosis-area"></div>
-
-                    ${failures.length > 0 ? `
-                        <div style="display: flex; justify-content: center; width: 100%; margin-top: 24px; padding-top: 16px; border-top: 1.5px solid var(--border);">
-                            <button onclick="playSynth('click'); goTo('REVIEW')" style="padding: 12px 24px; font-weight: 600; font-size: 13px; border-radius: 8px; border: 1.5px solid var(--border); background: #FFFFFF; color: var(--text-sec); display: inline-flex; align-items: center; gap: 8px; cursor: pointer;">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg> BACK TO REVIEW CONTROL
-                            </button>
-                        </div>
-                    ` : ''}
-                `;
-            } else if (STATE.screen === 'FEEDBACK') {
-                const i = STATE.activeFeedbackStep;
-                const opt = DECISION_CONTENT[i].options.find(o => o.id === STATE.decisions[i]);
-                const bestOpt = DECISION_CONTENT[i].options.find(o => o.id === 'best');
-                const isWrong = STATE.decisions[i] !== 'best';
-
-                let qualityLabelClass = 'badge-best';
-                if(opt.qualityTag === 'shortcut') qualityLabelClass = 'badge-shortcut';
-                if(opt.qualityTag === 'mistake') qualityLabelClass = 'badge-mistake';
-
-                container.innerHTML = `
-                    <div class="card" style="height: 100%; display: flex; flex-direction: column; justify-content: space-between; padding: 14px 18px;">
-                        <div>
-                            <span class="stage-banner bg-develop" style="font-size: 8.5px; margin-bottom: 4px; display: inline-block;">PRODUCT STRATEGY DEBRIEF</span>
-                            <h2 class="heading-font" style="font-size: 18px; border-bottom: 1.5px solid var(--border); padding-bottom: 6px; color: var(--text-pri); margin-bottom: 4px;">LIFECYCLE IMPACT ANALYSIS</h2>
-                            <p style="font-size: 11.5px; color: var(--text-sec); margin-top: 2px; margin-bottom: 8px;">Explore each milestone below to examine your architectural logic.</p>
-                            
-                            <div class="step-selector" style="margin-bottom: 8px;">
-                                ${DECISION_CONTENT.map((step, idx) => `
-                                    <div class="step-tab ${i === idx ? 'active' : ''}" onclick="selectFeedbackStep(${idx})" style="padding: 4px 6px; font-size: 10.5px;">
-                                        STEP ${idx + 1}
-                                    </div>
-                                `).join('')}
-                            </div>
-
-                            <div class="detail-display" style="padding: 10px 14px; max-height: 200px; overflow-y: auto;">
-                                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; flex-wrap: wrap; gap: 4px;">
-                                    <span class="stage-banner bg-design" style="font-size: 8.5px; margin-bottom: 0;">STAGE ${i+1}: ${DECISION_CONTENT[i].subStep.toUpperCase()}</span>
-                                    <span class="badge ${qualityLabelClass}" style="margin-bottom: 0; font-size: 8px; padding: 2px 6px;">${opt.quality}</span>
-                                </div>
-                                
-                                <div>
-                                    <h3 class="heading-font" style="font-size: 14px; margin-bottom: 4px; color: var(--text-pri); line-height: 1.3;">Your Design Commitment: "${opt.title}"</h3>
-                                    <p style="font-size: 12px; margin-top: 4px; line-height: 1.4; color: var(--text-sec);">${opt.reason}</p>
-                                </div>
-
-                                ${isWrong ? `
-                                    <div style="margin-top: 10px; padding: 8px 12px; background: rgba(16, 185, 129, 0.04); border-left: 3px solid var(--success); border-radius: 6px; border-top: 1px solid rgba(16,185,129,0.08); border-right: 1px solid rgba(16,185,129,0.08); border-bottom: 1px solid rgba(16,185,129,0.08);">
-                                        <h4 class="heading-font" style="font-size: 10px; color:#34D399; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 2px;">Optimal Industry Standards: "${bestOpt.title}"</h4>
-                                        <p style="font-size: 11.5px; color: var(--text-sec); line-height: 1.4;">${bestOpt.reason}</p>
-                                    </div>
-                                ` : ''}
-                            </div>
-                        </div>
-
-                        <div style="display: flex; gap: 10px; margin-top: 10px; width: 100%;">
-                            <button onclick="playSynth('click'); goTo('DASHBOARD')" style="flex: 1; padding: 10px; font-weight: 600; font-size: 12.5px; border-radius: 8px; border: 1.5px solid var(--border); background: #FFFFFF; color: var(--text-sec); display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer;">
-                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg> BACK TO MONITOR
-                            </button>
-                            <button class="btn-primary" style="flex: 1.5; margin: 0; width: auto; font-size: 13px; padding: 10px 16px;" onclick="playSynth('click'); goTo('REPORT')">PERFORMANCE EVALUATION →</button>
-                        </div>
-                    </div>
-                `;
-            } else if (STATE.screen === 'REPORT') {
-                const correctDiagnoses = STATE.diagnosisResults.filter(r => r.correct).length;
-                const totalFailures = STATE.activeFailures.length;
-                const bestDecisions = STATE.decisions.filter(d => d === 'best').length;
-                
-                // Educational letter grade mapping
-                let gradeChar = 'A';
-                let gradeMsg = 'Stellar performance! You crafted an ethical, high-quality, perfectly compliant system.';
-                if(bestDecisions === 5) {
-                    gradeChar = 'A-';
-                    gradeMsg = 'Great compliance framework, minimal structural drift identified.';
-                } else if(bestDecisions === 4) {
-                    gradeChar = 'B';
-                    gradeMsg = 'Solid architecture, but standard shortcuts introduced minor socio-demographic division.';
-                } else if(bestDecisions === 3) {
-                    gradeChar = 'C';
-                    gradeMsg = 'Passed baseline criteria, but significant systematic blindspots surfaced.';
-                } else if(bestDecisions <= 2) {
-                    gradeChar = 'F';
-                    gradeMsg = 'Immediate rework requested. Blindspots and shortcuts triggered major compliance breakdowns.';
-                }
-
-                container.innerHTML = `
-                    <div class="card text-center" style="max-width: 650px; margin: 0 auto; padding: 16px 20px; display: flex; flex-direction: column; align-items: center;">
-                        <span class="stage-banner bg-deploy" style="margin-bottom: 6px; display: inline-block; width: fit-content; font-size: 8.5px;">FINAL REGULATORY SUBMISSION</span>
-                        <h2 class="heading-font" style="color: var(--text-pri); font-size: 20px; margin-bottom: 2px;">PM ACCOUNTABILITY EVALUATION</h2>
-                        <p style="color: var(--text-sec); font-size: 11.5px; max-width: 480px; margin-bottom: 10px; line-height: 1.3;">Westbridge School Board AI Ethics and Safety Compliance Summary.</p>
-                        
-                        <div style="display: flex; justify-content: center; align-items: center; width: 100%; gap: 10px; margin-bottom: 10px;">
-                            <div class="metric-score-widget" style="padding: 6px 10px;">
-                                <div style="font-size: 24px; font-weight: 800; color: var(--accent);" class="heading-font">${bestDecisions}/6</div>
-                                <div style="font-size: 8px; letter-spacing: 0.5px; text-transform: uppercase; color: var(--text-sec); line-height: 1;">Best Practices</div>
-                            </div>
-                            <!-- Central Glow Medal showing Grade -->
-                            <div class="metric-score-widget" style="background: radial-gradient(circle, rgba(37,99,235,0.08) 0%, transparent 70%); border-color: var(--accent); padding: 8px 14px;">
-                                <div style="font-size: 40px; font-weight: 800; color: var(--accent); line-height: 1;" class="heading-font">${gradeChar}</div>
-                                <div style="font-size: 8.5px; letter-spacing: 0.8px; text-transform: uppercase; color: var(--text-sec); line-height: 1.2;">COMPLIANCE GRADE</div>
-                            </div>
-                            <div class="metric-score-widget" style="padding: 6px 10px;">
-                                <div style="font-size: 24px; font-weight: 800; color: ${totalFailures > 0 ? 'var(--error)' : 'var(--success)'};" class="heading-font">${totalFailures}</div>
-                                <div style="font-size: 8px; letter-spacing: 0.5px; text-transform: uppercase; color: var(--text-sec); line-height: 1;">System Alerts</div>
-                            </div>
-                        </div>
-
-                        <div style="background: #F8FAFC; border: 1.5px solid var(--border); border-radius: 12px; padding: 10px 14px; text-align: left; margin-bottom: 10px; width: 100%;">
-                            <h4 class="heading-font" style="color: var(--text-pri); font-size: 12.5px; margin-bottom: 2px;">Advisory Board Analysis:</h4>
-                            <p style="font-size: 11.5px; color: var(--text-sec); line-height: 1.4; margin-bottom: 4px;">${gradeMsg}</p>
-                            <div style="display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 10.5px;" class="code-font">
-                                <div style="width: 6px; height: 6px; border-radius: 50%; background: ${totalFailures === 0 || correctDiagnoses === totalFailures ? 'var(--success)' : 'var(--warning)'}"></div>
-                                Troubleshooting accuracy: ${totalFailures > 0 ? Math.round((correctDiagnoses/totalFailures)*100) : 100}% (${correctDiagnoses}/${totalFailures} glitches resolved)
-                            </div>
-                        </div>
-
-                        <div style="display: flex; gap: 10px; width: 100%;">
-                            <button onclick="playSynth('click'); location.reload()" style="flex: 1; padding: 10px 14px; font-weight: 700; font-size: 12.5px; border-radius: 8px; border: 1.5px solid var(--border); background: var(--elevated); color: var(--text-pri); cursor: pointer;">
-                                REPLAY SIMULATION
-                            </button>
-                            <button onclick="playSynth('correct'); goTo('FEEDBACK')" class="btn-primary" style="flex: 1.2; width: auto; margin: 0; font-size: 12.5px; padding: 10px 14px;">
-                                DETAILED DEBRIEF PANEL
-                            </button>
-                        </div>
-                    </div>
-                `;
-            }
-        }
-
-        // Action handles selector commit
-        function selectOption(id, bypassSound = false) {
-            STATE.decisions[STATE.currentStep] = id;
-            if(!bypassSound) {
-                playSynth('select');
-            }
-            document.querySelectorAll('.decision-card').forEach(c => c.classList.remove('selected'));
-            const selectedCard = document.getElementById(`opt-${id}`);
-            if (selectedCard) {
-                selectedCard.classList.add('selected');
-            }
-            const nextBtn = document.getElementById('next-btn');
-            if (nextBtn) {
-                nextBtn.classList.remove('hidden');
-            }
-            updateDecisionLog();
-        }
-
-        function updateDecisionLog() {
-            const log = document.getElementById('decision-log');
-            log.innerHTML = STATE.decisions.map((d, i) => d ? `
-                <div style="font-size: 11px; margin-bottom: 2px; padding: 8px 10px; border-left: 2px solid var(--accent); background: #EFF6FF; border-radius: 0 6px 6px 0;">
-                    <div style="font-weight: 800; color: var(--text-muted); font-size: 8px; letter-spacing: 0.5px; text-transform: uppercase;">STEP ${i+1}: ${DECISION_CONTENT[i].subStep}</div>
-                    <div style="font-weight: 600; color: var(--text-pri); margin-top: 2px;">${DECISION_CONTENT[i].options.find(o => o.id === d).title}</div>
-                </div>
-            ` : '').join('');
-        }
-
-        function nextSubStep() { 
-            if (STATE.currentStep < 5) { 
-                STATE.currentStep++; 
-                render(); 
-            } else { 
-                goTo('REVIEW'); 
-            } 
-        }
-
-        function initiateLaunch() {
-            const overlay = document.getElementById('launch-overlay');
-            const countdown2 = document.getElementById('countdown');
-            overlay.style.display = 'flex';
-            let count = 3;
-            
-            // Start of countdown sounds
-            playSynth('countdown');
-            const timer = setInterval(() => {
-                count--;
-                if (count > 0) {
-                    countdown2.innerText = count;
-                    playSynth('countdown');
-                } else if (count === 0) {
-                    countdown2.innerText = "DEPLOYING";
-                    playSynth('launch', 1.5);
-                } else {
-                    clearInterval(timer);
-                    document.getElementById('launch-text').classList.remove('hidden');
-                    countdown2.classList.add('hidden');
-                    setTimeout(() => { 
-                        overlay.style.display = 'none'; 
-                        goTo('DASHBOARD'); 
-                    }, 2400);
-                }
-            }, 1000);
-        }
-
-        // Click diagnostic trigger for failures
-        function diagnoseFailure(failId) {
-            playSynth('click');
-            const area = document.getElementById('diagnosis-area');
-            const alertCards = document.querySelectorAll('.alert-card');
-            alertCards.forEach(c => c.style.borderColor = 'rgba(239, 68, 68, 0.3)');
-            
-            const activeAlert = document.getElementById(`alert-${failId}`);
-            if(activeAlert) {
-                activeAlert.style.borderColor = 'var(--error)';
-            }
-
-            area.innerHTML = `
-                <div class="diagnosis-pane">
-                    <span class="code-font" style="font-size: 9px; color: var(--text-muted); text-transform: uppercase;">ALGORITHM DEFECT DETECTIVE</span>
-                    <h3 style="font-size: 15px; color: var(--text-pri); margin-bottom: 4px;">TRACE CRITICAL DEFECT RE-CONSTRUCTION</h3>
-                    <p style="font-size: 12.5px; color: var(--text-sec); margin-bottom: 12px;">Where in the Lifecycle was this specific vulnerability introduced?</p>
-                    <div class="diagnosis-panel">
-                        ${DECISION_CONTENT.map((step, i) => `
-                            <button class="decision-card" style="padding: 12px; font-size: 12px; align-items: center; border-radius:8px; text-transform: capitalize;" onclick="submitDiagnosis('${failId}', ${i})">
-                                ${step.subStep}
-                            </button>
-                        `).join('')}
-                    </div>
-                </div>
-            `;
-            area.scrollIntoView({ behavior: 'smooth' });
-        }
-
-        function submitDiagnosis(failId, idx) {
-            const fail = FAILURE_ALERTS.find(f => f.id === failId);
-            const isCorrect = fail.cause === idx;
-            
-            // Check if we already answered this issue to prevent duplicate registry
-            if (!STATE.diagnosisResults.some(r => r.failId === failId)) {
-                STATE.diagnosisResults.push({ failId, correct: isCorrect });
-            }
-            
-            if (isCorrect) {
-                playSynth('correct');
-            } else {
-                playSynth('wrong');
-            }
-
-            const area = document.getElementById('diagnosis-area');
-            const step = DECISION_CONTENT[fail.cause];
-            area.innerHTML = `
-                <div class="card" style="margin-top: 16px; border: 2.2px solid ${isCorrect ? 'var(--success)' : 'var(--error)'}; background: #FFFFFF; animation: slideUp 0.25s ease;">
-                    <div style="display: flex; align-items: center; gap: 8px;">
-                        <span style="font-size: 20px;">${isCorrect ? '✓' : '✗'}</span>
-                        <h4 style="color: ${isCorrect ? 'var(--success)' : 'var(--error)'}; font-size: 16px;">${isCorrect ? 'CORRECT RE-INTEGRATIVE ROOT LOCATED' : 'TRACE DIAGNOSIS UNALIGNED'}</h4>
-                    </div>
-                    <p style="font-size: 13px; margin-top: 6px; color: var(--text-sec); line-height: 1.5;">
-                        ${isCorrect ? 
-                            `Correct! This systematic flaw originated during the <strong>${step.subStep}</strong> of your AI system. Neglecting these standards causes real-world biases that accumulate silently.` : 
-                            `Incorrect diagnostic vector. This precise flaw is a direct consequence of decisions taken in the <strong>${step.subStep}</strong> stage of the lifecycle.`
-                        }
-                    </p>
-                    <button class="btn-primary" style="margin-top: 14px; font-size: 12px; min-width: 140px; padding: 10px 20px;" onclick="finishDiagnosis('${failId}')">EXECUTE RESOLUTION CONSOLE</button>
-                </div>
-            `;
-        }
-
-        function finishDiagnosis(failId) {
-            playSynth('click');
-            const alert = document.getElementById(`alert-${failId}`);
-            if (alert) { 
-                alert.style.opacity = '0.4'; 
-                alert.style.pointerEvents = 'none'; 
-                alert.style.borderColor = 'var(--border)';
-            }
-            document.getElementById('diagnosis-area').innerHTML = '';
-            
-            if (STATE.diagnosisResults.length === STATE.activeFailures.length) {
-                document.getElementById('diagnosis-area').innerHTML = `
-                    <div style="display:flex; justify-content:center; width:100%; margin-top: 16px;">
-                        <button class="btn-primary" onclick="playSynth('correct'); goTo('FEEDBACK')" style="width: 100%;">
-                            DIAGNOSTICS COMPLETE: PROCEED TO DEBRIEF →
-                        </button>
-                    </div>
-                `;
-            }
-        }
-        
-        // Boot first screen
-        render();
-    </script>
+boot();
+</script>
 </body>
 </html>

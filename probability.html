@@ -1,1467 +1,980 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Prediction Lab</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap');
-        
-        body {
-            font-family: 'Inter', sans-serif;
-            background: radial-gradient(circle at 50% 10%, #f1f5f9 0%, #cbd5e1 100%);
-        }
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prediction Lab: thresholds, precision and recall</title>
+<style>
+/* Extracted from Night Shift (soc.html): shared house style */
 
-        .font-display {
-            font-family: 'Outfit', sans-serif;
-        }
 
-        .font-mono {
-            font-family: 'JetBrains Mono', monospace;
-        }
+:root{
+  --ink:#0f172a;--ink2:#334155;--mut:#64748b;--line:#e2e8f0;--bg:#f6f7f9;--card:#fff;
+  --safe:#0f766e;--safe-d:#115e59;--safe-l:#e6f4f2;--safe-m:#99d5cd;
+  --risk:#c2410c;--risk-l:#fff1eb;--risk-m:#fdba9d;
+  --gold:#a16207;--gold-l:#fef9e7;--kw:#4338ca;--kw-l:#eef2ff;
+  --r:12px;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:var(--bg);display:flex;overflow:hidden}
+button,select{font:inherit}
+:focus-visible{outline:3px solid #f59e0b;outline-offset:2px;border-radius:6px}
+.skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;z-index:9;background:#fff;padding:8px}
 
-        .tooltip {
-            visibility: hidden;
-            position: absolute;
-            z-index: 50;
-            bottom: 125%;
-            left: 50%;
-            transform: translateX(-50%);
-            opacity: 0;
-            transition: opacity 0.2s, transform 0.2s;
-            pointer-events: none;
-        }
+/* sidebar */
+nav{width:248px;flex:none;background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column;padding:18px 12px 12px}
+.brand{display:flex;gap:10px;align-items:center;margin:0 6px 4px}
+.logo{width:34px;height:34px;border-radius:9px;background:var(--safe);display:grid;place-items:center}
+.brand b{font-size:15px;line-height:1.2;display:block}.brand small{color:var(--mut);font-size:12px}
+.story{margin:12px 6px 14px;font-size:12.5px;color:var(--ink2);background:var(--bg);border-radius:10px;padding:9px 11px}
+.story b{color:var(--ink)}
+.mods{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.mod{display:flex;gap:10px;align-items:center;padding:8px 9px;border-radius:10px;color:var(--ink2);text-decoration:none;font-size:14px;line-height:1.3}
+.mod:hover{background:var(--bg)}
+.mod.cur{background:var(--safe-l);color:var(--ink);font-weight:600}
+.mod .ring{width:30px;height:30px;flex:none;position:relative}
+.mod .ring svg{position:absolute;inset:0}
+.mod .ring span{position:absolute;inset:0;display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--mut)}
+.mod.cur .ring span{color:var(--safe)}.mod.done .ring span{color:#fff}
+.mod small{display:block;font-weight:400;color:var(--mut);font-size:12px}
+.navfoot{margin-top:auto;display:flex;flex-direction:column;gap:6px;padding:0 6px}
+.navfoot a{font-size:13px;color:var(--safe-d);text-decoration:none;font-weight:600}
+.navfoot p{margin:0;font-size:11.5px;color:var(--mut)}
 
-        .has-tooltip:hover .tooltip {
-            visibility: visible;
-            opacity: 1;
-            transform: translateX(-50%) translateY(-2px);
-        }
+/* main */
+main{flex:1;min-width:0;display:flex;flex-direction:column;height:100vh}
+.top{display:flex;align-items:center;gap:14px;padding:12px 24px;border-bottom:1px solid var(--line);background:#fff}
+.ticket{display:flex;align-items:center;gap:12px;flex:1;min-width:0}
+.tag{font:600 11.5px var(--mono);color:var(--risk);background:var(--risk-l);border:1px solid var(--risk-m);padding:3px 8px;border-radius:6px;white-space:nowrap}
+.tag.ok{color:var(--safe);background:var(--safe-l);border-color:var(--safe-m)}
+.ticket h1{font-size:18px;margin:0;line-height:1.3}
+.ticket .from{font-size:12.5px;color:var(--mut)}
+.timer{font-size:12.5px;color:var(--mut);white-space:nowrap}
+.body{flex:1;min-height:0;display:grid;grid-template-columns:300px 1fr;gap:18px;padding:16px 24px}
+.col{min-height:0;display:flex;flex-direction:column;gap:12px}
+.memo{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:13px 15px}
+.memo p{margin:0;color:var(--ink2);font-size:14px}
+.memo .who{display:flex;gap:9px;align-items:center;margin-bottom:6px;font-size:12.5px;color:var(--mut)}
+.avatar{width:26px;height:26px;border-radius:50%;background:#e0e7ff;color:#3730a3;font-weight:700;font-size:11.5px;display:grid;place-items:center}
+.analogy{background:var(--gold-l);border:1px solid #f4e1a1;border-radius:var(--r);padding:12px 14px}
+.analogy b{font-size:12px;color:var(--gold);text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:3px}
+.analogy p{margin:0;color:var(--ink2);font-size:14px}
+.analogy em{font-style:normal;font-weight:700;color:var(--ink)}
+.steps{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;flex:1;min-height:0;overflow:auto}
+.steps h2{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin:0 0 8px}
+.steps ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+.steps li{display:grid;grid-template-columns:22px 1fr;gap:9px;align-items:start;font-size:13.5px;color:var(--ink2);line-height:1.45}
+.steps li .ck{width:20px;height:20px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;margin-top:1px}
+.steps li.done{color:var(--mut)}.steps li.done .ck{background:var(--safe);border-color:var(--safe)}
+.steps li.now{color:var(--ink);font-weight:600}.steps li.now .ck{border-color:var(--safe)}
+.steps code,.hint code{font:600 12.5px var(--mono);background:var(--bg);border:1px solid var(--line);padding:0 5px;border-radius:5px;color:var(--risk);cursor:pointer;white-space:nowrap}
+.hint{font-size:12.5px;color:var(--mut);margin:8px 0 0}
 
-        /* Premium custom slider styling */
-        input[type=range] {
-            -webkit-appearance: none;
-            appearance: none;
-            background: transparent;
-            cursor: pointer;
-        }
-        input[type=range]:focus {
-            outline: none;
-        }
-        input[type=range]::-webkit-slider-runnable-track {
-            background: #e2e8f0;
-            border-radius: 9999px;
-            height: 6px;
-            transition: background 0.2s ease;
-        }
-        input[type=range]::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            appearance: none;
-            margin-top: -5px; /* Centers thumb on the track */
-            background-color: #3b82f6;
-            border-radius: 9999px;
-            height: 16px;
-            width: 16px;
-            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
-            transition: transform 0.1s ease, background-color 0.2s ease;
-        }
-        input[type=range]::-webkit-slider-thumb:hover {
-            transform: scale(1.15);
-            background-color: #2563eb;
-        }
-        input[type=range]::-moz-range-track {
-            background: #e2e8f0;
-            border-radius: 9999px;
-            height: 6px;
-        }
-        input[type=range]::-moz-range-thumb {
-            background-color: #3b82f6;
-            border: none;
-            border-radius: 9999px;
-            height: 16px;
-            width: 16px;
-            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
-            transition: transform 0.1s ease, background-color 0.2s ease;
-        }
-        input[type=range]::-moz-range-thumb:hover {
-            transform: scale(1.15);
-            background-color: #2563eb;
-        }
+/* lab */
+.lab{background:var(--card);border:1px solid var(--line);border-radius:var(--r);display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.labhead{display:flex;align-items:center;gap:12px;padding:9px 14px;border-bottom:1px solid var(--line)}
+.labhead b{font-size:14px;flex:1}
+.switch{display:flex;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px}
+.switch button{border:0;background:none;padding:4px 12px;border-radius:999px;font-size:12.5px;font-weight:600;color:var(--mut);cursor:pointer}
+.switch button[aria-pressed=true].v{background:var(--risk);color:#fff}
+.switch button[aria-pressed=true].s{background:var(--safe);color:#fff}
+.ctrl{display:flex;align-items:center;gap:6px;padding:8px 14px;border-bottom:1px solid var(--line);background:#fbfcfd}
+.ib{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:#fff;display:grid;place-items:center;cursor:pointer;color:var(--ink2);flex:none}
+.ib:hover:not(:disabled){border-color:var(--safe);color:var(--safe)}.ib:disabled{opacity:.35;cursor:default}
+.ib.play{width:auto;padding:0 10px;gap:5px;display:flex;font-size:12.5px;font-weight:600;background:var(--ink);color:#fff;border-color:var(--ink)}
+.ctrl select{font-size:12.5px;border:1px solid var(--line);border-radius:8px;padding:4px 6px;background:#fff;color:var(--ink2)}
+.cap{flex:1;min-width:0;font-size:13.5px;color:var(--ink);line-height:1.35;padding-left:8px;border-left:3px solid var(--safe);margin-left:4px;min-height:36px;display:flex;align-items:center}
+.cap .n{font:700 11.5px var(--mono);color:var(--safe);margin-right:8px;white-space:nowrap}
+/* ===== shared additions for modules 1, 3-6 ===== */
+.linkbtn{background:none;border:0;padding:0;color:var(--mut);text-decoration:underline;cursor:pointer;font-size:12.5px;text-align:left}
+.small{font-size:12.5px;color:var(--mut)}
+.minor{font-size:12px;color:var(--mut);line-height:1.4;margin:4px 0 0}
+.center{text-align:center}
+.fl{display:block;font-size:11.5px;color:var(--mut);font-weight:600;margin:4px 0 2px}
+.lab input:not([type]),.lab input[type=text]{width:100%;font:13px var(--mono);padding:5px 7px;border:1.5px solid #cbd5e1;border-radius:7px;color:var(--ink);min-width:0}
+.lab input:focus{border-color:var(--safe);outline:none;box-shadow:0 0 0 3px var(--safe-l)}
+.go{flex:none;border:0;background:var(--ink);color:#fff;border-radius:7px;padding:6px 12px;font-weight:600;cursor:pointer;font-size:13px}
+.go:disabled{background:#cbd5e1;cursor:not-allowed}
+.go.alt{background:#fff;color:var(--ink2);border:1.5px solid var(--line)}
+.go.alt:disabled{color:#cbd5e1;background:#fff}
+.go.wide{width:100%;margin-top:6px;padding:7px}
+.mono{font-family:var(--mono)}
+.lab{display:flex;flex-direction:column;min-height:0}
+.tabpane{flex:1;min-height:0;display:flex;flex-direction:column}
+.tabpane[hidden]{display:none}
 
-        .quiz-option input[type="radio"]:checked + div {
-            border-color: #3b82f6;
-            background-color: #eff6ff;
-        }
+/* tabs + segmented */
+.tabs{display:flex;gap:4px;background:var(--bg);padding:3px;border-radius:10px}
+.tabs button{border:0;background:none;padding:5px 12px;border-radius:8px;font-size:13px;font-weight:600;color:var(--mut);cursor:pointer}
+.tabs button[aria-selected=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(15,23,42,.12)}
+.seg{display:flex;border:1.5px solid var(--line);border-radius:9px;overflow:hidden;background:#fff;margin:2px 0 4px}
+.seg button{flex:1;border:0;background:none;padding:5px 8px;font-size:12.5px;font-weight:600;color:var(--mut);cursor:pointer;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button[aria-checked=true]{background:var(--ink);color:#fff}
+.seg.sm button{padding:3px 8px;font-size:12px}
 
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
-        }
-        .no-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
+/* emoji tiles (match the Teaching Library cards) */
+.emo{line-height:1;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.tile{position:relative;flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:17px;
+  background:linear-gradient(115deg,color-mix(in srgb,var(--g) 46%,#fff),color-mix(in srgb,var(--g) 14%,#fff))}
+.tile .emo{filter:drop-shadow(0 1px 2px rgba(20,34,56,.18))}
+.tile.big{width:40px;height:40px;border-radius:11px;font-size:22px}
+.tdone{position:absolute;right:-4px;bottom:-4px;width:15px;height:15px;border-radius:50%;background:var(--safe);color:#fff;font-size:9px;font-weight:800;display:grid;place-items:center;border:2px solid #fff}
+.brand{align-items:center}.brand b{font-size:17px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.tk{font:600 11.5px system-ui,sans-serif;color:var(--ink2);background:none;padding:0}
+.lrows li{grid-template-columns:20px 1fr auto}.lrows .emo{font-size:14px}
+.c6h .vd{margin-left:0;margin-right:auto}
 
-        .grid-rows-10 {
-            grid-template-rows: repeat(10, minmax(0, 1fr));
-        }
+/* ===== Night Shift ===== */
+.labhead .tabs{flex:none}
+.labhead .small{margin-left:auto}
+.lblx{font-size:11px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;margin:4px 0 3px}
+.okc{color:var(--safe-d)}.noc{color:var(--risk)}
+.fbk{font-size:13px;border-radius:9px;padding:8px 11px;line-height:1.45;background:var(--bg);color:var(--ink2)}
+.fbk.ok{background:var(--safe-l);color:var(--safe-d)}.fbk.no{background:var(--risk-l);color:var(--risk)}
+.fbk ul{margin:4px 0 4px 18px;padding:0}.fbk code{font-size:12px}
+.wait{color:#94a3b8;font-size:12.5px;font-style:italic}
 
-        @keyframes pulse-highlight {
-            0%, 100% {
-                outline: 2px solid rgba(59, 130, 246, 0.3);
-                box-shadow: 0 0 10px rgba(59, 130, 246, 0.2);
-            }
-            50% {
-                outline: 2px solid rgba(59, 130, 246, 0.85);
-                box-shadow: 0 0 20px rgba(59, 130, 246, 0.6);
-            }
-        }
-        .mission-highlight {
-            animation: pulse-highlight 2s ease-in-out infinite;
-            border-radius: 0.75rem;
-            position: relative;
-            z-index: 40;
-        }
-    </style>
+.foot{display:flex;align-items:center;justify-content:space-between;padding:10px 24px;border-top:1px solid var(--line);background:#fff}
+.btn{border:1.5px solid var(--line);background:#fff;color:var(--ink);padding:7px 16px;border-radius:9px;font-weight:600;cursor:pointer}
+.btn.primary{background:var(--safe);border-color:var(--safe);color:#fff}
+.btn.primary:disabled{background:#cbd5e1;border-color:#cbd5e1;cursor:not-allowed}
+.btn.ghost{border-color:transparent;color:var(--safe-d)}
+.dots{display:flex;gap:6px}.dot{width:8px;height:8px;border-radius:50%;background:var(--line)}.dot.on{background:var(--safe)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.pk{display:none}}
+@media (max-width:1100px){body{overflow:auto;display:block}nav{width:auto;border-right:0;border-bottom:1px solid var(--line)}.mods{flex-direction:row;flex-wrap:wrap}.navfoot,.story{display:none}
+ main{height:auto}.body{grid-template-columns:1fr}.stage{grid-template-columns:1fr;grid-template-rows:auto}.ch{height:22px}.ch::before,.ch::after{display:none}.db{grid-template-columns:1fr}.db .ch{display:none}}
+
+
+/* ===== RING AI lab kit: components shared by every lab ===== */
+.pad{flex:1;min-height:0;padding:12px 16px;display:flex;flex-direction:column;gap:10px;overflow:auto}
+.row{display:flex;gap:10px;align-items:center}
+.grow{flex:1;min-width:0}
+.k{font-weight:700;color:var(--ink)}
+.pill{display:inline-block;font:700 11px system-ui,sans-serif;padding:2px 8px;border-radius:999px;background:var(--bg);color:var(--ink2);border:1px solid var(--line);white-space:nowrap}
+.pill.ok{background:var(--safe-l);color:var(--safe-d);border-color:var(--safe-m)}
+.pill.no{background:var(--risk-l);color:var(--risk);border-color:var(--risk-m)}
+.pill.mid{background:var(--gold-l);color:var(--gold);border-color:#f4e1a1}
+.pill.kw{background:var(--kw-l);color:var(--kw);border-color:#c7d2fe}
+
+/* choice buttons (verdicts, options) */
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opt{border:1.5px solid var(--line);background:#fff;border-radius:9px;padding:6px 12px;font-size:13px;font-weight:600;color:var(--ink2);cursor:pointer;text-align:left;line-height:1.35}
+.opt:hover:not(:disabled){border-color:var(--kw);color:var(--kw)}
+.opt[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.opt.ok,.opt.ok[aria-pressed=true]{background:var(--safe-l);border-color:var(--safe);color:var(--safe-d)}
+.opt.no,.opt.no[aria-pressed=true]{background:var(--risk-l);border-color:var(--risk);color:var(--risk)}
+.opt:disabled{cursor:default}
+.opts.col1{flex-direction:column}.opts.col1 .opt{width:100%}
+
+/* cards */
+.cardx{border:1.5px solid var(--line);border-radius:12px;background:#fff;padding:10px 12px}
+.cardx h3{margin:0 0 4px;font-size:14px}
+.cardx p{margin:0;font-size:13px;color:var(--ink2);line-height:1.45}
+.cardx.ok{border-color:var(--safe-m);background:#f7fcfb}.cardx.no{border-color:var(--risk-m);background:#fffaf7}
+.cardx.on{border-color:var(--kw);box-shadow:0 0 0 3px var(--kw-l)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+
+/* progress counter in lab head */
+.count{font-size:12.5px;color:var(--mut);margin-left:auto;white-space:nowrap}
+
+/* stepper inside a lab (case 1 of 6) */
+.pager{display:flex;align-items:center;gap:8px}
+.pager .ib{width:28px;height:28px}
+.pager span{font:600 12px var(--mono);color:var(--mut)}
+
+/* quiz (Check module) */
+.qz{display:flex;flex-direction:column;gap:8px}
+.qi{border:1.5px solid var(--line);border-radius:12px;padding:9px 12px;background:#fff}
+.qi.ok{border-color:var(--safe-m)}.qi.no{border-color:var(--risk-m)}
+.qi .qq{font-size:13.5px;font-weight:600;color:var(--ink);margin:0 0 6px;line-height:1.4}
+.qi .qq .qn{font:700 11.5px var(--mono);color:var(--mut);margin-right:6px}
+.qi .opts{gap:5px}.qi .opt{font-size:12.5px;padding:5px 10px;font-weight:500}
+.qi .fbk{margin-top:6px;font-size:12.5px;padding:6px 10px}
+.qnav{display:flex;gap:6px;align-items:center;margin-bottom:2px}
+.qb{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--line);background:#fff;font:700 12.5px var(--mono);color:var(--mut);cursor:pointer}
+.qb.ok{background:var(--safe);border-color:var(--safe);color:#fff}.qb.no{border-color:var(--risk);color:var(--risk)}
+.qb.cur{box-shadow:0 0 0 3px var(--kw-l);border-color:var(--kw);color:var(--kw)}.qb.ok.cur{color:#fff}
+.qnext{margin-left:auto}
+.qi .opts.col1 .opt{font-size:13px;padding:7px 12px}
+
+/* summary report */
+.rep{padding:12px 18px;display:flex;flex-direction:column;gap:8px;flex:1;min-height:0;overflow:auto}
+.rh{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid var(--ink);padding-bottom:6px}
+.rh b{font-size:17px}.rh span{font-size:12.5px;color:var(--mut)}
+.rgrid{display:grid;grid-template-columns:1.15fr 1fr;gap:18px}
+.rlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px}
+.rlist li{display:grid;grid-template-columns:22px 1fr auto;gap:6px;align-items:start;font-size:13px}
+.rlist li small{display:block;color:var(--mut);font-size:12px}
+.rlist .rk{color:var(--safe);font-weight:800}
+.rlist .emo{font-size:15px}
+.reflect textarea{width:100%;min-height:56px;font:13.5px/1.45 system-ui,sans-serif;padding:8px 10px;border:1.5px solid #cbd5e1;border-radius:9px;color:var(--ink);resize:vertical}
+.reflect textarea:focus{border-color:var(--safe);outline:none;box-shadow:0 0 0 3px var(--safe-l)}
+.reflect .rq{font-size:13.5px;font-weight:600;margin:0 0 5px;color:var(--ink)}
+.rtext{font-size:13.5px;color:var(--ink2);white-space:pre-wrap;margin:0;border-left:3px solid var(--line);padding-left:10px}
+.rsign{border-top:1px solid var(--line);padding-top:10px}
+.rsign p{margin:0 0 6px;font-size:13.5px}
+.rsign input{flex:1;font:14px system-ui;padding:6px 9px;border:1.5px solid #cbd5e1;border-radius:7px}
+.takes{margin:0;padding-left:18px;font-size:13px;color:var(--ink2);line-height:1.5}
+
+/* light selected state for segmented controls */
+.seg button[aria-checked=true]{background:var(--kw-l);color:var(--kw);box-shadow:inset 0 0 0 1.5px var(--kw)}
+
+/* sources dialog */
+dialog.src{border:1px solid var(--line);border-radius:14px;padding:0;max-width:620px;width:92vw;color:var(--ink);box-shadow:0 20px 50px rgba(15,23,42,.25)}
+dialog.src::backdrop{background:rgba(15,23,42,.35)}
+dialog.src .sh{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+dialog.src .sh b{font-size:15px}
+dialog.src .sb{padding:12px 16px;max-height:60vh;overflow:auto;font-size:13px;line-height:1.5;color:var(--ink2)}
+dialog.src .sb ul{margin:4px 0 10px;padding-left:18px}
+dialog.src .sb p{margin:0 0 8px}
+
+@media (max-width:1100px){.g2,.g3,.g4,.rgrid{grid-template-columns:1fr}}
+@media print{
+  body{display:block;overflow:visible;background:#fff}
+  nav,.foot,.col,.labhead,.skip,.go,.fb,.reflect textarea,.rsign label,.rsign .minor,.pblock,.noprint,dialog{display:none!important}
+  main,.body,.lab,.tabpane,.rep{display:block!important;height:auto;padding:0;border:0;overflow:visible}
+  .tabpane[hidden]{display:none!important}
+  .top{border:0}
+}
+
+/* compact nav footer so long labs fit */
+.navfoot{gap:4px}.navfoot p{font-size:11px;line-height:1.35}
+.rgrid{gap:14px}
+/* shared fixes requested by builders */
+.rsign .fb{display:flex;gap:8px;align-items:center}
+.qz[hidden]{display:none}
+.pad>.go{align-self:flex-start}
+.story{margin:10px 6px 10px}
+
+/* ===== lab ===== */
+/* Prediction Lab (pr-) */
+.pr-h{width:100%;height:auto;display:block}
+.pr-h .pr-n{font:600 10px system-ui,sans-serif;fill:#334155;text-anchor:middle}
+.pr-h .pr-ax{font:11px var(--mono);fill:#64748b;text-anchor:middle}
+.pr-h .pr-tl{font:700 11px system-ui,sans-serif;fill:#4338ca}
+.pr-lg{font-size:11.5px;color:var(--mut);display:flex;align-items:center;gap:4px}
+.pr-lg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-left:6px}
+.pr-lg i.sh{background:#eef2ff;border:1px solid #c7d2fe}
+.pr-sl{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600;color:var(--ink2)}
+.pr-sl input{flex:1;accent-color:#4338ca}
+.pr-sl b{font-size:14px;color:var(--kw);min-width:38px;text-align:right}
+.pr-mx{border-collapse:separate;border-spacing:4px;font-size:12px}
+.pr-mx th{font-size:11.5px;color:var(--mut);font-weight:700;text-align:center;padding:0 4px}
+.pr-mx th[scope=row]{text-align:right;white-space:nowrap}
+.pr-mx td{border-radius:8px;padding:4px 10px;text-align:center;min-width:104px;border:1.5px solid}
+.pr-mx td b{display:block;font-size:17px;line-height:1.2}
+.pr-mx td small{font-size:11px;font-weight:600}
+.pr-mx td.g{background:var(--safe-l);border-color:var(--safe-m);color:var(--safe-d)}
+.pr-mx td.b{background:var(--risk-l);border-color:var(--risk-m);color:var(--risk)}
+.pr-met{display:flex;flex-direction:column;gap:4px}
+.pr-met>div{display:grid;grid-template-columns:72px 54px 1fr;gap:8px;align-items:baseline;border-bottom:1px solid var(--line);padding:2px 0}
+.pr-met span{font-size:12px;font-weight:700;color:var(--ink2)}
+.pr-met b{font:700 15px var(--mono);color:var(--kw)}
+.pr-met small{font-size:11.5px;color:var(--mut);line-height:1.3}
+.pr-row{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center}
+.pr-row2{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center}
+.pr-row3{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center}
+/* m1 */
+.pr-def{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.pr-def>div{border:1.5px solid;border-radius:10px;padding:6px 10px;font-size:12.5px;line-height:1.35}
+.pr-def b{display:block;font-size:13px}
+.pr-def .ok{border-color:var(--safe-m);background:#f7fcfb}.pr-def .ok b{color:var(--safe-d)}
+.pr-def .no{border-color:var(--risk-m);background:#fffaf7}.pr-def .no b{color:var(--risk)}
+.pr-ev{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.pr-e{border:1.5px solid var(--line);border-radius:10px;padding:6px 7px;display:flex;flex-direction:column;gap:1px;font-size:12px;line-height:1.25;background:#fff}
+.pr-e .emo{font-size:18px}.pr-e b{font-size:12px}.pr-e small{font-size:11px;color:var(--mut)}
+.pr-e .st{font-size:11.5px;font-weight:600;margin-top:3px;color:var(--ink2)}
+.pr-e .st em{font-style:normal;font-weight:800;margin-left:4px}
+.pr-e.ok{border-color:var(--safe-m)}.pr-e.ok em{color:var(--safe-d)}
+.pr-e.no{border-color:var(--risk-m);background:#fffaf7}.pr-e.no em{color:var(--risk)}
+/* m2 predictions */
+.pr-pred .lblx{margin:0 0 4px}
+.pr-pr{display:grid;grid-template-columns:160px 330px 1fr;gap:10px;align-items:center;margin-bottom:3px}
+.pr-pr>span:first-child{font-size:12.5px;font-weight:600;color:var(--ink2)}
+.pr-pr .seg{margin:0}.pr-pr .ex{font-size:12px;font-weight:600}
+/* m3 */
+.pr-cost{margin:0;font-size:12.5px;line-height:1.4;color:var(--ink2);background:var(--bg);border-radius:9px;padding:6px 10px}
+.pr-tot{display:flex;flex-direction:column}.pr-tot .lblx{margin:0}
+.pr-tot b{font:800 26px var(--mono);color:var(--risk);line-height:1.1}
+.pr-tot small{font-size:12px;color:var(--mut)}
+.pr-lock{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center}
+.pr-lock .fbk{padding:6px 10px;font-size:12.5px}
+.pr-cv{display:grid;grid-template-columns:repeat(11,1fr);gap:3px}
+.pr-cv span{border:1px solid var(--line);border-radius:6px;text-align:center;font:600 11px var(--mono);padding:2px 0;color:var(--ink2)}
+.pr-cv span small{display:block;color:var(--mut);font-size:10px}
+.pr-cv span.b{background:var(--safe-l);border-color:var(--safe);color:var(--safe-d)}
+.pr-big{margin-top:6px!important;font-size:14px!important}
+/* m4 */
+.pr-ctl{display:grid;grid-template-columns:1.4fr 1fr;gap:12px}.pr-ctl .lblx{margin:0 0 2px}.pr-ctl .seg{margin:0}
+.pr-tree{display:flex;flex-direction:column;gap:5px;text-align:center;font-size:13px;font-weight:700}
+.pr-tree>div>div,.pr-tree .r0{border:1.5px solid var(--line);border-radius:8px;padding:4px 6px;background:#fff}
+.pr-tree .r0{background:var(--bg);width:40%;margin:0 auto}
+.pr-tree .r1{display:grid;grid-template-columns:1fr 3fr;gap:6px}
+.pr-tree .r2{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.pr-tree .r2 small{display:block;font-size:10.5px;font-weight:600}
+.pr-tree .ok{border-color:var(--safe-m)!important;background:var(--safe-l)!important;color:var(--safe-d)}
+.pr-tree .no{border-color:var(--risk-m)!important;background:var(--risk-l)!important;color:var(--risk)}
+/* m5 */
+.pr-bars{display:flex;flex-direction:column;gap:5px}
+.pr-br{display:grid;grid-template-columns:56px 1fr 52px 70px;gap:8px;align-items:center;font-size:13px}
+.pr-br .tr{height:18px;background:var(--bg);border-radius:5px;overflow:hidden}
+.pr-br .tr i{display:block;height:100%;background:#db2777;border-radius:5px;transition:width .2s}
+.pr-br .mono{font-size:12.5px;text-align:right}.pr-br small{font-size:11.5px;color:var(--mut)}
+.pr-hist{display:flex;flex-wrap:wrap;gap:4px;min-height:24px}
+.pr-hist small{font-weight:400;opacity:.75}
+.pr-pr .seg button{white-space:nowrap}
+.pr-h .pr-rl{font:600 11px system-ui,sans-serif;fill:#64748b}
+
+</style>
 </head>
-<body class="h-screen w-screen flex items-center justify-center p-2 md:p-4 overflow-hidden text-slate-900">
+<body>
+<main id="main" tabindex="-1"></main>
+<script>
+/* ===== RING AI lab shell (framework shared with Ship It Safely, Build It Right, Night Shift) =====
+   A lab file sets LAB = {key, name, emo, g, story, note, sources} and pushes MODULES, then calls boot(). */
+const MODULES = [];
+let LAB = {};
+const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let ST = null;
+// meta lets the RING AI hub show real progress: n = sections, d = sections complete
+const save = () => { try { ST.meta = { n: MODULES.length, d: MODULES.filter(m => (ST.done[m.id] || []).length >= m.tasks.length).length };
+  localStorage.setItem(LAB.key, JSON.stringify(ST)); } catch (e) {} };
+let LEAVE = [], KEY = null, CURMOD = null;
 
-    <!-- Onboarding Modal -->
-    <div id="onboarding-modal" class="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/40 backdrop-blur-md transition-opacity duration-300" style="display: none;">
-        <div class="bg-white rounded-[2rem] p-8 max-w-lg w-full shadow-2xl transform transition-all mx-4 border border-slate-100/80">
-            <h2 class="text-2xl font-extrabold text-slate-900 mb-3 tracking-tight font-display" id="tour-title">Welcome to the Lab! 🔬</h2>
-            <p class="text-slate-600 mb-6 leading-relaxed text-sm" id="tour-content">
-                In this simulation, you'll see how AI models handle uncertainty. The grid on the right represents 50 items (emails or patients). Each has a hidden <b>True State</b> and a <b>Probability Score</b> from the AI.
-            </p>
-            <div class="flex justify-between items-center mt-8 pt-5 border-t border-slate-100">
-                <div class="flex gap-2" id="tour-dots">
-                    <div class="w-2 h-2 rounded-full bg-blue-600"></div>
-                    <div class="w-2 h-2 rounded-full bg-slate-200"></div>
-                    <div class="w-2 h-2 rounded-full bg-slate-200"></div>
-                </div>
-                <div class="flex gap-3">
-                    <button onclick="closeTour()" class="text-slate-500 hover:text-slate-800 text-xs font-bold px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-slate-300">Skip</button>
-                    <button onclick="nextTourStep()" id="btn-tour-next" class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-xl text-xs font-bold shadow-md transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">Next</button>
-                </div>
-            </div>
-        </div>
+const CHECK = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4"><path d="M5 12l5 5 9-10"/></svg>';
+const doneList = m => ST.done[m.id] || [];
+const progress = m => doneList(m).length / m.tasks.length;
+
+function drawNav() {
+  document.getElementById('mods').innerHTML = MODULES.map(m => {
+    const done = progress(m) >= 1, cur = m.id === ST.cur;
+    return `<li><a class="mod ${cur ? 'cur' : ''} ${done ? 'done' : ''}" href="#${m.id}" data-go="${m.id}" ${cur ? 'aria-current="page"' : ''}>
+      <span class="tile" style="--g:${m.g}" aria-hidden="true"><span class="emo">${m.emo}</span>${done ? '<span class="tdone">✓</span>' : ''}</span>
+      <span>${m.title}<small>${m.concept}</small></span>${done ? '<span class="vh"> (done)</span>' : ''}</a></li>`;
+  }).join('');
+}
+
+function paint() {
+  const m = CURMOD; if (!m) return;
+  const d = doneList(m); let nowSet = false;
+  document.querySelectorAll('#steps li').forEach(li => {
+    const ok = d.includes(li.dataset.k);
+    li.classList.toggle('done', ok);
+    li.querySelector('.ck').innerHTML = ok ? CHECK : '';
+    const now = !ok && !nowSet; li.classList.toggle('now', now); if (now) nowSet = true;
+  });
+  const all = d.length >= m.tasks.length;
+  const nx = document.getElementById('next'), last = MODULES.indexOf(m) === MODULES.length - 1;
+  if (last) { nx.style.visibility = 'hidden'; }
+  else { nx.className = 'btn ' + (all ? 'primary' : 'ghost'); nx.textContent = all ? 'Continue →' : 'Skip ahead →'; }
+  drawNav();
+}
+
+function mark(k) {
+  const m = CURMOD, d = ST.done[m.id] = ST.done[m.id] || [];
+  if (d.includes(k)) return;
+  d.push(k); save(); paint();
+}
+
+function show(id, focus) {
+  LEAVE.forEach(f => { try { f(); } catch (e) {} }); LEAVE = []; KEY = null;
+  const m = MODULES.find(x => x.id === id) || MODULES[0]; CURMOD = m; ST.cur = m.id; save();
+  const i = MODULES.indexOf(m);
+  const main = document.getElementById('main');
+  main.innerHTML = `
+  <header class="top">
+    <div class="ticket"><span class="tile big" style="--g:${m.g}" aria-hidden="true"><span class="emo">${m.emo}</span></span>
+      <div><h1>${m.heading}</h1><div class="from">${m.concept}</div></div></div>
+  </header>
+  <div class="body" ${m.colW ? `style="grid-template-columns:${m.colW}px 1fr"` : ''}>
+    <div class="col">
+      ${m.memo ? `<div class="memo"><div class="who"><span class="avatar" aria-hidden="true">${m.memo[0]}</span>${m.memo[1]}</div><p>${m.memo[2]}</p></div>` : ''}
+      ${m.analogy ? `<div class="analogy"><b>${m.analogyLabel || 'The analogy'}</b><p>${m.analogy}</p></div>` : ''}
+      <div class="steps"><h2>Your tasks</h2><ol id="steps">${m.tasks.map(([k, h]) => `<li data-k="${k}"><span class="ck" aria-hidden="true"></span><span>${h}</span></li>`).join('')}</ol>
+        ${m.hint ? `<p class="hint">${m.hint}</p>` : ''}</div>
     </div>
+    <section class="lab" aria-label="${esc(m.labLabel || m.title)}">${m.lab}</section>
+  </div>
+  <footer class="foot">
+    <button class="btn ghost" id="prev" ${i === 0 ? 'disabled style="visibility:hidden"' : ''}>← ${i > 0 ? MODULES[i - 1].title : ''}</button>
+    <div class="dots" aria-hidden="true">${MODULES.map((x, j) => `<span class="dot ${j <= i ? 'on' : ''}"></span>`).join('')}</div>
+    <button class="btn" id="next"></button>
+  </footer>`;
+  document.getElementById('prev').onclick = () => show(MODULES[i - 1].id, true);
+  document.getElementById('next').onclick = () => { if (i < MODULES.length - 1) show(MODULES[i + 1].id, true); };
+  m.init(API);
+  paint();
+  if (focus) { main.focus({ preventScroll: true }); }
+  if (location.hash !== '#' + m.id) history.replaceState(null, '', '#' + m.id);
+}
 
-    <!-- MAIN APP WINDOW -->
-    <div class="w-full max-w-[98vw] xl:max-w-[1540px] h-[95vh] max-h-[920px] min-h-[580px] bg-white border-2 md:border-[3px] border-blue-500 rounded-2xl md:rounded-[2rem] shadow-[0_20px_50px_-12px_rgba(59,130,246,0.18)] flex flex-col relative overflow-hidden transition-all duration-300">
-        
-        <!-- Stepper Top Bar -->
-        <div class="bg-white px-6 py-4 border-b border-slate-100 shrink-0 flex items-center justify-between z-10">
-            <button onclick="openTour()" class="hidden md:flex px-3 py-2 rounded-xl text-xs font-bold bg-slate-50 text-slate-600 border border-slate-200/60 hover:bg-slate-100 items-center gap-1.5 focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-slate-300 transition-all">
-                <svg class="w-4 h-4 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                Tour
-            </button>
-            
-            <nav aria-label="Progress" class="flex-1 max-w-2xl mx-auto">
-                <ol role="list" class="flex items-center justify-between">
-                    <li class="relative flex-1">
-                        <div class="absolute inset-0 flex items-center w-full" aria-hidden="true"><div class="h-0.5 w-full bg-slate-200" id="nav-line-1"></div></div>
-                        <button onclick="goToPage(1)" id="nav-step-1" class="relative flex items-center group bg-white pr-2 focus:outline-none rounded-full">
-                            <span class="h-6 w-6 md:h-7 md:w-7 rounded-full bg-blue-600 flex items-center justify-center ring-4 ring-white">
-                                <span class="text-white font-bold text-xs">1</span>
-                            </span>
-                            <span class="ml-2 text-xs font-bold text-blue-900 hidden sm:block">Briefing</span>
-                        </button>
-                    </li>
-                    <li class="relative flex-1">
-                        <div class="absolute inset-0 flex items-center w-full" aria-hidden="true"><div class="h-0.5 w-full bg-slate-200" id="nav-line-2"></div></div>
-                        <button onclick="goToPage(2)" id="nav-step-2" class="relative flex items-center group bg-white px-2 focus:outline-none rounded-full">
-                            <span class="h-6 w-6 md:h-7 md:w-7 rounded-full bg-slate-100 border-2 border-slate-300 flex items-center justify-center">
-                                <span class="text-slate-500 font-bold text-xs">2</span>
-                            </span>
-                            <span class="ml-2 text-xs font-bold text-slate-500 hidden sm:block">Spam Filter</span>
-                        </button>
-                    </li>
-                    <li class="relative flex-1">
-                        <div class="absolute inset-0 flex items-center w-full" aria-hidden="true"><div class="h-0.5 w-full bg-slate-200" id="nav-line-3"></div></div>
-                        <button onclick="goToPage(3)" id="nav-step-3" class="relative flex items-center group bg-white px-2 focus:outline-none rounded-full">
-                            <span class="h-6 w-6 md:h-7 md:w-7 rounded-full bg-slate-100 border-2 border-slate-300 flex items-center justify-center">
-                                <span class="text-slate-500 font-bold text-xs">3</span>
-                            </span>
-                            <span class="ml-2 text-xs font-bold text-slate-500 hidden sm:block">Medical Test</span>
-                        </button>
-                    </li>
-                    <li class="relative">
-                        <button onclick="goToPage(4)" id="nav-step-4" class="relative flex items-center group bg-white pl-2 focus:outline-none rounded-full">
-                            <span class="h-6 w-6 md:h-7 md:w-7 rounded-full bg-slate-100 border-2 border-slate-300 flex items-center justify-center">
-                                <span class="text-slate-500 font-bold text-xs">4</span>
-                            </span>
-                            <span class="ml-2 text-xs font-bold text-slate-500 hidden sm:block">Check</span>
-                        </button>
-                    </li>
-                </ol>
-            </nav>
-        </div>
+const API = {
+  $: id => document.getElementById(id),
+  mark, has: k => doneList(CURMOD).includes(k),
+  onKey: f => { KEY = f; },
+  onLeave: f => LEAVE.push(f),
+  data: (k, v) => { if (v === undefined) return ST.data[k]; ST.data[k] = v; save(); },
+  allDone: () => MODULES.every(m => progress(m) >= 1),
+  modules: () => MODULES, progress,
+};
 
-        <!-- ================= PAGE 1: BRIEFING SLIDES ================= -->
-        <div id="page-1" class="flex-1 flex flex-col w-full h-full overflow-y-auto p-4 md:p-6 lg:p-8">
-            <div class="flex-1 flex flex-col justify-between w-full h-full transition-all duration-300">
-                
-                <!-- Slide Header & Step Indicator -->
-                <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4 shrink-0">
-                    <div class="flex items-center gap-2">
-                        <span class="text-lg">🔬</span>
-                        <h2 class="text-xs font-black uppercase tracking-wider text-slate-400">Pre-Lab Briefing</h2>
-                    </div>
-                    <!-- Indicator dots -->
-                    <div class="flex items-center gap-2" id="briefing-dots">
-                        <span class="w-2.5 h-2.5 rounded-full bg-blue-600 transition-all duration-300" id="brief-dot-1"></span>
-                        <span class="w-2.5 h-2.5 rounded-full bg-slate-200 transition-all duration-300" id="brief-dot-2"></span>
-                        <span class="w-2.5 h-2.5 rounded-full bg-slate-200 transition-all duration-300" id="brief-dot-3"></span>
-                    </div>
-                </div>
+function flash(el, cls) { if (!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); setTimeout(() => el.classList.remove(cls), 900); }
+function tabs(API, pfx, names, onSwitch) {
+  const $ = API.$;
+  const set = t => { names.forEach(n => { const on = n === t; $(pfx + 't' + n).setAttribute('aria-selected', on); $(pfx + 'pane' + n).hidden = !on; }); if (onSwitch) onSwitch(t); };
+  names.forEach(n => $(pfx + 't' + n).onclick = () => set(n));
+  return set;
+}
 
-                <!-- Slide Content Area (Flex-grow to push navigation down) -->
-                <div class="flex-1 flex flex-col justify-center py-1">
-                    
-                    <!-- BRIEFING SLIDE 1 -->
-                    <div id="briefing-slide-1" class="grid grid-cols-1 md:grid-cols-12 gap-6 lg:gap-8 xl:gap-10 items-center max-w-[1300px] mx-auto w-full">
-                        <div class="space-y-4 md:col-span-5">
-                            <h1 class="text-2xl lg:text-3xl xl:text-4xl font-extrabold text-slate-900 tracking-tight leading-tight font-display">What is a Decision Threshold?</h1>
-                            <p class="text-sm text-slate-600 leading-relaxed">
-                                AI models rarely think in pure black and white. Instead of a simple "yes" or "no", they give each item a <b>confidence score</b> from 0 to 1 (e.g., <i>"This email scores 0.85 for spam"</i>). A score is not the same as a probability: how often a 0.85 is really spam depends on how common spam is.
-                            </p>
-                            <p class="text-sm text-slate-600 leading-relaxed">
-                                To turn this numerical score into a real-world action, humans must define a <b>Decision Threshold</b>—the specific line where we choose to act.
-                            </p>
-                        </div>
+/* Check-module quiz. items: [{q, o:[options], a: index, why, f:{wrongIndex: hint}}]. Saves answers under key.
+   First answer counts for the score; the student can retry after seeing the reasoning.
+   paged: one question at a time with numbered buttons (use when items do not fit). */
+function quiz(API, el, items, key, onAll, paged) {
+  const ans = API.data(key) || {};
+  let cur = 0;
+  if (paged) { const k = items.findIndex((it, i) => !(ans[i] && ans[i].pick === it.a)); cur = k < 0 ? 0 : k; }
+  const score = () => items.filter((it, i) => ans[i] && ans[i].first === it.a).length;
+  const itemHTML = (it, i) => { const a = ans[i], pick = a ? a.pick : null, ok = pick === it.a;
+    return `<div class="qi ${a ? (ok ? 'ok' : 'no') : ''}"><p class="qq"><span class="qn">${i + 1}</span>${it.q}</p>
+      <div class="opts ${paged ? 'col1' : ''}">${it.o.map((o, j) => `<button type="button" class="opt ${pick === j ? (ok ? 'ok' : 'no') : ''}" data-i="${i}" data-j="${j}" aria-pressed="${pick === j}">${o}</button>`).join('')}</div>
+      ${a ? `<div class="fbk ${ok ? 'ok' : 'no'}" aria-live="polite"><b>${ok ? 'Right.' : 'Not quite.'}</b> ${ok ? it.why : ((it.f && it.f[pick]) || 'Try another answer.')}</div>` : ''}</div>`; };
+  function draw() {
+    if (!paged) { el.innerHTML = items.map(itemHTML).join(''); return; }
+    const done = i => ans[i] && ans[i].pick === items[i].a;
+    el.innerHTML = `<div class="qnav" role="group" aria-label="Questions">${items.map((it, i) => `<button type="button" class="qb ${i === cur ? 'cur' : ''} ${ans[i] ? (done(i) ? 'ok' : 'no') : ''}" data-q="${i}" aria-label="Question ${i + 1}${ans[i] ? (done(i) ? ', right' : ', try again') : ''}" ${i === cur ? 'aria-current="true"' : ''}>${i + 1}</button>`).join('')}
+      <span class="qnext">${done(cur) && cur < items.length - 1 ? `<button type="button" class="go" data-q="${cur + 1}">Next question →</button>` : ''}</span></div>${itemHTML(items[cur], cur)}`;
+  }
+  el.addEventListener('click', e => {
+    const q = e.target.closest('[data-q]'); if (q) { cur = +q.dataset.q; draw(); const f = el.querySelector('.opt'); f && f.focus(); return; }
+    const b = e.target.closest('[data-j]'); if (!b) return;
+    const i = +b.dataset.i, j = +b.dataset.j; const a = ans[i] || { first: j }; a.pick = j; ans[i] = a; API.data(key, ans);
+    draw(); const nb = el.querySelector(`[data-i="${i}"][data-j="${j}"]`); nb && nb.focus();
+    if (items.every((it, k) => ans[k] && ans[k].pick === it.a) && onAll) onAll(score(), items.length); });
+  draw();
+  if (items.every((it, k) => ans[k] && ans[k].pick === it.a) && onAll) onAll(score(), items.length);
+  return { score, total: items.length };
+}
 
-                        <!-- Analogy Card -->
-                        <div class="bg-slate-50 border border-slate-200/60 p-5 md:p-6 lg:p-7 rounded-[1.5rem] shadow-sm space-y-4 md:col-span-7 w-full">
-                            <div class="flex items-center gap-2.5">
-                                <span class="text-xl lg:text-2xl">🧯</span>
-                                <h3 class="font-black text-xs md:text-sm text-slate-800 uppercase tracking-wide font-display">Interactive Analogy: The School Smoke Sensor</h3>
-                            </div>
-                            <p class="text-xs text-slate-600 leading-relaxed">
-                                Imagine an automated smoke sensor in your school cafeteria. Move the slider below to set the decision threshold and watch how the system reacts!
-                            </p>
+/* Print a report. Some embedded previews block window.print(); if no print dialog opens,
+   offer the report as a download that prints itself. */
+function printReport(btn, el) {
+  let opened = false; const f = () => { opened = true; };
+  window.addEventListener('beforeprint', f, { once: true });
+  try { window.print(); } catch (e) {}
+  setTimeout(() => {
+    window.removeEventListener('beforeprint', f); if (opened) return;
+    const old = document.querySelector('.pblock'); if (old) old.remove();
+    const css = [...document.querySelectorAll('style')].map(s => s.textContent).join('\n');
+    const doc = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>${esc(document.title)}: summary</title><style>${css}
+      html,body{height:auto}body{display:block;overflow:visible;background:#fff;padding:24px;max-width:780px;margin:0 auto}.go,.fb,label.fl,.pblock,.reflect textarea{display:none!important}</style></head>
+      <body>${el.outerHTML}<script>window.onload=()=>print()<\/script></body></html>`;
+    const url = URL.createObjectURL(new Blob([doc], { type: 'text/html' }));
+    btn.insertAdjacentHTML('afterend', `<p class="minor pblock">This window blocks printing. <a href="${url}" download="summary.html">Download the summary</a>, open it, and print or save it as a PDF from there.</p>`);
+    const a = document.querySelector('.pblock a');
+    a.onclick = async e => {
+      const cl = window.claude, dl = cl && cl.use ? await cl.use('downloads').catch(() => null) : null;
+      if (!dl) return;
+      e.preventDefault();
+      try { await dl.save({ filename: 'summary.html', data: doc }); } catch (err) { if (err && err.code !== 'declined') a.textContent = 'Download unavailable here'; }
+    };
+  }, 500);
+}
 
-                            <!-- Interactive Slider -->
-                            <div class="space-y-3 bg-white p-4 md:p-5 rounded-xl border border-slate-200/60 shadow-sm">
-                                <div class="flex justify-between items-center">
-                                    <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Set the Alarm Threshold</span>
-                                    <span id="brief-thresh-val" class="font-mono text-xs font-bold text-blue-600 bg-blue-50 border border-blue-100 px-2.5 py-0.5 rounded-md">Threshold 50%</span>
-                                </div>
-                                <input type="range" id="brief-thresh-slider" min="0" max="100" value="50" oninput="updateBriefingSlider(this.value)" class="w-full h-2 bg-slate-100 rounded-lg appearance-none cursor-pointer focus:outline-none accent-blue-600" aria-label="Adjust the smoke alarm threshold">
-                                <div class="flex justify-between text-[9px] text-slate-400 font-bold uppercase tracking-wider px-0.5 font-mono">
-                                    <span>0% (Alarm on anything)</span>
-                                    <span>100% (Strict fire only)</span>
-                                </div>
-                            </div>
-
-                            <!-- Live Dynamic Simulator Feedback -->
-                            <div class="p-4 md:p-5 rounded-xl border border-blue-100 bg-blue-50/40 flex gap-3.5 items-start transition-all duration-200" id="brief-feedback-card">
-                                <span class="text-2xl shrink-0" id="brief-feedback-emoji">⚖️</span>
-                                <div class="space-y-0.5">
-                                    <h4 class="font-extrabold text-xs md:text-sm text-blue-950 font-display" id="brief-feedback-title">Balanced Setting</h4>
-                                    <p class="text-xs leading-relaxed text-slate-600" id="brief-feedback-desc">Select a threshold above to test how the school reacts!</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- BRIEFING SLIDE 2 -->
-                    <div id="briefing-slide-2" class="hidden grid grid-cols-1 md:grid-cols-12 gap-6 lg:gap-8 items-center max-w-[1300px] mx-auto w-full">
-                        <div class="space-y-4 md:col-span-5">
-                            <h1 class="text-2xl lg:text-3xl xl:text-4xl font-extrabold text-slate-900 tracking-tight leading-tight font-display">Meet the Confusion Matrix</h1>
-                            <p class="text-sm text-slate-600 leading-relaxed">
-                                Every threshold decision we make leads to direct, real-world consequences. No AI or automated system is perfectly accurate in every edge case.
-                            </p>
-                            <p class="text-sm text-slate-600 leading-relaxed">
-                                Depending on whether our school smoke alarm rings or stays silent, there are exactly <b>four possible outcomes</b>. These outcomes form a grid called a <b>Confusion Matrix</b>.
-                            </p>
-                        </div>
-
-                        <!-- 2x2 Interactive Explanation Grid -->
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 md:col-span-7 w-full">
-                            <!-- True Positive -->
-                            <div class="bg-emerald-50/60 border border-emerald-100 p-4 md:p-5 rounded-2xl flex gap-3.5 items-start hover:shadow-md hover:scale-[1.01] hover:border-emerald-200 transition-all duration-300">
-                                <div class="bg-emerald-500 text-white w-10 h-10 flex items-center justify-center rounded-xl font-black text-xs shrink-0 shadow-sm font-mono">TP</div>
-                                <div class="space-y-0.5">
-                                    <h3 class="font-bold text-xs md:text-sm text-emerald-950 flex flex-wrap items-center gap-1.5 font-display">True Positive</h3>
-                                    <p class="text-xs leading-relaxed text-slate-600">The cafeteria has a <b>real fire</b>, and the alarm rings. Students evacuate safely. 🎉</p>
-                                </div>
-                            </div>
-
-                            <!-- False Positive -->
-                            <div class="bg-red-50/60 border border-red-100 p-4 md:p-5 rounded-2xl flex gap-3.5 items-start hover:shadow-md hover:scale-[1.01] hover:border-red-200 transition-all duration-300">
-                                <div class="bg-red-500 text-white w-10 h-10 flex items-center justify-center rounded-xl font-black text-xs shrink-0 shadow-sm font-mono">FP</div>
-                                <div class="space-y-0.5">
-                                    <h3 class="font-bold text-xs md:text-sm text-red-950 flex flex-wrap items-center gap-1.5 font-display">False Positive</h3>
-                                    <p class="text-xs leading-relaxed text-slate-600">It's just <b>burnt toast</b>, but the alarm rings anyway. Students shiver outside. 🙄</p>
-                                </div>
-                            </div>
-
-                            <!-- False Negative -->
-                            <div class="bg-amber-50/60 border border-amber-100 p-4 md:p-5 rounded-2xl flex gap-3.5 items-start hover:shadow-md hover:scale-[1.01] hover:border-amber-200 transition-all duration-300">
-                                <div class="bg-amber-500 text-white w-10 h-10 flex items-center justify-center rounded-xl font-black text-xs shrink-0 shadow-sm font-mono">FN</div>
-                                <div class="space-y-0.5">
-                                    <h3 class="font-bold text-xs md:text-sm text-amber-950 flex flex-wrap items-center gap-1.5 font-display">False Negative</h3>
-                                    <p class="text-xs leading-relaxed text-slate-600">The school is <b>on fire</b>, but the alarm stays silent. Extremely dangerous! 😱</p>
-                                </div>
-                            </div>
-
-                            <!-- True Negative -->
-                            <div class="bg-slate-50 border border-slate-200/60 p-4 md:p-5 rounded-2xl flex gap-3.5 items-start hover:shadow-md hover:scale-[1.01] hover:border-slate-300 transition-all duration-300">
-                                <div class="bg-slate-500 text-white w-10 h-10 flex items-center justify-center rounded-xl font-black text-xs shrink-0 shadow-sm font-mono">TN</div>
-                                <div class="space-y-0.5">
-                                    <h3 class="font-bold text-xs md:text-sm text-slate-900 flex flex-wrap items-center gap-1.5 font-display">True Negative</h3>
-                                    <p class="text-xs leading-relaxed text-slate-600">The air is <b>perfectly safe</b>, and the alarm is quiet. Normal school day. 📚</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- BRIEFING SLIDE 3 -->
-                    <div id="briefing-slide-3" class="hidden grid grid-cols-1 md:grid-cols-12 gap-6 lg:gap-8 items-center max-w-[1300px] mx-auto w-full">
-                        <div class="space-y-4 md:col-span-5">
-                            <h1 class="text-2xl lg:text-3xl xl:text-4xl font-extrabold text-slate-900 tracking-tight leading-tight font-display">Precision vs. Recall Tug-of-War</h1>
-                            <p class="text-sm text-slate-600 leading-relaxed">
-                                Because real-world data overlaps, optimizing a decision model is a perpetual balancing act.
-                            </p>
-                            <p class="text-sm text-slate-600 leading-relaxed">
-                                Prioritizing <b>Precision</b> means you want your positive alerts to be extremely reliable. Prioritizing <b>Recall</b> means you want to catch as many positive cases as possible.
-                            </p>
-                        </div>
-
-                        <!-- Tug of War Simulator -->
-                        <div class="bg-slate-50 border border-slate-200/60 p-5 md:p-6 lg:p-7 rounded-[1.5rem] shadow-sm space-y-4 md:col-span-7 w-full">
-                            <!-- Toggle Buttons -->
-                            <div class="flex flex-wrap gap-2 justify-center">
-                                <button onclick="selectTugOfWar('precision')" id="btn-tug-precision" class="px-3.5 py-2 rounded-xl text-xs font-bold border transition-all shadow-sm focus:outline-none focus:ring-1 focus:ring-blue-400 bg-white border-blue-200 text-blue-800 hover:bg-blue-50">
-                                    🎯 Focus on Precision (Quality)
-                                </button>
-                                <button onclick="selectTugOfWar('recall')" id="btn-tug-recall" class="px-3.5 py-2 rounded-xl text-xs font-bold border transition-all shadow-sm focus:outline-none focus:ring-1 focus:ring-blue-400 bg-white border-blue-200 text-blue-800 hover:bg-blue-50">
-                                    📢 Focus on Recall (Coverage)
-                                </button>
-                                <button onclick="selectTugOfWar('balanced')" id="btn-tug-balanced" class="px-3.5 py-2 rounded-xl text-xs font-black border border-slate-700 bg-slate-700 text-white shadow-sm focus:outline-none">
-                                    ⚖️ Balanced
-                                </button>
-                            </div>
-
-                            <!-- Seesaw Scale Diagram -->
-                            <div class="h-24 w-full flex items-center justify-center relative bg-white rounded-2xl border border-slate-200/40 p-4 shadow-inner">
-                                <div class="absolute bottom-2.5 w-9 h-9 bg-slate-400 rounded-t-full shadow-inner z-0"></div>
-                                <div class="w-72 h-3.5 bg-slate-700 rounded-full transition-transform duration-500 origin-center z-10 relative" id="seesaw-bar" style="transform: rotate(0deg);">
-                                    <div class="absolute bottom-full mb-3 left-3.5 bg-blue-600 text-white font-black text-[11px] md:text-xs px-3 py-1 rounded-xl shadow-md tracking-wider uppercase font-display">Precision</div>
-                                    <div class="absolute bottom-full mb-3 right-3.5 bg-amber-600 text-white font-black text-[11px] md:text-xs px-3 py-1 rounded-xl shadow-md tracking-wider uppercase font-display">Recall</div>
-                                </div>
-                            </div>
-
-                            <!-- Dynamic Explanation Box -->
-                            <div class="bg-white p-3.5 md:p-4 rounded-xl border border-slate-200 text-xs text-center leading-relaxed text-slate-600 font-semibold" id="tug-explanation">
-                                A balanced threshold targets moderate amounts of both mistakes to preserve general performance.
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Slide Footer Navigation -->
-                <div class="border-t border-slate-100 pt-4 flex items-center justify-between shrink-0">
-                    <button onclick="prevBriefingSlide()" id="btn-brief-back" class="px-4 py-2 text-slate-500 hover:text-slate-800 text-xs font-bold rounded-xl border border-slate-200 hover:bg-slate-50 disabled:opacity-30 disabled:pointer-events-none transition-all flex items-center gap-1 focus:outline-none focus:ring-2 focus:ring-slate-300">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path></svg>
-                        Back
-                    </button>
-                    <button onclick="nextBriefingSlide()" id="btn-brief-next" class="px-5 py-2.5 bg-blue-600 text-white text-xs font-bold rounded-xl hover:bg-blue-700 active:scale-95 transition-all flex items-center gap-1.5 shadow-md focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-blue-500">
-                        Next
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path></svg>
-                    </button>
-                </div>
-            </div>
-        </div>
-
-        <!-- ================= PAGE 2 & 3: BENTO LAB ================= -->
-        <div id="page-lab" class="hidden flex-1 w-full h-full flex-col gap-3 min-h-0 p-3 md:p-4 overflow-hidden bg-slate-50/80">
-            
-            <!-- TOP ROW: Controls, Histogram, Grid -->
-            <div class="flex-1 flex flex-col md:flex-row gap-3 min-h-0">
-                
-                <!-- LEFT COLUMN: Controls & Matrix -->
-                <div class="w-full md:w-[260px] lg:w-[300px] flex flex-col gap-3 shrink-0 min-h-0 h-full">
-                    <!-- Variables Card -->
-                    <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 shrink-0">
-                        <h2 class="text-[9px] font-bold uppercase tracking-widest text-slate-400 mb-3 flex items-center justify-between font-display">
-                            Variables <span class="bg-slate-50 border border-slate-200/40 px-2 py-0.5 rounded text-slate-500 font-mono text-[8px]">Inputs</span>
-                        </h2>
-                        <div class="space-y-3.5">
-                            <div>
-                                <div class="flex justify-between items-center mb-1">
-                                    <label class="text-[11px] font-semibold text-slate-700" id="label-baserate">Prevalence</label>
-                                    <span id="val-baserate" class="text-[10px] font-mono bg-slate-50 border border-slate-200/40 px-1.5 py-0.5 rounded text-slate-600 font-bold">10%</span>
-                                </div>
-                                <input type="range" id="input-baserate" min="1" max="50" value="10" class="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer animate-none" aria-label="Adjust Prevalence Base Rate">
-                            </div>
-                            <div>
-                                <div class="flex justify-between items-center mb-1">
-                                    <label class="text-[11px] font-semibold text-slate-700">Decision Threshold</label>
-                                    <span id="val-threshold" class="text-[10px] font-mono bg-blue-50 border border-blue-100 px-1.5 py-0.5 rounded text-blue-600 font-bold">0.50</span>
-                                </div>
-                                <input type="range" id="input-threshold" min="0" max="100" value="50" class="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer animate-none" aria-label="Adjust Decision Threshold">
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Performance Matrix Card (Compact) -->
-                    <div class="bg-white text-slate-800 p-4 rounded-2xl shadow-sm flex-1 flex flex-col min-h-0 border border-slate-200">
-                        <div class="flex justify-between items-center mb-3 shrink-0">
-                            <h2 class="text-[9px] font-bold uppercase tracking-widest text-slate-500 font-display">Confusion Matrix</h2>
-                            <div class="text-[9px] text-slate-400 font-mono bg-slate-100 px-2 py-0.5 rounded border border-slate-200">N=50</div>
-                        </div>
-                        <!-- 2x2 Grid -->
-                        <div class="grid grid-cols-2 gap-2 mb-2 shrink-0">
-                            <div class="bg-slate-50 p-2 rounded-xl border border-slate-200 flex flex-col justify-center items-center transition-all duration-300 hover:border-slate-300" id="cell-tn">
-                                <div class="text-xl font-bold text-slate-700 font-mono leading-none mb-1" id="mat-tn">0</div>
-                                <div class="text-[8px] uppercase text-slate-400 tracking-wider">True Neg (TN)</div>
-                            </div>
-                            <div class="bg-slate-50 p-2 rounded-xl border border-red-200 flex flex-col justify-center items-center transition-all duration-300 hover:border-red-300" id="cell-fp">
-                                <div class="text-xl font-bold text-red-600 font-mono leading-none mb-1" id="mat-fp">0</div>
-                                <div class="text-[8px] uppercase text-red-700 tracking-wider font-semibold">False Pos (FP)</div>
-                            </div>
-                            <div class="bg-slate-50 p-2 rounded-xl border border-amber-200 flex flex-col justify-center items-center transition-all duration-300 hover:border-amber-300" id="cell-fn">
-                                <div class="text-xl font-bold text-amber-600 font-mono leading-none mb-1" id="mat-fn">0</div>
-                                <div class="text-[8px] uppercase text-amber-700 tracking-wider font-semibold">False Neg (FN)</div>
-                            </div>
-                            <div class="bg-slate-50 p-2 rounded-xl border border-blue-200 flex flex-col justify-center items-center transition-all duration-300 hover:border-blue-300" id="cell-tp">
-                                <div class="text-xl font-bold text-blue-600 font-mono leading-none mb-1" id="mat-tp">0</div>
-                                <div class="text-[8px] uppercase text-blue-700 tracking-wider font-semibold">True Pos (TP)</div>
-                            </div>
-                        </div>
-
-                        <!-- Derived Metrics -->
-                        <div class="flex-1 flex flex-col justify-end space-y-1.5 border-t border-slate-200 pt-3 min-h-0">
-                            <div class="flex justify-between items-center group relative cursor-help" tabindex="0">
-                                <div class="flex items-center gap-1.5">
-                                    <div class="text-[9px] font-bold text-slate-400 uppercase tracking-widest text-blue-700 font-mono">Precision</div>
-                                    <div class="w-3 h-3 rounded-full bg-slate-100 text-slate-500 border border-slate-200 flex items-center justify-center text-[7px] font-bold font-mono">?</div>
-                                </div>
-                                <div id="metric-precision" class="font-mono text-xs text-blue-700 font-bold">0.000</div>
-                                <div id="tooltip-precision" class="absolute bottom-full left-0 mb-2 w-48 bg-slate-900 text-white text-[10px] p-2.5 rounded-xl shadow-lg border border-slate-200 opacity-0 group-hover:opacity-100 group-focus:opacity-100 transition-opacity pointer-events-none z-10 leading-tight"></div>
-                            </div>
-                            
-                            <div class="flex justify-between items-center group relative cursor-help" tabindex="0">
-                                <div class="flex items-center gap-1.5">
-                                    <div class="text-[9px] font-bold text-slate-400 uppercase tracking-widest text-amber-700 font-mono">Recall</div>
-                                    <div class="w-3 h-3 rounded-full bg-slate-100 text-slate-500 border border-slate-200 flex items-center justify-center text-[7px] font-bold font-mono">?</div>
-                                </div>
-                                <div id="metric-recall" class="font-mono text-xs text-amber-700 font-bold">0.000</div>
-                                <div id="tooltip-recall" class="absolute bottom-full left-0 mb-2 w-48 bg-slate-900 text-white text-[10px] p-2.5 rounded-xl shadow-lg border border-slate-200 opacity-0 group-hover:opacity-100 group-focus:opacity-100 transition-opacity pointer-events-none z-10 leading-tight"></div>
-                            </div>
-
-                            <div class="flex justify-between items-center pt-2.5 border-t border-slate-200 mt-1.5 group relative cursor-help" tabindex="0">
-                                <div class="flex items-center gap-1.5">
-                                    <div class="text-[9px] font-bold text-slate-400 uppercase tracking-widest text-emerald-700 font-mono">Cost Score</div>
-                                    <div class="w-3 h-3 rounded-full bg-slate-100 text-slate-500 border border-slate-200 flex items-center justify-center text-[7px] font-bold font-mono">?</div>
-                                </div>
-                                <div id="metric-cost" class="font-mono text-sm font-bold text-emerald-700">0</div>
-                                <div id="tooltip-cost" class="absolute bottom-full left-0 mb-2 w-48 bg-slate-900 text-white text-[10px] p-2.5 rounded-xl shadow-lg border border-slate-200 opacity-0 group-hover:opacity-100 group-focus:opacity-100 transition-opacity pointer-events-none z-10 leading-tight"></div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- CENTER COLUMN: Histogram & Scenario Walkthrough -->
-                <div class="flex-1 flex flex-col gap-3 min-h-0 h-full">
-                    <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 flex-1 flex flex-col min-h-0">
-                        <div class="flex justify-between items-center mb-3 shrink-0">
-                            <div>
-                                <span id="lab-scenario-badge" class="px-2 py-0.5 bg-blue-50 text-blue-600 border border-blue-100 rounded text-[8px] font-bold uppercase tracking-wider mb-1 inline-block font-mono">Scenario</span>
-                                <h2 class="text-xl lg:text-2xl font-bold text-slate-900 leading-none font-display" id="lab-title">Analysis</h2>
-                            </div>
-                        </div>
-                        
-                        <!-- Interactive Walkthrough Scenarios Card -->
-                        <div class="bg-slate-50 border border-slate-200/60 p-4 rounded-2xl mb-3 shrink-0 flex flex-col gap-3">
-                            <div class="flex items-center justify-between">
-                                <div class="flex items-center gap-2 text-xs font-bold text-slate-800 uppercase tracking-wide font-display">
-                                    <span class="text-sm">🧭</span> Walkthrough Scenarios
-                                </div>
-                                <div class="flex items-center gap-1.5">
-                                    <button onclick="prevMission()" id="btn-prev-mission" class="p-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-700 disabled:opacity-30 disabled:pointer-events-none transition-all border border-slate-200/80 focus:outline-none focus:ring-1 focus:ring-slate-400">
-                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path></svg>
-                                    </button>
-                                    <span id="mission-counter" class="text-[10px] font-mono font-bold text-slate-700 bg-white border border-slate-200 px-2 py-0.5 rounded-md">1 / 3</span>
-                                    <button onclick="nextMission()" id="btn-next-mission" class="p-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-700 disabled:opacity-30 disabled:pointer-events-none transition-all border border-slate-200/80 focus:outline-none focus:ring-1 focus:ring-slate-400">
-                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path></svg>
-                                    </button>
-                                </div>
-                            </div>
-
-                            <!-- Tabs for quick selecting missions -->
-                            <div class="flex gap-1 overflow-x-auto no-scrollbar bg-slate-200/40 p-1 rounded-xl border border-slate-200/30" id="mission-tabs-container">
-                                <!-- Generated by JS depending on active scenario -->
-                            </div>
-
-                            <!-- Mission Content & Connection Explainer -->
-                            <div class="bg-white p-3.5 rounded-xl border border-slate-200/60 flex flex-col gap-2 shadow-sm">
-                                <div class="flex items-center justify-between">
-                                    <h3 class="font-bold text-xs text-slate-800 leading-tight font-display" id="mission-title">Mission Title</h3>
-                                    <button onclick="applyMissionPreset()" class="px-2.5 py-1 bg-blue-600 text-white rounded-lg text-[10px] font-bold hover:bg-blue-700 active:scale-95 transition-all flex items-center gap-1 shadow-sm shrink-0 focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-blue-500">
-                                        🚀 Apply Preset
-                                    </button>
-                                </div>
-                                <p id="mission-explanation" class="text-[11px] leading-relaxed text-slate-600"></p>
-                                
-                                <!-- Connection Map (Pipeline) -->
-                                <div class="hidden flex-wrap md:flex-nowrap items-center justify-between gap-1.5 pt-3 border-t border-slate-100 text-[10px] font-medium text-slate-500 w-full overflow-x-auto no-scrollbar font-mono">
-                                    <div class="flex items-center gap-1 bg-slate-50 border border-slate-200/50 px-2.5 py-1 rounded-lg" id="conn-input">Inputs: -</div>
-                                    <span class="text-slate-300 font-bold shrink-0">➔</span>
-                                    <div class="flex items-center gap-1 bg-slate-50 border border-slate-200/50 px-2.5 py-1 rounded-lg" id="conn-dist">Dist: -</div>
-                                    <span class="text-slate-300 font-bold shrink-0">➔</span>
-                                    <div class="flex items-center gap-1 bg-slate-50 border border-slate-200/50 px-2.5 py-1 rounded-lg" id="conn-matrix">Matrix: -</div>
-                                    <span class="text-slate-300 font-bold shrink-0">➔</span>
-                                    <div class="flex items-center gap-1 bg-emerald-50 border border-emerald-100 px-2.5 py-1 rounded-lg text-emerald-800 font-semibold" id="conn-prob">Results: -</div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Fallback small alert text -->
-                        <div class="bg-slate-50 p-2 rounded-xl border border-slate-100 mb-2.5 shrink-0 flex items-start gap-1.5 hidden">
-                            <div class="text-xs leading-none mt-0.5">💡</div>
-                            <p id="insight-text" class="text-[10px] text-slate-500 leading-snug"></p>
-                        </div>
-
-                        <!-- Mirrored Histogram -->
-                        <div class="flex-1 relative min-h-[120px] overflow-hidden" id="histogram-container">
-                            <div class="absolute top-2 left-2 text-[8px] font-bold text-slate-400 uppercase tracking-wider opacity-60 pointer-events-none font-mono">Actual Positives (TP/FN)</div>
-                            <div class="absolute bottom-2 left-2 text-[8px] font-bold text-slate-400 uppercase tracking-wider opacity-60 pointer-events-none font-mono">Actual Negatives (TN/FP)</div>
-                            <div class="h-full w-full relative" id="histogram">
-                                 <div id="threshold-line" class="absolute h-full w-[2px] bg-blue-600 z-10 transition-all shadow-[0_0_12px_rgba(37,99,235,0.8)]" style="left: 50%;"></div>
-                            </div>
-                        </div>
-                        <div class="flex justify-between text-[8px] text-slate-400 border-t border-slate-100 pt-2 uppercase tracking-wider font-semibold font-mono shrink-0 mt-2">
-                            <span>Score 0.0 (Unlikely)</span>
-                            <span>Score 1.0 (Confident)</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- RIGHT COLUMN: Data Grid (Condensed & Spacious) -->
-                <div class="w-full md:w-[240px] lg:w-[300px] flex flex-col gap-3 shrink-0 min-h-0 h-full">
-                    <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 flex-1 flex flex-col min-h-0">
-                        <div class="flex justify-between items-center mb-3 flex-none">
-                            <h2 class="text-[9px] font-bold uppercase tracking-widest text-slate-400 font-display">Data Sample (N=50)</h2>
-                        </div>
-
-                        <div class="flex flex-wrap gap-2 text-[8px] font-semibold uppercase tracking-wider items-center mb-3 flex-none bg-slate-50 p-2 rounded-xl border border-slate-200/40 font-mono">
-                            <div class="flex items-center gap-1.5"><span class="w-2 h-2 rounded bg-slate-100 border border-slate-200/60"></span> Neg</div>
-                            <div class="flex items-center gap-1.5"><span class="w-2 h-2 rounded bg-amber-300 border border-amber-400/80"></span> Pos</div>
-                            <div class="flex items-center gap-1.5 ml-auto"><span class="w-2 h-2 rounded-full border-2 border-blue-600 bg-white shadow-sm"></span> Flagged</div>
-                        </div>
-
-                        <div class="flex-1 w-full flex items-start justify-center min-h-0">
-                            <div id="grid-container" class="grid grid-cols-5 grid-rows-10 gap-1.5 w-full h-full max-h-full" aria-live="polite">
-                                <!-- Items generated by JS -->
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- BOTTOM ROW: Expanded Educational Footer & Next Button -->
-            <div class="shrink-0 flex flex-col md:flex-row gap-3">
-                <div id="educational-footer" class="flex-1 grid grid-cols-1 md:grid-cols-3 gap-3">
-                    <!-- Content swapped via JS -->
-                </div>
-                
-                <button onclick="goToNextLabPage()" id="btn-lab-next" class="bg-blue-600 hover:bg-blue-700 text-white w-full md:w-[240px] lg:w-[300px] py-3 rounded-2xl text-xs font-bold shadow-md transition-all flex items-center justify-center gap-2 shrink-0 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 uppercase tracking-wider">
-                    Next Scenario
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
-                </button>
-            </div>
-
-        </div>
-
-        <!-- ================= PAGE 4: KNOWLEDGE CHECK ================= -->
-        <div id="page-4" class="hidden flex-1 flex flex-col w-full h-full overflow-y-auto p-6 md:p-8 lg:p-10 relative">
-            <div class="flex-1 flex flex-col justify-between w-full h-full transition-all duration-300">
-                <button onclick="goToPage(1)" class="absolute top-6 right-6 text-slate-400 hover:text-blue-600 focus:outline-none focus:ring-2 focus:ring-slate-200 rounded px-2 py-1 flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider transition-colors font-display">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
-                    Restart
-                </button>
-
-                <div class="flex items-center justify-center w-12 h-12 bg-emerald-50 text-emerald-600 rounded-2xl mb-4 mx-auto border border-emerald-100/50">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                </div>
-                <h2 class="text-2xl font-extrabold text-slate-900 text-center mb-6 tracking-tight font-display">Knowledge Check</h2>
-
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div class="quiz-question" id="q1">
-                        <p class="font-bold text-slate-800 text-sm mb-3 font-display">1. In the Medical Scenario, you are looking for a rare disease. Why did we recommend a LOW threshold?</p>
-                        <div class="space-y-2">
-                            <label class="quiz-option cursor-pointer block">
-                                <input type="radio" name="q1" value="wrong1" class="hidden">
-                                <div class="p-3 border border-slate-200 rounded-xl hover:bg-slate-50 transition-colors text-xs">A low threshold improves the mathematical precision of the AI.</div>
-                            </label>
-                            <label class="quiz-option cursor-pointer block">
-                                <input type="radio" name="q1" value="correct" class="hidden">
-                                <div class="p-3 border border-slate-200 rounded-xl hover:bg-slate-50 transition-colors text-xs">A low threshold maximizes Recall. Missing a sick patient is worse than a false alarm.</div>
-                            </label>
-                            <label class="quiz-option cursor-pointer block">
-                                <input type="radio" name="q1" value="wrong2" class="hidden">
-                                <div class="p-3 border border-slate-200 rounded-xl hover:bg-slate-50 transition-colors text-xs">A low threshold eliminates False Positives completely.</div>
-                            </label>
-                        </div>
-                        <div class="feedback mt-2 text-xs hidden px-1 font-medium"></div>
-                    </div>
-
-                    <div class="quiz-question" id="q2">
-                        <p class="font-bold text-slate-800 text-sm mb-3 font-display">2. A disease affects 1% of people. The threshold is set low enough to catch the sick patients. What will most of the flagged patients be?</p>
-                        <div class="space-y-2">
-                            <label class="quiz-option cursor-pointer block">
-                                <input type="radio" name="q2" value="wrong1" class="hidden">
-                                <div class="p-3 border border-slate-200 rounded-xl hover:bg-slate-50 transition-colors text-xs">Mostly sick patients (True Positives).</div>
-                            </label>
-                            <label class="quiz-option cursor-pointer block">
-                                <input type="radio" name="q2" value="wrong2" class="hidden">
-                                <div class="p-3 border border-slate-200 rounded-xl hover:bg-slate-50 transition-colors text-xs">Mostly missed patients (False Negatives).</div>
-                            </label>
-                            <label class="quiz-option cursor-pointer block">
-                                <input type="radio" name="q2" value="correct" class="hidden">
-                                <div class="p-3 border border-slate-200 rounded-xl hover:bg-slate-50 transition-colors text-xs">Mostly healthy patients flagged by mistake (False Positives).</div>
-                            </label>
-                        </div>
-                        <div class="feedback mt-2 text-xs hidden px-1 font-medium"></div>
-                    </div>
-                </div>
-
-                <button onclick="checkQuiz()" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-3.5 rounded-xl text-xs font-bold shadow-md transition-all mt-6 uppercase tracking-wider focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 font-display">
-                    Check Answers
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Live Region for Screen Readers -->
-    <div aria-live="polite" class="sr-only" id="sr-announcer"></div>
-
-    <script>
-        // --- PAGE NAVIGATION LOGIC ---
-        let currentPage = 1;
-        let currentScenario = 'spam';
-        let data = [];
-        let currentBriefingSlide = 1;
-
-        function updateBriefingSlider(val) {
-            const vSpan = document.getElementById('brief-thresh-val');
-            const card = document.getElementById('brief-feedback-card');
-            const emoji = document.getElementById('brief-feedback-emoji');
-            const title = document.getElementById('brief-feedback-title');
-            const desc = document.getElementById('brief-feedback-desc');
-
-            if (vSpan) vSpan.innerText = `Threshold ${val}%`;
-
-            if (val < 25) {
-                if (card) {
-                    card.className = "mt-4 p-3 rounded-xl border border-red-200 bg-red-50/50 flex gap-3 items-start transition-all duration-200 shadow-sm";
-                }
-                if (emoji) emoji.innerText = "🚨";
-                if (title) {
-                    title.className = "font-bold text-xs text-red-950";
-                    title.innerText = "Extremely Sensitive Setting";
-                }
-                if (desc) desc.innerText = "The cafeteria alarm triggers if anyone sprays deodorant or makes toast. Almost no fires are missed (high recall), but constant false alarms (many False Positives) will make students stand in the cold rain!";
-            } else if (val >= 25 && val <= 75) {
-                if (card) {
-                    card.className = "mt-4 p-3 rounded-xl border border-blue-200 bg-blue-50/50 flex gap-3 items-start transition-all duration-200 shadow-sm";
-                }
-                if (emoji) emoji.innerText = "⚖️";
-                if (title) {
-                    title.className = "font-bold text-xs text-blue-950";
-                    title.innerText = "Balanced Setting";
-                }
-                if (desc) desc.innerText = "An intelligent compromise. The system tolerates toast fumes, but rings aggressively for real fires. You minimize both extreme errors.";
-            } else {
-                if (card) {
-                    card.className = "mt-4 p-3 rounded-xl border border-amber-200 bg-amber-50/50 flex gap-3 items-start transition-all duration-200 shadow-sm";
-                }
-                if (emoji) emoji.innerText = "🧯";
-                if (title) {
-                    title.className = "font-bold text-xs text-amber-950";
-                    title.innerText = "Conservative Setting";
-                }
-                if (desc) desc.innerText = "The alarm only triggers if half the school is already engulfed in thick smoke. Very few false alarms (high precision), but a real fire might destroy the school before you notice it (Dangerous False Negatives)!";
-            }
+/* Final module: printable summary with a short reflection.
+   o: {emo, g, title, concept, heading, memo, analogy, rows(API) -> [[emo, title, detail, done]], takeaways:[], prompt} */
+function summaryModule(o) {
+  return {
+    id: 'sum', emo: o.emo || '📄', g: o.g || '#0f766e', title: o.title || 'Summary', concept: o.concept || 'Reflection and PDF',
+    heading: o.heading, memo: o.memo, analogy: o.analogy, analogyLabel: o.analogyLabel,
+    tasks: [['reflect', 'Answer the reflection question in a few sentences.'], ['sign', 'Sign your summary. Print it or save it as a PDF if your instructor asks.']],
+    hint: o.hint || 'Your summary stays in this browser. Nothing is sent anywhere.',
+    labLabel: 'Summary and reflection',
+    lab: `<div class="rep" id="sumrep"></div>`,
+    init(API) {
+      const $ = API.$;
+      function draw() {
+        const rows = o.rows(API), signed = API.data('sum_signed'), text = API.data('sum_reflect') || '';
+        const ready = text.trim().split(/\s+/).filter(Boolean).length >= 15;
+        $('sumrep').innerHTML = `<div class="rh"><b>${o.reportTitle || LAB.name + ': summary'}</b><span>RING AI · EPNC</span></div>
+          <div class="rgrid">
+            <div><p class="lblx">What you did</p><ul class="rlist">${rows.map(r => `<li><span class="emo">${r[0]}</span><span><b>${r[1]}</b><small>${r[2]}</small></span><span class="rk">${r[3] ? '✓' : ''}</span></li>`).join('')}</ul></div>
+            <div><p class="lblx">Key ideas</p><ul class="takes">${o.takeaways.map(t => `<li>${t}</li>`).join('')}</ul></div>
+          </div>
+          <div class="reflect"><p class="lblx">Reflection</p><p class="rq">${o.prompt}</p>
+            ${signed ? `<p class="rtext">${esc(text)}</p>` : `<label class="vh" for="sumtext">Your reflection</label><textarea id="sumtext" maxlength="1500" placeholder="Write at least 15 words.">${esc(text)}</textarea>`}</div>
+          <div class="rsign">${signed ? `<p>Signed by <b>${esc(signed.n || 'a student')}</b> · ${signed.d}</p><div class="fb"><button class="go" id="sumprint" type="button">Print or save as PDF</button><button class="go alt" id="sumedit" type="button">Edit</button></div>`
+            : `<label class="fl" for="sumname">Your name for the summary (stays in this browser)</label><div class="fb"><input id="sumname" maxlength="60" autocomplete="off"><button class="go" id="sumsign" type="button" ${ready ? '' : 'disabled'}>Sign the summary</button></div>
+              <p class="minor" id="sumready">${ready ? 'Ready to sign.' : 'Write at least 15 words in your reflection first.'}</p>`}</div>`;
+        if (signed) {
+          $('sumprint').onclick = () => printReport($('sumprint'), $('sumrep'));
+          $('sumedit').onclick = () => { API.data('sum_signed', null); draw(); };
+        } else {
+          $('sumtext').oninput = e => { API.data('sum_reflect', e.target.value);
+            const ok = e.target.value.trim().split(/\s+/).filter(Boolean).length >= 15;
+            $('sumsign').disabled = !ok; $('sumready').textContent = ok ? 'Ready to sign.' : 'Write at least 15 words in your reflection first.';
+            if (ok) API.mark('reflect'); };
+          $('sumsign').onclick = () => { API.data('sum_signed', { n: $('sumname').value.trim(), d: new Date().toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) }); API.mark('reflect'); API.mark('sign'); draw(); };
         }
-
-        function prevBriefingSlide() {
-            if (currentBriefingSlide > 1) {
-                currentBriefingSlide--;
-                renderBriefingSlide();
-            }
-        }
-
-        function nextBriefingSlide() {
-            if (currentBriefingSlide < 3) {
-                currentBriefingSlide++;
-                renderBriefingSlide();
-            } else {
-                // Proceed to simulation
-                goToPage(2);
-            }
-        }
-
-        function renderBriefingSlide() {
-            const s1 = document.getElementById('briefing-slide-1');
-            const s2 = document.getElementById('briefing-slide-2');
-            const s3 = document.getElementById('briefing-slide-3');
-            if (!s1 || !s2 || !s3) return;
-
-            // Hide all slides
-            s1.classList.add('hidden');
-            s2.classList.add('hidden');
-            s3.classList.add('hidden');
-
-            // Show active slide
-            document.getElementById(`briefing-slide-${currentBriefingSlide}`).classList.remove('hidden');
-
-            // Update dots
-            for (let i = 1; i <= 3; i++) {
-                const dot = document.getElementById(`brief-dot-${i}`);
-                if (dot) {
-                    if (i === currentBriefingSlide) {
-                        dot.className = "w-4 h-2.5 rounded-full bg-blue-600 transition-all duration-300";
-                    } else {
-                        dot.className = "w-2.5 h-2.5 rounded-full bg-slate-200 transition-all duration-300";
-                    }
-                }
-            }
-
-            // Update Buttons
-            const btnBack = document.getElementById('btn-brief-back');
-            const btnNext = document.getElementById('btn-brief-next');
-
-            if (btnBack) btnBack.disabled = currentBriefingSlide === 1;
-            if (btnNext) {
-                if (currentBriefingSlide === 3) {
-                    btnNext.className = "px-5 py-2.5 bg-green-600 text-white text-xs font-black rounded-xl hover:bg-green-700 active:scale-95 transition-all flex items-center gap-1.5 shadow-md focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-green-500";
-                    btnNext.innerHTML = 'Enter the Prediction Lab 🔬 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path></svg>';
-                } else {
-                    btnNext.className = "px-5 py-2.5 bg-blue-600 text-white text-xs font-bold rounded-xl hover:bg-blue-700 active:scale-95 transition-all flex items-center gap-1.5 shadow-md focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-blue-500";
-                    btnNext.innerHTML = 'Next <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path></svg>';
-                }
-            }
-
-            // If entering slide 1, trigger briefing slider calculation
-            if (currentBriefingSlide === 1) {
-                const slider = document.getElementById('brief-thresh-slider');
-                if (slider) {
-                    updateBriefingSlider(slider.value);
-                }
-            }
-        }
-
-        function selectTugOfWar(focus) {
-            const btnP = document.getElementById('btn-tug-precision');
-            const btnR = document.getElementById('btn-tug-recall');
-            const btnB = document.getElementById('btn-tug-balanced');
-            const seesaw = document.getElementById('seesaw-bar');
-            const expl = document.getElementById('tug-explanation');
-
-            if (!btnP || !btnR || !btnB || !seesaw || !expl) return;
-
-            // Reset classes
-            btnP.className = "px-4 py-2.5 rounded-xl text-xs md:text-sm font-bold border transition-all shadow-sm focus:outline-none focus:ring-1 focus:ring-blue-400 bg-white border-blue-200 text-blue-800 hover:bg-blue-50";
-            btnR.className = "px-4 py-2.5 rounded-xl text-xs md:text-sm font-bold border transition-all shadow-sm focus:outline-none focus:ring-1 focus:ring-blue-400 bg-white border-blue-200 text-blue-800 hover:bg-blue-50";
-            btnB.className = "px-4 py-2.5 rounded-xl text-xs md:text-sm font-bold border transition-all shadow-sm focus:outline-none focus:ring-1 focus:ring-blue-400 bg-white border-blue-200 text-blue-800 hover:bg-blue-50";
-
-            if (focus === 'precision') {
-                btnP.className = "px-4 py-2.5 rounded-xl text-xs md:text-sm font-black border border-blue-600 bg-blue-600 text-white shadow-sm focus:outline-none";
-                seesaw.style.transform = "rotate(-12deg)";
-                expl.innerHTML = "🎯 <b>High Precision (Strict Policy)</b>: We prioritize high confidence. We only sound the alarm when the evidence is strong. <b>Result</b>: few False Positives (false alarms), but we miss more small fires (more False Negatives).";
-            } else if (focus === 'recall') {
-                btnR.className = "px-4 py-2.5 rounded-xl text-xs md:text-sm font-black border border-amber-500 bg-amber-500 text-white shadow-sm focus:outline-none";
-                seesaw.style.transform = "rotate(12deg)";
-                expl.innerHTML = "📢 <b>High Recall (Sensitive Policy)</b>: We prioritize safety. We catch almost every real fire. <b>Result</b>: few False Negatives (missed fires), but many more False Positives (annoying false alarms).";
-            } else {
-                btnB.className = "px-4 py-2.5 rounded-xl text-xs md:text-sm font-black border border-slate-700 bg-slate-700 text-white shadow-sm focus:outline-none";
-                seesaw.style.transform = "rotate(0deg)";
-                expl.innerHTML = "⚖️ <b>Balanced Compromise</b>: We try to split the difference. We accept a small amount of false alarms and small missed fires to keep the school operating normally.";
-            }
-        }
-
-        function goToPage(page) {
-            currentPage = page;
-            
-            document.getElementById('page-1').classList.add('hidden');
-            document.getElementById('page-lab').classList.add('hidden');
-            document.getElementById('page-4').classList.add('hidden');
-
-            // Update Navigation UI
-            for (let i = 1; i <= 4; i++) {
-                const step = document.getElementById(`nav-step-${i}`);
-                const circle = step.querySelector('span.rounded-full');
-                const text = step.querySelector('span.ml-2');
-                const line = document.getElementById(`nav-line-${i-1}`);
-
-                if (i < page) {
-                    circle.className = "h-6 w-6 md:h-7 md:w-7 rounded-full bg-blue-600 flex items-center justify-center ring-4 ring-white";
-                    circle.innerHTML = '<svg class="w-3.5 h-3.5 text-white" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path></svg>';
-                    text.className = "ml-2 text-xs font-bold text-blue-900 hidden sm:block";
-                    if(line) line.className = "h-0.5 w-full bg-blue-600 transition-colors";
-                } else if (i === page) {
-                    circle.className = "h-6 w-6 md:h-7 md:w-7 rounded-full bg-blue-600 flex items-center justify-center ring-4 ring-blue-50 shadow-sm";
-                    circle.innerHTML = `<span class="text-white font-bold text-[10px] md:text-xs">${i}</span>`;
-                    text.className = "ml-2 text-xs font-bold text-blue-900 hidden sm:block";
-                    if(line) line.className = "h-0.5 w-full bg-slate-200 transition-colors";
-                } else {
-                    circle.className = "h-6 w-6 md:h-7 md:w-7 rounded-full bg-slate-100 border-2 border-slate-300 flex items-center justify-center";
-                    circle.innerHTML = `<span class="text-slate-500 font-bold text-[10px] md:text-xs">${i}</span>`;
-                    text.className = "ml-2 text-xs font-bold text-slate-400 hidden sm:block";
-                    if(line) line.className = "h-0.5 w-full bg-slate-200 transition-colors";
-                }
-            }
-
-            if (page === 1) {
-                document.getElementById('page-1').classList.remove('hidden');
-                document.getElementById('page-1').classList.add('flex');
-                currentBriefingSlide = 1;
-                renderBriefingSlide();
-            } else if (page === 2) {
-                document.getElementById('page-lab').classList.remove('hidden');
-                document.getElementById('page-lab').classList.add('flex');
-                setScenario('spam');
-            } else if (page === 3) {
-                document.getElementById('page-lab').classList.remove('hidden');
-                document.getElementById('page-lab').classList.add('flex');
-                setScenario('medical');
-            } else if (page === 4) {
-                document.getElementById('page-4').classList.remove('hidden');
-                document.getElementById('page-4').classList.add('flex');
-            }
-        }
-
-        function goToNextLabPage() {
-            if (currentScenario === 'spam') {
-                goToPage(3);
-            } else {
-                goToPage(4);
-            }
-        }
-        
-        // --- TOUR LOGIC ---
-        let currentTourStep = 0;
-        const tourSteps = [
-            {
-                title: "Welcome to the Lab! 🔬",
-                content: "In this simulation, you'll explore how AI models make binary decisions. The grid on the right represents 50 items. Each item has a hidden <b>True State</b> and an AI-generated <b>Probability Score</b>."
-            },
-            {
-                title: "Setting the Boundary 🎚️",
-                content: "Your job is to adjust the <b>Decision Threshold</b> slider. Any score above your line gets flagged by the system. But beware—because the data distributions overlap (see the histogram), you will make mistakes! Trade-offs are unavoidable."
-            },
-            {
-                title: "Measure the Impact 💥",
-                content: "Watch the <b>Cost Score</b>. In different scenarios, mistakes have different real-world consequences. Blocking a real email costs -10 pts. Missing a sick patient costs -100 pts. Can you find the best threshold for each scenario?"
-            }
-        ];
-
-        function nextTourStep() {
-            currentTourStep++;
-            if (currentTourStep >= tourSteps.length) {
-                closeTour();
-                return;
-            }
-            updateTourUI();
-        }
-
-        function closeTour() {
-            const modal = document.getElementById('onboarding-modal');
-            modal.classList.add('opacity-0', 'pointer-events-none');
-            setTimeout(() => { modal.style.display = 'none'; }, 300);
-        }
-
-        function openTour() {
-            currentTourStep = 0;
-            const modal = document.getElementById('onboarding-modal');
-            modal.style.display = 'flex';
-            void modal.offsetWidth;
-            modal.classList.remove('opacity-0', 'pointer-events-none');
-            updateTourUI();
-        }
-
-        function updateTourUI() {
-            document.getElementById('tour-title').innerHTML = tourSteps[currentTourStep].title;
-            document.getElementById('tour-content').innerHTML = tourSteps[currentTourStep].content;
-            document.getElementById('btn-tour-next').innerText = currentTourStep === tourSteps.length - 1 ? "Start Lab" : "Next";
-            
-            const dots = document.getElementById('tour-dots').children;
-            for (let i = 0; i < dots.length; i++) {
-                dots[i].className = i === currentTourStep ? "w-2 h-2 rounded-full bg-blue-600 transition-colors" : "w-2 h-2 rounded-full bg-slate-200 transition-colors";
-            }
-        }
-
-        // --- LAB LOGIC & CONFIG ---
-        const CONFIG = {
-            spam: {
-                title: "Inbox Analysis",
-                itemLabel: "Email",
-                posTerm: "Spam",
-                negTerm: "Safe",
-                baseRateLabel: "Spam Prevalence",
-                defaultBaseRate: 20,
-                defaultThreshold: 80,
-                insightNeutral: "A 0.50 threshold treats false alarms and missed spam as equally costly. Is that true for email?",
-                insightFP: "High False Positives: You're blocking real messages. This ruins user trust.",
-                insightFN: "High False Negatives: Too much spam is getting through. Try a lower threshold.",
-                precDesc: "Out of all the emails flagged as SPAM, how many were actually SPAM?",
-                recDesc: "Out of ALL the true SPAM in the inbox, what percentage did we catch?",
-                costDesc: "<b>Penalty Scale:</b><br/>True Positive = +1<br/>False Positive (Blocked Safe) = -10<br/>False Negative (Missed Spam) = -1",
-                costCalc: (tp, fp, tn, fn) => (tp * 1) + (fp * -10) + (fn * -1),
-                icon: '<svg class="w-3 h-3 md:w-3.5 md:h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 8l7.89 5.26a2 2 0 0 1-2.22 0L3 8z"></path><rect width="18" height="14" x="3" y="5" rx="2"></rect></svg>',
-                footer: `
-                    <div class="bg-white p-3 md:p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-center h-full">
-                        <h4 class="font-bold text-slate-800 text-xs md:text-sm mb-1 leading-tight">Goal: Avoid Annoyance</h4>
-                        <p class="text-[10px] md:text-xs text-slate-600 leading-snug">In email, a False Positive is a "disaster" for trust. We use a <b>high</b> threshold so only obvious spam is blocked.</p>
-                    </div>
-                    <div class="bg-white p-3 md:p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-center h-full">
-                        <h4 class="font-bold text-slate-800 text-xs md:text-sm mb-1 leading-tight">Watch the Cost</h4>
-                        <p class="text-[10px] md:text-xs text-slate-600 leading-snug">Notice how blocking a real email incurs a massive -10 pt penalty. Move the slider to keep the score green.</p>
-                    </div>
-                    <div class="bg-white p-3 md:p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-center h-full">
-                        <h4 class="font-bold text-slate-800 text-xs md:text-sm mb-1 leading-tight">Spam Base Rates</h4>
-                        <p class="text-[10px] md:text-xs text-slate-600 leading-snug">Notice what happens to False Positives when spam is extremely rare (e.g., 2% Prevalence).</p>
-                    </div>
-                `
-            },
-            medical: {
-                title: "Diagnostic Screen",
-                itemLabel: "Patient",
-                posTerm: "Diseased",
-                negTerm: "Healthy",
-                baseRateLabel: "Disease Prevalence",
-                defaultBaseRate: 5,
-                defaultThreshold: 20,
-                insightNeutral: "Clinical thresholds often skew low to maximize Recall (catching cases).",
-                insightFP: "False Positives lead to patient anxiety and invasive follow-ups.",
-                insightFN: "Critical Risk: You are missing sick patients. You likely need a lower threshold.",
-                precDesc: "Out of all patients flagged as SICK, how many actually had the disease?",
-                recDesc: "Out of ALL the truly SICK patients, what percentage did we catch?",
-                costDesc: "<b>Penalty Scale:</b><br/>True Positive = +10<br/>False Positive (Follow-up Test) = -1<br/>False Negative (Missed Disease) = -100",
-                costCalc: (tp, fp, tn, fn) => (tp * 10) + (fp * -1) + (fn * -100),
-                icon: '<svg class="w-3 h-3 md:w-3.5 md:h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="8.5" cy="7" r="4"></circle><path d="M19 11h6m-3-3v6"></path></svg>',
-                footer: `
-                    <div class="bg-white p-3 md:p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-center h-full">
-                        <h4 class="font-bold text-slate-800 text-xs md:text-sm mb-1 leading-tight">Goal: Save Lives</h4>
-                        <p class="text-[10px] md:text-xs text-slate-600 leading-snug">Missing a diagnosis (False Negative) is much worse than a false alarm, so the threshold goes <b>lower</b>.</p>
-                    </div>
-                    <div class="bg-white p-3 md:p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-center h-full">
-                        <h4 class="font-bold text-slate-800 text-xs md:text-sm mb-1 leading-tight">Screening Step</h4>
-                        <p class="text-[10px] md:text-xs text-slate-600 leading-snug">Screening tests try to catch everyone who <i>might</i> be sick. We accept error to ensure we don't miss anyone.</p>
-                    </div>
-                    <div class="bg-white p-3 md:p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-center h-full">
-                        <h4 class="font-bold text-slate-800 text-xs md:text-sm mb-1 leading-tight">Rare Disease, Low Precision</h4>
-                        <p class="text-[10px] md:text-xs text-slate-600 leading-snug">When a disease is rare, most flagged patients can still be healthy. Look at the matrix!</p>
-                    </div>
-                `
-            }
-        };
-
-        const elBaserate = document.getElementById('input-baserate');
-        const elThreshold = document.getElementById('input-threshold');
-        const elValBaserate = document.getElementById('val-baserate');
-        const elValThreshold = document.getElementById('val-threshold');
-        const elHistogram = document.getElementById('histogram');
-        const elGrid = document.getElementById('grid-container');
-        const elInsight = document.getElementById('insight-text');
-        const elThreshLine = document.getElementById('threshold-line');
-        const elEduFooter = document.getElementById('educational-footer');
-        const elAnnouncer = document.getElementById('sr-announcer');
-
-        const matrix = {
-            tn: document.getElementById('mat-tn'),
-            fp: document.getElementById('mat-fp'),
-            fn: document.getElementById('mat-fn'),
-            tp: document.getElementById('mat-tp'),
-            precision: document.getElementById('metric-precision'),
-            recall: document.getElementById('metric-recall'),
-            cost: document.getElementById('metric-cost')
-        };
-
-        const MISSIONS = {
-            spam: [
-                {
-                    title: "Mission 1: Avoid Blocking Real Emails (High Threshold)",
-                    shortTitle: "High Threshold",
-                    prevalence: 20,
-                    threshold: 80,
-                    explanation: "Set <b>Prevalence to 20%</b> and <b>Threshold to 80% (0.80)</b>. Notice how shifting the blue threshold line to the right of the histogram restricts positive flags. Only extremely confident spam is flagged, so <b>False Positives (FP) drop to 0</b>! This protects safe emails from being blocked, maximizing Precision to 1.000, but increases False Negatives.",
-                    highlights: ['mat-fp', 'metric-precision', 'threshold-line'],
-                    inputs: "20% Prev, 0.80 Thresh",
-                    dist: "Threshold line cut right",
-                    matrix: "FP = 0 (No safe mails blocked)",
-                    prob: "Precision = 1.000 (Perfect Trust)"
-                },
-                {
-                    title: "Mission 2: Catch All Spam (Low Threshold)",
-                    shortTitle: "Low Threshold",
-                    prevalence: 20,
-                    threshold: 30,
-                    explanation: "Set <b>Prevalence to 20%</b> and <b>Threshold to 30% (0.30)</b>. Shifting the line left catches almost all spam, pushing <b>False Negatives (FN) to 0</b> and yielding a <b>perfect Recall of 1.000</b>. However, look at the Confusion Matrix: False Positives skyrocket! Safe emails are blocked, incurring a severe cost penalty.",
-                    highlights: ['mat-fn', 'metric-recall', 'mat-fp', 'metric-cost'],
-                    inputs: "20% Prev, 0.30 Thresh",
-                    dist: "Threshold line cut left",
-                    matrix: "FN = 0, FP spikes",
-                    prob: "Recall = 1.000, Score drops"
-                },
-                {
-                    title: "Mission 3: Rare Spam, Low Precision",
-                    shortTitle: "Rare Spam (2%)",
-                    prevalence: 2,
-                    threshold: 50,
-                    explanation: "Keep <b>Threshold at 50%</b> but lower <b>Prevalence to 2%</b>. Look at the histogram: the bottom half (Actual Negatives) is massive, while the top half (Actual Positives) has almost vanished! Because spam is so rare, even a balanced threshold produces more False Positives (accidental blocks) than True Positives, so <b>precision drops</b>. Ignoring how rare something is when judging a flag is called the <b>base rate fallacy</b>.",
-                    highlights: ['metric-precision', 'mat-fp', 'histogram-container'],
-                    inputs: "2% Prev, 0.50 Thresh",
-                    dist: "Huge negative curve",
-                    matrix: "FP > TP (False alarms dominate)",
-                    prob: "Precision plunges drastically"
-                }
-            ],
-            medical: [
-                {
-                    title: "Mission 1: Maximize Recall (Lower Threshold)",
-                    shortTitle: "Lower Threshold",
-                    prevalence: 5,
-                    threshold: 40,
-                    explanation: "Set <b>Prevalence to 5%</b> and <b>Threshold to 40% (0.40)</b>. In medicine, a missed diagnosis is very dangerous. Moving the line left catches every sick patient (<b>Recall = 1.000</b>). We accept more False Positives (healthy patients sent for a follow-up test) to avoid the -100 point missed-disease penalty.",
-                    highlights: ['mat-fn', 'metric-recall', 'metric-cost'],
-                    inputs: "5% Prev, 0.40 Thresh",
-                    dist: "Threshold line cut left",
-                    matrix: "FN = 0 (No missed diseases)",
-                    prob: "Recall = 1.000, score stays positive"
-                },
-                {
-                    title: "Mission 2: Conservative Diagnostics (High Threshold)",
-                    shortTitle: "High Threshold",
-                    prevalence: 5,
-                    threshold: 75,
-                    explanation: "Raise <b>Threshold to 75% (0.75)</b>. Shifting the line right means we only flag patients with very high scores. This cuts false alarms (False Positives drop to 0), but it creates <b>False Negatives</b>. Missing a sick patient triggers the -100 penalty, and the score plunges.",
-                    highlights: ['mat-fn', 'metric-cost', 'threshold-line'],
-                    inputs: "5% Prev, 0.75 Thresh",
-                    dist: "Threshold line cut right",
-                    matrix: "FN spikes, FP = 0",
-                    prob: "Recall drops, Cost plunges"
-                },
-                {
-                    title: "Mission 3: Outbreak Rarity (1% Prevalence)",
-                    shortTitle: "Rare Outbreak (1%)",
-                    prevalence: 1,
-                    threshold: 30,
-                    explanation: "Set <b>Prevalence to 1%</b> and <b>Threshold to 30% (0.30)</b>. When a disease is extremely rare, mass-screening healthy populations produces a massive percentage of False Positives compared to actual positive cases. Because healthy people far outnumber sick people, most flags are false alarms.",
-                    highlights: ['grid-container', 'mat-fp', 'metric-precision'],
-                    inputs: "1% Prev, 0.30 Thresh",
-                    dist: "Extremely thin positive curve",
-                    matrix: "FP far exceeds TP",
-                    prob: "Precision is exceptionally low"
-                }
-            ]
-        };
-
-        let currentMissionIndex = 0;
-
-        function renderMissions() {
-            const scenarioMissions = MISSIONS[currentScenario];
-            const mission = scenarioMissions[currentMissionIndex];
-
-            // Render pill tabs
-            const tabsContainer = document.getElementById('mission-tabs-container');
-            if (tabsContainer) {
-                tabsContainer.innerHTML = '';
-                scenarioMissions.forEach((m, idx) => {
-                    const button = document.createElement('button');
-                    button.className = `px-2 py-1 text-[9px] font-black uppercase tracking-wider rounded-lg border transition-all shrink-0 focus:outline-none focus:ring-1 focus:ring-blue-400
-                        ${idx === currentMissionIndex 
-                            ? 'bg-blue-600 border-blue-600 text-white shadow-sm font-black' 
-                            : 'bg-white border-blue-200 text-blue-800 hover:bg-blue-50'
-                        }`;
-                    button.innerText = m.shortTitle;
-                    button.onclick = () => selectMission(idx);
-                    tabsContainer.appendChild(button);
-                });
-            }
-
-            // Update details
-            const elCounter = document.getElementById('mission-counter');
-            if (elCounter) elCounter.innerText = `${currentMissionIndex + 1} / ${scenarioMissions.length}`;
-            
-            const elTitle = document.getElementById('mission-title');
-            if (elTitle) elTitle.innerText = mission.title;
-            
-            const elExp = document.getElementById('mission-explanation');
-            if (elExp) elExp.innerHTML = mission.explanation;
-
-            // Connection map
-            const cIn = document.getElementById('conn-input');
-            const cDist = document.getElementById('conn-dist');
-            const cMat = document.getElementById('conn-matrix');
-            const cProb = document.getElementById('conn-prob');
-            
-            if (cIn) cIn.innerHTML = `<span class="opacity-60 font-medium text-[8px]">In:</span> ${mission.inputs}`;
-            if (cDist) cDist.innerHTML = `<span class="opacity-60 font-medium text-[8px]">Dist:</span> ${mission.dist}`;
-            if (cMat) cMat.innerHTML = `<span class="opacity-60 font-medium text-[8px]">Matrix:</span> ${mission.matrix}`;
-            if (cProb) cProb.innerHTML = `<span class="opacity-60 font-medium text-[8px]">Results:</span> ${mission.prob}`;
-
-            // Handle navigation buttons disable state
-            const btnPrev = document.getElementById('btn-prev-mission');
-            const btnNext = document.getElementById('btn-next-mission');
-            if (btnPrev) btnPrev.disabled = currentMissionIndex === 0;
-            if (btnNext) btnNext.disabled = currentMissionIndex === scenarioMissions.length - 1;
-
-            // Apply highlights
-            clearMissionHighlights();
-            mission.highlights.forEach(id => {
-                const el = document.getElementById(id);
-                if (el) {
-                    el.classList.add('mission-highlight');
-                }
-            });
-        }
-
-        function prevMission() {
-            if (currentMissionIndex > 0) {
-                currentMissionIndex--;
-                renderMissions();
-            }
-        }
-
-        function nextMission() {
-            if (currentMissionIndex < MISSIONS[currentScenario].length - 1) {
-                currentMissionIndex++;
-                renderMissions();
-            }
-        }
-
-        function selectMission(idx) {
-            currentMissionIndex = idx;
-            renderMissions();
-        }
-
-        function applyMissionPreset() {
-            const scenarioMissions = MISSIONS[currentScenario];
-            const mission = scenarioMissions[currentMissionIndex];
-
-            elBaserate.value = mission.prevalence;
-            elThreshold.value = mission.threshold;
-
-            // Update baseline display immediately
-            elValBaserate.innerText = `${mission.prevalence}%`;
-            elValThreshold.innerText = (mission.threshold / 100).toFixed(2);
-
-            // Regenerate synthetic data reflecting new prevalence, and render
-            generateData();
-
-            // Re-apply highlights explicitly
-            clearMissionHighlights();
-            mission.highlights.forEach(id => {
-                const el = document.getElementById(id);
-                if (el) {
-                    el.classList.add('mission-highlight');
-                }
-            });
-
-            // Announce to Screen Readers
-            if (elAnnouncer) {
-                elAnnouncer.innerText = `Applied preset: Prevalence set to ${mission.prevalence} percent, Decision Threshold set to ${(mission.threshold/100).toFixed(2)}. ${mission.title}`;
-            }
-        }
-
-        function clearMissionHighlights() {
-            document.querySelectorAll('.mission-highlight').forEach(el => {
-                el.classList.remove('mission-highlight');
-            });
-        }
-
-        function setScenario(type) {
-            currentScenario = type;
-            currentMissionIndex = 0;
-            
-            document.getElementById('lab-title').innerText = CONFIG[type].title;
-            document.getElementById('label-baserate').innerText = CONFIG[type].baseRateLabel;
-            
-            elBaserate.value = CONFIG[type].defaultBaseRate;
-            elThreshold.value = CONFIG[type].defaultThreshold;
-            
-            elEduFooter.innerHTML = CONFIG[type].footer;
-            document.getElementById('tooltip-precision').innerHTML = CONFIG[type].precDesc;
-            document.getElementById('tooltip-recall').innerHTML = CONFIG[type].recDesc;
-            document.getElementById('tooltip-cost').innerHTML = CONFIG[type].costDesc;
-            
-            document.getElementById('btn-lab-next').innerHTML = type === 'spam' 
-                ? 'Next: Medical Test <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>'
-                : 'Knowledge Check <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>';
-
-            generateData();
-            renderMissions();
-        }
-
-        function generateData() {
-            const baseRate = parseInt(elBaserate.value) / 100;
-            data = [];
-            // N = 50 Items
-            // Fixed counts so every run of a mission gives the same result
-            const nPos = Math.max(1, Math.round(50 * baseRate));
-            const items = [];
-            const spread = (n, mean) => Array.from({ length: n }, (_, k) => Math.max(0, Math.min(1, mean + 0.15 * invNorm((k + 0.5) / n))));
-            spread(nPos, 0.70).forEach(prob => items.push({ isPositive: true, prob }));
-            spread(50 - nPos, 0.30).forEach(prob => items.push({ isPositive: false, prob }));
-            let seed = 7;
-            const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-            for (let k = items.length - 1; k > 0; k--) { const r = Math.floor(rnd() * (k + 1)); [items[k], items[r]] = [items[r], items[k]]; }
-            items.forEach((it, i) => data.push({ id: i + 1, isPositive: it.isPositive, prob: it.prob }));
-            updateUI(true);
-        }
-
-        function updateUI(isNewData = false) {
-            const threshold = parseInt(elThreshold.value) / 100;
-            elValBaserate.innerText = `${elBaserate.value}%`;
-            elValThreshold.innerText = threshold.toFixed(2);
-            elThreshLine.style.left = `${elThreshold.value}%`;
-
-            let stats = { tp: 0, fp: 0, tn: 0, fn: 0 };
-            elGrid.innerHTML = '';
-            
-            data.forEach(item => {
-                const predicted = item.prob >= threshold;
-                if (predicted && item.isPositive) stats.tp++;
-                else if (predicted && !item.isPositive) stats.fp++;
-                else if (!predicted && !item.isPositive) stats.tn++;
-                else if (!predicted && item.isPositive) stats.fn++;
-
-                const card = document.createElement('div');
-                card.className = `has-tooltip relative w-full h-full rounded-xl border flex items-center justify-center cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-400 transition-all duration-200
-                    ${item.isPositive ? 'bg-amber-50 border-amber-200 text-amber-800' : 'bg-slate-50 border-slate-200/60 text-slate-500'}
-                    ${predicted ? 'border-blue-500 ring-2 ring-blue-500/20 shadow-md scale-[1.03] z-10' : ''}
-                `;
-                card.tabIndex = 0;
-
-                const tooltip = document.createElement('div');
-                tooltip.className = 'tooltip bg-slate-950 text-slate-200 text-[10px] py-2 px-3 rounded-xl shadow-xl border border-slate-800 whitespace-nowrap z-50 transition-all';
-                
-                let outcomeLabel = "";
-                let outcomeDesc = "";
-                if (predicted && item.isPositive) {
-                    outcomeLabel = `<span class="text-blue-400 font-bold">TRUE POSITIVE (TP)</span>`;
-                    outcomeDesc = "Correctly Flagged";
-                } else if (predicted && !item.isPositive) {
-                    outcomeLabel = `<span class="text-red-400 font-bold">FALSE POSITIVE (FP)</span>`;
-                    outcomeDesc = "False Alarm!";
-                } else if (!predicted && !item.isPositive) {
-                    outcomeLabel = `<span class="text-slate-400 font-bold">TRUE NEGATIVE (TN)</span>`;
-                    outcomeDesc = "Correctly Ignored";
-                } else {
-                    outcomeLabel = `<span class="text-amber-500 font-bold">FALSE NEGATIVE (FN)</span>`;
-                    outcomeDesc = "Missed Case!";
-                }
-
-                tooltip.innerHTML = `
-                    <div class="font-bold border-b border-slate-800 pb-1.5 mb-1.5 flex justify-between items-center gap-4">
-                        <span>ID #${item.id}</span>
-                        ${outcomeLabel}
-                    </div>
-                    Truth: <span class="font-semibold text-white">${item.isPositive ? CONFIG[currentScenario].posTerm : CONFIG[currentScenario].negTerm}</span><br>
-                    Confidence Score: <span class="font-mono font-bold text-white">${(item.prob * 100).toFixed(1)}%</span><br>
-                    Status: <span class="font-semibold text-white">${outcomeDesc}</span>
-                `;
-
-                const iconWrapper = document.createElement('div');
-                
-                if (predicted) {
-                    iconWrapper.className = "flex items-center justify-center w-full h-full relative";
-                    if (item.isPositive) {
-                        // True Positive
-                        iconWrapper.innerHTML = `<div class="w-3 h-3 rounded-full bg-blue-600 shadow-sm border border-blue-400/50"></div>`;
-                    } else {
-                        // False Positive (False Alarm!)
-                        iconWrapper.innerHTML = `<div class="w-3 h-3 rounded-full bg-red-500 shadow-sm border border-red-400/50 animate-pulse"></div>`;
-                    }
-                } else {
-                    iconWrapper.innerHTML = CONFIG[currentScenario].icon;
-                    if (item.isPositive) {
-                        // False Negative (Missed Case!)
-                        iconWrapper.className = "flex items-center justify-center w-full h-full relative text-amber-500 opacity-90 font-bold scale-110 transition-transform";
-                    } else {
-                        // True Negative (Correctly Ignored)
-                        iconWrapper.className = "flex items-center justify-center w-full h-full relative text-slate-400 opacity-35 transition-transform";
-                    }
-                }
-                
-                card.appendChild(iconWrapper);
-                card.appendChild(tooltip);
-                
-                // Accessibility support for tooltips on focus
-                card.addEventListener('focus', () => tooltip.style.visibility = 'visible');
-                card.addEventListener('focus', () => tooltip.style.opacity = '1');
-                card.addEventListener('blur', () => tooltip.style.visibility = 'hidden');
-                card.addEventListener('blur', () => tooltip.style.opacity = '0');
-
-                elGrid.appendChild(card);
-            });
-
-            matrix.tn.innerText = stats.tn;
-            matrix.fp.innerText = stats.fp;
-            matrix.fn.innerText = stats.fn;
-            matrix.tp.innerText = stats.tp;
-            
-            const precisionVal = (stats.tp + stats.fp) ? (stats.tp / (stats.tp + stats.fp)).toFixed(3) : 'n/a';
-            const recallVal = (stats.tp + stats.fn) ? (stats.tp / (stats.tp + stats.fn)).toFixed(3) : 'n/a';
-            matrix.precision.innerText = precisionVal;
-            matrix.recall.innerText = recallVal;
-
-            const totalCost = CONFIG[currentScenario].costCalc(stats.tp, stats.fp, stats.tn, stats.fn);
-            matrix.cost.innerText = totalCost;
-            if (totalCost < 0) {
-                matrix.cost.className = "font-mono text-sm lg:text-base font-bold text-red-500";
-            } else if (totalCost > 0) {
-                matrix.cost.className = "font-mono text-sm lg:text-base font-bold text-emerald-500";
-            } else {
-                matrix.cost.className = "font-mono text-sm lg:text-base font-bold text-slate-500";
-            }
-
-            renderHistogram(threshold);
-
-            let insight = CONFIG[currentScenario].insightNeutral;
-            if (stats.fp > stats.tp && stats.fp > 0) insight = CONFIG[currentScenario].insightFP;
-            else if (stats.fn > stats.tp && stats.fn > 0) insight = CONFIG[currentScenario].insightFN;
-            elInsight.innerHTML = insight;
-
-            // Announce to screen readers if just sliding (throttle somewhat natively via user interaction speed)
-            if(!isNewData) {
-                elAnnouncer.innerText = `Threshold set to ${threshold.toFixed(2)}. Cost score is ${totalCost}. False positives: ${stats.fp}, False negatives: ${stats.fn}.`;
-            }
-        }
-
-        function renderHistogram(threshold) {
-            const binCount = 30;
-            const binWidth = 1 / binCount;
-            const bins = Array.from({ length: binCount }, () => ({ pos: 0, neg: 0 }));
-
-            data.forEach(d => {
-                const binIdx = Math.min(binCount - 1, Math.floor(d.prob / binWidth));
-                if (d.isPositive) bins[binIdx].pos++;
-                else bins[binIdx].neg++;
-            });
-
-            const maxVal = Math.max(...bins.map(b => Math.max(b.pos, b.neg)), 1);
-            
-            const line = elThreshLine.cloneNode(true);
-            elHistogram.innerHTML = '';
-            elHistogram.appendChild(line);
-
-            const wrapper = document.createElement('div');
-            wrapper.className = 'absolute inset-0 flex flex-col pointer-events-none';
-            
-            const topHalf = document.createElement('div');
-            topHalf.className = 'flex-1 flex items-end gap-[1px] border-b border-slate-200/50 relative';
-            
-            const bottomHalf = document.createElement('div');
-            bottomHalf.className = 'flex-1 flex items-start gap-[1px] relative';
-
-            bins.forEach((b, i) => {
-                const binCenter = (i + 0.5) * binWidth;
-                const isAboveThreshold = binCenter >= threshold;
-
-                const pBar = document.createElement('div');
-                pBar.style.height = `${(b.pos / maxVal) * 100}%`;
-                pBar.className = `flex-1 rounded-t-[1px] transition-all duration-300 ${isAboveThreshold ? 'bg-blue-500' : 'bg-amber-400 opacity-40'}`;
-                topHalf.appendChild(pBar);
-
-                const nBar = document.createElement('div');
-                nBar.style.height = `${(b.neg / maxVal) * 100}%`;
-                nBar.className = `flex-1 rounded-b-[1px] transition-all duration-300 ${isAboveThreshold ? 'bg-red-400' : 'bg-slate-300 opacity-40'}`;
-                bottomHalf.appendChild(nBar);
-            });
-
-            const addLabel = (parent, text, alignClass) => {
-                const l = document.createElement('div');
-                l.innerText = text;
-                l.className = `absolute text-[6px] font-bold text-slate-400 tracking-tighter pointer-events-none uppercase ${alignClass}`;
-                parent.appendChild(l);
-            }
-
-            addLabel(topHalf, "FN", "bottom-0.5 left-1");
-            addLabel(topHalf, "TP", "bottom-0.5 right-1");
-            addLabel(bottomHalf, "TN", "top-0.5 left-1");
-            addLabel(bottomHalf, "FP", "top-0.5 right-1");
-
-            wrapper.appendChild(topHalf);
-            wrapper.appendChild(bottomHalf);
-            elHistogram.appendChild(wrapper);
-        }
-
-        function invNorm(p) {
-            // Acklam's approximation of the inverse normal CDF
-            const a = [-39.6968302866538, 220.946098424521, -275.928510446969, 138.357751867269, -30.6647980661472, 2.50662827745924];
-            const b = [-54.4760987982241, 161.585836858041, -155.698979859887, 66.8013118877197, -13.2806815528857];
-            const c = [-0.00778489400243029, -0.322396458041136, -2.40075827716184, -2.54973253934373, 4.37466414146497, 2.93816398269878];
-            const d = [0.00778469570904146, 0.32246712907004, 2.445134137143, 3.75440866190742];
-            const pl = 0.02425;
-            if (p < pl) { const q = Math.sqrt(-2 * Math.log(p)); return (((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5]) / ((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1); }
-            if (p > 1 - pl) { const q = Math.sqrt(-2 * Math.log(1 - p)); return -(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5]) / ((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1); }
-            const q = p - 0.5, r = q * q;
-            return (((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q / (((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1);
-        }
-
-        function gaussianRandom(mean = 0, stdev = 1) {
-            const u = 1 - Math.random(), v = Math.random();
-            const z = Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
-            return z * stdev + mean;
-        }
-
-        // --- QUIZ LOGIC ---
-        function checkQuiz() {
-            const q1 = document.querySelector('input[name="q1"]:checked');
-            const q2 = document.querySelector('input[name="q2"]:checked');
-            
-            const processQuestion = (qObj, qId) => {
-                const feedbackDiv = document.querySelector(`#${qId} .feedback`);
-                feedbackDiv.classList.remove('hidden');
-                if (!qObj) {
-                    feedbackDiv.innerText = "Please select an answer.";
-                    feedbackDiv.className = "feedback mt-1.5 text-xs font-bold text-amber-600 px-1";
-                    return;
-                }
-                
-                const why = {
-                    q1: "A lower threshold catches more sick patients (higher recall). The price is more false alarms, which is acceptable when a miss is far worse.",
-                    q2: "Healthy people far outnumber sick people, so even a small share of them flagged adds up to more False Positives than True Positives. Precision drops."
-                }[qId];
-                if (qObj.value === 'correct') {
-                    feedbackDiv.innerText = "✅ Correct. " + why;
-                    feedbackDiv.className = "feedback mt-1.5 text-xs font-bold text-emerald-600 px-1";
-                } else {
-                    feedbackDiv.innerText = "❌ Not quite. " + why;
-                    feedbackDiv.className = "feedback mt-1.5 text-xs font-bold text-red-500 px-1";
-                }
-            };
-
-            processQuestion(q1, 'q1');
-            processQuestion(q2, 'q2');
-        }
-
-        // Throttle generation when dragging base rate to avoid layout thrashing
-        let debounceTimer;
-        elBaserate.addEventListener('input', () => {
-            clearTimeout(debounceTimer);
-            clearMissionHighlights();
-            // Update UI for the value number immediately
-            elValBaserate.innerText = `${elBaserate.value}%`;
-            debounceTimer = setTimeout(() => generateData(), 150);
-        });
-        
-        elThreshold.addEventListener('input', () => {
-            clearMissionHighlights();
-            updateUI(false);
-        });
-        
-        // Init
-        window.onload = () => {
-            goToPage(1);
-            renderBriefingSlide();
-        };
-    </script>
+      }
+      draw();
+    }
+  };
+}
+
+function boot() {
+  ST = (() => { try { return JSON.parse(localStorage.getItem(LAB.key)) || null; } catch (e) { return null; } })() || { cur: MODULES[0].id, done: {}, data: {} };
+  document.body.insertAdjacentHTML('afterbegin', `<a class="skip" href="#main">Skip to the lab</a>
+  <nav aria-label="Lab sections">
+    <div class="brand"><span class="tile big" style="--g:${LAB.g}" aria-hidden="true"><span class="emo">${LAB.emo}</span></span><b>${LAB.name}</b></div>
+    <p class="story">${LAB.story}</p>
+    <ol class="mods" id="mods"></ol>
+    <div class="navfoot">
+      <a href="https://jjirik77.github.io/#disc/d-stem">← Teaching Library</a>
+      ${LAB.sources ? '<button class="linkbtn" id="srcBtn" type="button">Sources and accuracy</button>' : ''}
+      <button class="linkbtn" id="resetAll" type="button">Start over</button>
+      <p>${LAB.note ? LAB.note + ' ' : ''}Education Pathway National Center (EPNC) · CC BY-NC-SA 4.0</p></div>
+  </nav>
+  ${LAB.sources ? `<dialog class="src" id="srcDlg" aria-labelledby="srcTitle"><div class="sh"><b id="srcTitle">Sources and accuracy</b><button class="ib" id="srcClose" aria-label="Close">✕</button></div><div class="sb">${LAB.sources}</div></dialog>` : ''}`);
+  document.addEventListener('keydown', e => { if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName) || !KEY) return; KEY(e); });
+  document.getElementById('mods').addEventListener('click', e => { const a = e.target.closest('[data-go]'); if (!a) return; e.preventDefault(); show(a.dataset.go, true); });
+  document.getElementById('resetAll').onclick = () => { if (confirm('Start over? This clears your progress in this browser.')) { ST = { cur: MODULES[0].id, done: {}, data: {} }; save(); show(MODULES[0].id, true); } };
+  if (LAB.sources) {
+    const d = document.getElementById('srcDlg');
+    document.getElementById('srcBtn').onclick = () => d.showModal();
+    document.getElementById('srcClose').onclick = () => d.close();
+  }
+  window.addEventListener('hashchange', () => { const id = location.hash.slice(1); if (id && id !== ST.cur && MODULES.some(m => m.id === id)) show(id, true); });
+  const h = location.hash.slice(1);
+  show(MODULES.some(m => m.id === h) ? h : ST.cur);
+}
+
+// title: Prediction Lab: thresholds, precision and recall
+LAB = {
+  key: 'ring-probability-v2', name: 'Prediction Lab', emo: '🎯', g: '#0891b2',
+  story: 'You are an intern at the <b>Prediction Lab</b>. AI models hand you scores. Your job is to decide where to draw the line, and to count what each mistake costs.',
+  note: 'The lab, its people, emails, patients and all counts are fictional, made up for teaching.',
+  sources: `<p>All data in this lab is made up and fixed, so every class sees the same numbers. The counts were checked with a script: on this data, the lowest-cost threshold is 0.90 for the spam filter and 0.30 for the screening test.</p>
+    <p><b>Ideas and definitions</b></p><ul>
+    <li>Google, <i>Machine Learning Crash Course</i>: Classification (thresholds, confusion matrix, accuracy, precision, recall).</li>
+    <li>scikit-learn documentation: precision, recall and the confusion matrix. When nothing is flagged, precision is undefined (0 divided by 0), so this lab shows "n/a".</li>
+    <li>Research on <b>natural frequencies</b> (for example, <i>Psychological Review</i>, 1995) found that people reason better with counts like "10 of 1,000" than with percentages. This lab uses counts for that reason.</li>
+    <li><b>Base rate neglect</b> is a human reasoning error: judging a result while ignoring how rare the condition is. Low precision for a rare condition is a property of the data, not that error.</li></ul>
+    <p><b>Next-word panel</b></p><ul>
+    <li>The six words and their starting probabilities are invented for illustration. Real language models score every token in a vocabulary of tens of thousands of tokens.</li>
+    <li>Temperature is applied the standard way: each score (logit) is divided by the temperature, then softmax turns the scores into probabilities. The Sample button uses a fixed list of pseudo-random numbers, so results repeat.</li></ul>`
+};
+
+/* ===== shared data (fixed, verified) =====
+   Scores fall in 10 ranges: 0.00-0.09, 0.10-0.19, ... 0.90-0.99. An item is flagged when score >= threshold.
+   Threshold index k = 0..10 means threshold k/10. k = 10 (1.00) flags nothing. */
+const SPAM = { pos: [2, 4, 6, 8, 12, 18, 25, 35, 40, 50], neg: [200, 180, 140, 100, 70, 50, 30, 20, 8, 2],
+  L: { pos: 'spam', neg: 'real email', negs: 'real emails', flag: 'Blocked', pass: 'Inbox', what: 'emails' } };
+const HB = [30, 24, 16, 6, 5, 3, 2, 2, 1, 1], SB = [0, 0, 0, 1, 1, 1, 1, 2, 2, 2];
+const LM = { pos: 'sick', neg: 'healthy', negs: 'healthy', flag: 'Flagged', pass: 'Cleared', what: 'patients' };
+const TOWN = { pos: SB, neg: HB.map(x => x * 11), L: LM };            // 10 sick, 990 healthy
+const CLINIC = { pos: SB.map(x => x * 10), neg: HB.map(x => x * 10), L: LM }; // 100 sick, 900 healthy
+
+const sum = a => a.reduce((s, x) => s + x, 0);
+function cm(d, k) {
+  const c = { tp: 0, fp: 0, fn: 0, tn: 0 };
+  for (let i = 0; i < 10; i++) { if (i >= k) { c.tp += d.pos[i]; c.fp += d.neg[i]; } else { c.fn += d.pos[i]; c.tn += d.neg[i]; } }
+  c.n = c.tp + c.fp + c.fn + c.tn; return c;
+}
+const tv = k => (k / 10).toFixed(2);
+const nf = n => n.toLocaleString('en-US');
+function pc(n, d) { if (!d) return 'n/a'; const v = 100 * n / d; return (v < 10 && Math.round(v * 10) % 10 ? v.toFixed(1) : Math.round(v)) + '%'; }
+
+function matrix(c, L) {
+  return `<table class="pr-mx"><caption class="vh">Confusion matrix</caption>
+    <tr><th></th><th scope="col">${L.flag}</th><th scope="col">${L.pass}</th></tr>
+    <tr><th scope="row">Really ${L.pos}</th><td class="g"><b>${nf(c.tp)}</b><small>✓ TP</small></td><td class="b"><b>${nf(c.fn)}</b><small>✗ FN, missed</small></td></tr>
+    <tr><th scope="row">Really ${L.neg}</th><td class="b"><b>${nf(c.fp)}</b><small>✗ FP, false alarm</small></td><td class="g"><b>${nf(c.tn)}</b><small>✓ TN</small></td></tr></table>`;
+}
+function metrics(c, L) {
+  const fl = c.tp + c.fp;
+  return `<div class="pr-met">
+    <div><span>Precision</span><b>${pc(c.tp, fl)}</b><small>${fl ? `${nf(c.tp)} of ${nf(fl)} flagged are really ${L.pos}` : 'Nothing flagged: 0 ÷ 0 has no answer'}</small></div>
+    <div><span>Recall</span><b>${pc(c.tp, c.tp + c.fn)}</b><small>${nf(c.tp)} of ${nf(c.tp + c.fn)} ${L.pos} ${L.pos === 'spam' ? 'emails' : 'people'} caught</small></div>
+    <div><span>Accuracy</span><b>${pc(c.tp + c.tn, c.n)}</b><small>${nf(c.tp + c.tn)} of ${nf(c.n)} calls right</small></div></div>`;
+}
+/* Paired bar chart: per score range, the negative count (left bar) and positive count (right bar). */
+function hist(d, k, H) {
+  const W = 620, top = 16, bot = 20, max = Math.max(...d.neg, ...d.pos), sc = (H - top - bot) / max, gw = W / 10, bw = (gw - 14) / 2;
+  const fl = cm(d, k);
+  let s = `<svg class="pr-h" viewBox="0 0 ${W} ${H}" role="img" aria-label="Bar chart of ${d.L.what} by score. ${nf(sum(d.pos))} ${d.L.pos} and ${nf(sum(d.neg))} ${d.L.negs}. Threshold ${tv(k)}: ${nf(fl.tp + fl.fp)} flagged.">`;
+  if (k < 10) s += `<rect x="${k * gw}" y="0" width="${W - k * gw}" height="${H - bot}" fill="#eef2ff"/>`;
+  for (let i = 0; i < 10; i++) {
+    const x = i * gw + 6;
+    [[d.neg[i], '#94a3b8', x], [d.pos[i], '#ea580c', x + bw + 2]].forEach(([v, col, bx]) => {
+      const h = v ? Math.max(2, v * sc) : 0, y = H - bot - h;
+      s += `<rect x="${bx}" y="${y}" width="${bw}" height="${h}" fill="${col}" rx="2"/><text x="${bx + bw / 2}" y="${y - 3}" class="pr-n">${v}</text>`;
+    });
+  }
+  for (let i = 0; i <= 10; i++) s += `<text x="${Math.min(W - 10, Math.max(10, i * gw))}" y="${H - 5}" class="pr-ax">${(i / 10).toFixed(1)}</text>`;
+  s += `<line x1="0" x2="${W}" y1="${H - bot}" y2="${H - bot}" stroke="#cbd5e1"/>`;
+  const lx = k * gw;
+  s += `<line x1="${lx}" x2="${lx}" y1="0" y2="${H - bot}" stroke="#4338ca" stroke-width="2.5"/>`;
+  s += k < 10 ? `<text x="${Math.min(lx + 5, W - 70)}" y="11" class="pr-tl">flagged →</text>` : `<text x="${W - 5}" y="11" class="pr-tl" text-anchor="end">nothing flagged</text>`;
+  return s + '</svg>';
+}
+const legend = L => `<span class="pr-lg"><i style="background:#94a3b8"></i>${L.negs} (left bar) <i style="background:#ea580c"></i>${L.pos} (right bar) <i class="sh"></i>flagged zone</span>`;
+const slider = (id, k, dis) => `<div class="pr-sl"><label for="${id}">Threshold</label><input type="range" id="${id}" min="0" max="10" step="1" value="${k}" ${dis ? 'disabled' : ''} aria-valuetext="${tv(k)}"><b class="mono" id="${id}v">${tv(k)}</b></div>`;
+
+/* ===== 1. Four outcomes ===== */
+const EV = [
+  ['🔥', 'Kitchen fire', 0.95, 1], ['🍳', 'Grease fire on the stove', 0.85, 1], ['🗑️', 'Smoldering trash can', 0.45, 1], ['🔌', 'Wire burning inside a wall', 0.35, 1],
+  ['🍞', 'Burnt toast', 0.70, 0], ['🍿', 'Microwave popcorn', 0.55, 0], ['🚿', 'Steam from the showers', 0.40, 0], ['🎂', 'Birthday candles', 0.20, 0],
+  ['🧹', 'Dust from sweeping', 0.15, 0], ['🥪', 'Normal lunch period', 0.05, 0]];
+MODULES.push({
+  id: 'm1', emo: '🚨', g: '#dc2626', title: 'Four outcomes', concept: 'TP, FP, FN, TN',
+  heading: 'A smoke alarm can be right or wrong in two ways each',
+  memo: ['KO', 'Mr. Okafor, data science teacher', '"Every yes-or-no prediction has four possible outcomes. A smoke alarm is the easiest place to see them. Name each one, then set the alarm yourself."'],
+  analogy: 'A smoke alarm reads a <em>smoke score</em> and rings when the score reaches its threshold. Too touchy, and toast sets it off. Too relaxed, and it sleeps through a real fire.',
+  tasks: [['name', 'Name all four outcomes correctly.'], ['nomiss', 'Set the alarm so that no real fire is missed.'], ['nofalse', 'Set the alarm so that there are no false alarms.']],
+  hint: '"Positive" means the alarm says fire. "True" or "false" says whether it was right.',
+  labLabel: 'Smoke alarm outcomes',
+  lab: `<div class="labhead"><div class="tabs" role="tablist">
+      <button role="tab" id="p1tA" aria-selected="true">Name the outcome</button>
+      <button role="tab" id="p1tB" aria-selected="false">Set the alarm</button></div><span class="count" id="p1count"></span></div>
+    <div class="tabpane" id="p1paneA"><div class="pad">
+      <div class="pr-def">
+        <div class="ok"><b>✓ True positive (TP)</b><span>Real fire. The alarm rings.</span></div>
+        <div class="no"><b>✗ False positive (FP)</b><span>No fire. The alarm rings anyway. A false alarm.</span></div>
+        <div class="no"><b>✗ False negative (FN)</b><span>Real fire. The alarm stays quiet. A miss.</span></div>
+        <div class="ok"><b>✓ True negative (TN)</b><span>No fire. The alarm stays quiet.</span></div></div>
+      <div class="qz" id="p1q"></div></div></div>
+    <div class="tabpane" id="p1paneB" hidden><div class="pad">
+      <div class="pr-ev" id="p1ev"></div>
+      <div id="p1line"></div>
+      ${slider('p1s', 5)}
+      <div class="pr-row"><div id="p1mx"></div><div class="fbk" id="p1fb" aria-live="polite"></div></div></div></div>`,
+  init(API) {
+    const $ = API.$, O = ['True positive (TP)', 'False positive (FP)', 'False negative (FN)', 'True negative (TN)'];
+    const items = [
+      { q: 'Bacon smokes a lot in the kitchen, but nothing is burning. The alarm rings.', o: O, a: 1, why: 'The alarm said "fire" (positive), and it was wrong (false). That is a false alarm.', f: { 0: 'Was there a real fire?', 2: 'Did the alarm stay quiet?', 3: 'Did the alarm stay quiet?' } },
+      { q: 'A fire starts in a storage closet. The alarm rings and everyone gets out.', o: O, a: 0, why: 'The alarm said "fire," and there was one. Right call, positive call.', f: { 1: 'The fire was real, so the alarm was not wrong.', 2: 'Did the alarm stay quiet?', 3: 'Did the alarm stay quiet?' } },
+      { q: 'A heater cord melts and smolders behind a wall. The alarm stays quiet.', o: O, a: 2, why: 'Staying quiet is a "no fire" call (negative), and it was wrong (false). For a fire alarm, this is the most dangerous mistake.', f: { 0: 'Did the alarm ring?', 1: 'Did the alarm ring?', 3: 'There was a real fire. Was quiet the right call?' } },
+      { q: 'A normal school day. No smoke at all. The alarm stays quiet.', o: O, a: 3, why: 'Quiet is a negative call, and it was right. Most of the time, this is what a good alarm does.', f: { 0: 'Did the alarm ring?', 1: 'Did the alarm ring?', 2: 'There was no fire. Was quiet wrong?' } },
+    ];
+    const setTab = tabs(API, 'p1', ['A', 'B']);
+    const cnt = () => { const a = API.data('p1q') || {}; $('p1count').textContent = `${items.filter((it, i) => a[i] && a[i].pick === it.a).length} of 4 named`; };
+    quiz(API, $('p1q'), items, 'p1q', () => { if (!API.has('name')) { API.mark('name'); } }, true);
+    $('p1q').addEventListener('click', cnt); cnt();
+    let k = API.data('p1k') ?? 5;
+    function draw() {
+      const t = k / 10, c = { tp: 0, fp: 0, fn: 0, tn: 0 };
+      $('p1ev').innerHTML = EV.map(e => { const ring = e[2] >= t, o = ring ? (e[3] ? 'tp' : 'fp') : (e[3] ? 'fn' : 'tn'); c[o]++;
+        const ok = o === 'tp' || o === 'tn';
+        return `<div class="pr-e ${ok ? 'ok' : 'no'}"><span class="emo">${e[0]}</span><b>${e[1]}</b><small>Smoke score <span class="mono">${e[2].toFixed(2)}</span> · ${e[3] ? 'real fire' : 'no fire'}</small>
+          <span class="st">${ring ? '🔔 Rings' : '🔕 Quiet'} <em>${ok ? '✓' : '✗'} ${o.toUpperCase()}</em></span></div>`; }).join('');
+      const W = 620, X = v => 66 + v * 540;
+      $('p1line').innerHTML = `<svg class="pr-h" viewBox="0 0 ${W} 98" role="img" aria-label="Number line of smoke scores. Real fires above the line, no-fire events below. The alarm rings at ${tv(k)} or higher.">
+        <rect x="${X(t)}" y="16" width="${X(1) - X(t)}" height="70" fill="#eef2ff"/>
+        <text x="0" y="36" class="pr-rl">real fire</text><text x="0" y="74" class="pr-rl">no fire</text>
+        <line x1="${X(0)}" x2="${X(1)}" y1="50" y2="50" stroke="#94a3b8" stroke-width="2"/>
+        ${[0, .2, .4, .6, .8, 1].map(v => `<line x1="${X(v)}" x2="${X(v)}" y1="46" y2="54" stroke="#94a3b8"/><text x="${X(v)}" y="96" class="pr-ax">${v.toFixed(1)}</text>`).join('')}
+        ${EV.map(e => `<text x="${X(e[2])}" y="${e[3] ? 40 : 76}" font-size="17" text-anchor="middle">${e[0]}</text>`).join('')}
+        <line x1="${X(t)}" x2="${X(t)}" y1="16" y2="86" stroke="#4338ca" stroke-width="2.5"/><text x="${Math.min(X(t) + 5, W - 60)}" y="11" class="pr-tl">rings →</text></svg>`;
+      $('p1mx').innerHTML = matrix(c, { pos: 'fire', neg: 'no fire', flag: 'Rings', pass: 'Quiet' });
+      $('p1s').value = k; $('p1sv').textContent = tv(k); $('p1s').setAttribute('aria-valuetext', tv(k));
+      if (c.fn === 0) API.mark('nomiss');
+      if (c.fp === 0) API.mark('nofalse');
+      const fb = $('p1fb'), both = API.has('nomiss') && API.has('nofalse');
+      const names = o => EV.filter(e => (e[2] >= t) === (o === 'fp') && e[3] === (o === 'fp' ? 0 : 1)).map(e => e[1].toLowerCase());
+      let m;
+      if (c.fn === 0) m = `<b>✓ No fire missed.</b> The price: ${c.fp} false alarm${c.fp === 1 ? '' : 's'} (${names('fp').join(', ')}).`;
+      else if (c.fp === 0) m = `<b>✓ No false alarms.</b> The price: ${c.fn} real fire${c.fn === 1 ? '' : 's'} missed (${names('fn').join(', ')}).`;
+      else m = `${c.fn} real fire${c.fn === 1 ? '' : 's'} missed and ${c.fp} false alarm${c.fp === 1 ? '' : 's'}. ${API.has('nomiss') ? '' : 'Try to get misses to zero.'}`;
+      if (both) m += ' <b>No threshold gets both to zero here:</b> the wire fire (0.35) scores lower than burnt toast (0.70). Lowering one mistake raises the other.';
+      fb.className = 'fbk ' + (c.fn === 0 || c.fp === 0 ? 'ok' : ''); fb.innerHTML = m;
+    }
+    $('p1s').oninput = e => { k = +e.target.value; API.data('p1k', k); draw(); };
+    draw();
+    setTab(API.has('name') ? 'B' : 'A');
+  }
+});
+
+/* ===== 2. Slide the threshold (spam) ===== */
+const DIRS = ['Go up', 'Go down', 'Stay the same'];
+MODULES.push({
+  id: 'm2', emo: '🎚️', g: '#4338ca', title: 'Slide the threshold', concept: 'Precision, recall, accuracy',
+  heading: 'Move the line and watch every count change',
+  colW: 260,
+  memo: ['KO', 'Mr. Okafor, data science teacher', '"Our spam filter gives each of 1,000 emails a <b>confidence score</b> from 0.00 to 0.99. Higher means more spam-like. It is not a promise: how often a 0.80 is really spam depends on how common spam is."'],
+  tasks: [['pred', 'Predict what happens when the threshold rises from 0.50 to 0.80.'], ['move', 'Move the threshold to 0.80 and check your predictions.'], ['none', 'Slide to 1.00 so nothing is blocked. Read precision.']],
+  hint: '<b>Precision:</b> of the emails you blocked, how many were spam? <b>Recall:</b> of all the spam, how much did you block? <b>Accuracy:</b> how many calls were right?',
+  labLabel: 'Spam filter threshold',
+  lab: `<div class="labhead"><b>Spam filter: 1,000 emails (200 spam, 800 real)</b><span class="count" id="p2lg"></span></div>
+    <div class="pad"><div id="p2h"></div>${slider('p2s', 5)}
+      <div class="pr-row2"><div id="p2mx"></div><div id="p2met"></div></div>
+      <div class="pr-pred" id="p2pred"></div>
+      <div class="fbk" id="p2fb" aria-live="polite"></div></div>`,
+  init(API) {
+    const $ = API.$, d = SPAM;
+    const P = [['fp', 'Real emails blocked (FP)', c => c.fp], ['prec', 'Precision', c => c.tp / (c.tp + c.fp)], ['rec', 'Recall', c => c.tp / (c.tp + c.fn)]];
+    const a5 = cm(d, 5), a8 = cm(d, 8);
+    const dir = f => { const x = f(a5), y = f(a8); return y > x ? 0 : y < x ? 1 : 2; };
+    const pred = API.data('p2p') || {};
+    let k = API.data('p2k') ?? 5;
+    $('p2lg').innerHTML = legend(d.L);
+    function draw() {
+      const c = cm(d, k), ready = P.every(p => pred[p[0]] !== undefined);
+      $('p2h').innerHTML = hist(d, k, 150);
+      $('p2s').value = k; $('p2sv').textContent = tv(k); $('p2s').setAttribute('aria-valuetext', tv(k));
+      $('p2s').disabled = !ready && !API.has('pred');
+      $('p2mx').innerHTML = matrix(c, d.L); $('p2met').innerHTML = metrics(c, d.L);
+      const rev = ready && k === 8;
+      $('p2pred').innerHTML = `<p class="lblx">${ready ? 'Your predictions (0.50 → 0.80)' : 'Predict first: when the threshold rises from 0.50 to 0.80, each will…'}</p>` + P.map(([key, nm, f]) => {
+        const right = dir(f), p = pred[key];
+        return `<div class="pr-pr"><span>${nm}</span><div class="seg sm" role="radiogroup" aria-label="${nm}">${DIRS.map((x, j) => `<button type="button" role="radio" data-k="${key}" data-j="${j}" aria-checked="${p === j}">${x}</button>`).join('')}</div>
+          <span class="ex">${rev ? (p === right ? '<span class="okc">✓ right</span>' : `<span class="noc">✗ it ${['goes up', 'goes down', 'stays the same'][right]}</span>`) : ''}</span></div>`; }).join('');
+      if (ready) API.mark('pred');
+      if (rev) API.mark('move');
+      if (k === 10) API.mark('none');
+      const fb = $('p2fb');
+      if (k === 10) { fb.className = 'fbk ok'; fb.innerHTML = '<b>Nothing is blocked.</b> Precision asks "of the emails blocked, how many were spam?" With 0 blocked, that is 0 ÷ 0, so precision is <b>n/a</b>, not 0%. Recall is 0%: no spam caught. Accuracy is still 80%, because the 800 real emails all reach the inbox.'; }
+      else if (rev) { const all = P.every(p => pred[p[0]] === dir(p[2]));
+        fb.className = 'fbk ' + (all ? 'ok' : 'no');
+        fb.innerHTML = `<b>${all ? '✓ All three right.' : 'Compare with the marks above.'}</b> A higher threshold blocks fewer emails. Fewer real emails get blocked (FP ${a5.fp} → ${a8.fp}). The emails still blocked are the most spam-like, so precision rises (${pc(a5.tp, a5.tp + a5.fp)} → ${pc(a8.tp, a8.tp + a8.fp)}). But more spam slips through, so recall falls (${pc(a5.tp, 200)} → ${pc(a8.tp, 200)}).`; }
+      else if (!ready) { fb.className = 'fbk'; fb.innerHTML = 'Make all three predictions. Then the slider unlocks.'; }
+      else { fb.className = 'fbk'; fb.innerHTML = `Threshold ${tv(k)}: ${c.tp + c.fp} emails blocked. ${API.has('move') ? (API.has('none') ? 'Explore any threshold you like.' : 'Now slide all the way to 1.00.') : 'Move the threshold to 0.80 to check your predictions.'}`; }
+    }
+    $('p2pred').addEventListener('click', e => { const b = e.target.closest('[data-j]'); if (!b) return;
+      pred[b.dataset.k] = +b.dataset.j; API.data('p2p', pred); draw();
+      const nb = $('p2pred').querySelector(`[data-k="${b.dataset.k}"][data-j="${b.dataset.j}"]`); nb && nb.focus(); });
+    $('p2s').oninput = e => { k = +e.target.value; API.data('p2k', k); draw(); };
+    draw();
+  }
+});
+
+/* ===== 3. Costs decide ===== */
+const SC = {
+  spam: { d: SPAM, cfp: 10, cfn: 1, nm: 'Spam filter',
+    cost: 'A blocked real email (FP) can hide a job offer or a grade: <b>10 points</b> each. A spam in the inbox (FN) is a small annoyance: <b>1 point</b> each.' },
+  med: { d: TOWN, cfp: 1, cfn: 100, nm: 'Health screening',
+    cost: 'A healthy person flagged (FP) gets a cheap, safe follow-up test: <b>1 point</b> each. A sick person missed (FN) goes untreated: <b>100 points</b> each.' },
+};
+const scCost = (s, k) => { const c = cm(s.d, k); return c.fp * s.cfp + c.fn * s.cfn; };
+const scBest = s => { let b = 0; for (let k = 1; k <= 10; k++) if (scCost(s, k) < scCost(s, b)) b = k; return b; };
+MODULES.push({
+  id: 'm3', emo: '⚖️', g: '#b45309', title: 'Costs decide', concept: 'Best threshold',
+  heading: 'Different mistakes cost different amounts',
+  colW: 260,
+  memo: ['NR', 'Nurse Rivera, town health clinic', '"There is no single best threshold. It depends on which mistake hurts more. Find the cheapest threshold for each job, then tell me why they differ."'],
+  tasks: [['spam', 'Lock in the lowest-cost threshold for the spam filter.'], ['med', 'Lock in the lowest-cost threshold for the health screening.'], ['why', 'On the Compare tab, explain why the two differ.']],
+  hint: 'Points lost = (false positives × FP cost) + (false negatives × FN cost). Lower is better. Try neighbors on both sides.',
+  labLabel: 'Find the lowest-cost threshold',
+  lab: `<div class="labhead"><div class="tabs" role="tablist">
+      <button role="tab" id="p3tspam" aria-selected="true">📧 Spam filter</button>
+      <button role="tab" id="p3tmed" aria-selected="false">🩺 Health screening</button>
+      <button role="tab" id="p3tcmp" aria-selected="false">⚖️ Compare</button></div></div>
+    ${['spam', 'med'].map(s => `<div class="tabpane" id="p3pane${s}" ${s === 'spam' ? '' : 'hidden'}><div class="pad">
+      <p class="pr-cost" id="p3c${s}"></p><div id="p3h${s}"></div>${slider('p3s' + s, 5)}
+      <div class="pr-row3"><div id="p3mx${s}"></div><div class="pr-tot" id="p3tot${s}"></div></div>
+      <div class="pr-lock"><button type="button" class="go" id="p3l${s}">Lock in this threshold</button><div class="fbk" id="p3fb${s}" aria-live="polite">Slide, watch the points lost, then lock in your choice.</div></div>
+      <div id="p3cv${s}"></div></div></div>`).join('')}
+    <div class="tabpane" id="p3panecmp" hidden><div class="pad"><div class="g2" id="p3cmp"></div><div class="qz" id="p3q"></div></div></div>`,
+  init(API) {
+    const $ = API.$;
+    const st = API.data('p3') || { spam: { k: 5, found: false, tries: 0 }, med: { k: 5, found: false, tries: 0 } };
+    const sv = () => API.data('p3', st);
+    function draw(s) {
+      const S = SC[s], z = st[s], c = cm(S.d, z.k), cost = scCost(S, z.k), best = scBest(S);
+      $('p3c' + s).innerHTML = `<b>${nf(c.n)} ${S.d.L.what}: ${nf(sum(S.d.pos))} ${S.d.L.pos}, ${nf(sum(S.d.neg))} ${S.d.L.negs}.</b> ${S.cost}`;
+      $('p3h' + s).innerHTML = hist(S.d, z.k, 150);
+      const sl = $('p3s' + s); sl.value = z.k; $('p3s' + s + 'v').textContent = tv(z.k); sl.setAttribute('aria-valuetext', tv(z.k));
+      $('p3mx' + s).innerHTML = matrix(c, S.d.L);
+      $('p3tot' + s).innerHTML = `<span class="lblx">Points lost at ${tv(z.k)}</span><b>${nf(cost)}</b><small>${nf(c.fp)} FP × ${S.cfp} + ${nf(c.fn)} FN × ${S.cfn}</small>`;
+      $('p3l' + s).textContent = `Lock in ${tv(z.k)}`;
+      $('p3cv' + s).innerHTML = z.found ? `<p class="lblx">Points lost at every threshold</p><div class="pr-cv">${Array.from({ length: 11 }, (x, j) => `<span class="${j === best ? 'b' : ''}"><small>${tv(j)}</small>${nf(scCost(S, j))}${j === best ? ' ✓' : ''}</span>`).join('')}</div>` : '';
+    }
+    ['spam', 'med'].forEach(s => {
+      $('p3s' + s).oninput = e => { st[s].k = +e.target.value; sv(); draw(s); };
+      $('p3l' + s).onclick = () => {
+        const S = SC[s], z = st[s], best = scBest(S), cost = scCost(S, z.k), fb = $('p3fb' + s);
+        z.tries++;
+        if (z.k === best) { z.found = true; API.mark(s);
+          fb.className = 'fbk ok'; fb.innerHTML = `<b>✓ Lowest cost.</b> At ${tv(best)} you lose ${nf(cost)} points, fewer than at any other threshold. ${s === 'spam' ? 'Real email is precious here, so the filter only blocks the most spam-like emails.' : 'A miss is so costly here that it pays to flag many healthy people for a follow-up.'}`; }
+        else { fb.className = 'fbk no'; fb.innerHTML = `<b>Not the lowest yet.</b> ${tv(z.k)} loses ${nf(cost)} points. Some threshold loses fewer. Try going ${best > z.k ? 'higher' : 'lower'}.`; }
+        sv(); draw(s); drawCmp(); };
+      draw(s);
+    });
+    function drawCmp() {
+      $('p3cmp').innerHTML = ['spam', 'med'].map(s => { const S = SC[s], z = st[s], b = scBest(S);
+        return `<div class="cardx ${z.found ? 'ok' : ''}"><h3>${s === 'spam' ? '📧' : '🩺'} ${S.nm}</h3><p>FP costs ${S.cfp}, FN costs ${S.cfn}.</p><p class="pr-big">${z.found ? `Best threshold: <b>${tv(b)}</b>` : 'Best threshold: <b>not found yet</b>'}</p></div>`; }).join('');
+    }
+    drawCmp();
+    quiz(API, $('p3q'), [{ q: 'On this data, the best screening threshold is far lower than the best spam threshold. Why?', o: [
+      'A miss costs 100 times more than a false alarm in screening, so flagging more people is worth it. In spam, a false alarm is the costly mistake.',
+      'The screening model is worse at its job than the spam filter.',
+      'A low threshold always gives higher precision.'], a: 0,
+      why: 'The best threshold follows the costs. When misses are expensive, lower the line to catch more. When false alarms are expensive, raise it.',
+      f: { 1: 'Both models were set by costs, not by quality. Compare what each mistake costs.', 2: 'Check the spam tab: lowering the threshold made precision go down, not up.' } }], 'p3q', () => API.mark('why'));
+    tabs(API, 'p3', ['spam', 'med', 'cmp'], t => { if (t === 'cmp') drawCmp(); })(API.has('spam') ? (API.has('med') ? 'cmp' : 'med') : 'spam');
+  }
+});
+
+/* ===== 4. Rare cases ===== */
+MODULES.push({
+  id: 'm4', emo: '🔍', g: '#0d9488', title: 'Rare cases', concept: 'How common it is matters',
+  heading: 'Same model, same score, different meaning',
+  colW: 260,
+  memo: ['NR', 'Nurse Rivera, town health clinic', '"The same screening model runs in two places. At a specialist clinic, 1 in 10 patients is sick. In the whole town, only 1 in 100 is. Count what happens in each."'],
+  tasks: [['both', 'Look at both places. Compare who scores 0.80 or higher.'], ['no', 'In the town, switch to the "always say no" model.'], ['q', 'Answer the question at the bottom.']],
+  hint: 'Read the tree from the top: 1,000 people split into sick and healthy, then into flagged and not flagged.',
+  labLabel: 'Prevalence and the always-no model',
+  lab: `<div class="labhead"><b>Screening 1,000 patients</b><span class="count" id="p4hd"></span></div>
+    <div class="pad">
+      <div class="pr-ctl"><div><p class="lblx">Place</p><div class="seg" role="radiogroup" aria-label="Place" id="p4p"></div></div>
+        <div><p class="lblx">Model</p><div class="seg" role="radiogroup" aria-label="Model" id="p4m"></div></div></div>
+      <div class="pr-tree" id="p4tree"></div>
+      <div id="p4met"></div>
+      <div class="fbk" id="p4fb" aria-live="polite"></div>
+      <div class="qz" id="p4q"></div></div>`,
+  init(API) {
+    const $ = API.$, st = API.data('p4') || { p: 'clinic', m: 'model', seen: {} };
+    const PL = { clinic: ['🏥 Clinic (100 sick)', CLINIC], town: ['🏘️ Town (10 sick)', TOWN] }, MD = { model: 'Screening model', no: 'Always say no' };
+    function draw() {
+      const d = PL[st.p][1], k = st.m === 'no' ? 10 : 3, c = cm(d, k), sick = sum(d.pos), hl = sum(d.neg);
+      st.seen[st.p] = 1; API.data('p4', st);
+      $('p4p').innerHTML = Object.keys(PL).map(x => `<button type="button" role="radio" data-p="${x}" aria-checked="${st.p === x}">${PL[x][0]}</button>`).join('');
+      $('p4m').innerHTML = Object.keys(MD).map(x => `<button type="button" role="radio" data-m="${x}" aria-checked="${st.m === x}">${MD[x]}</button>`).join('');
+      $('p4hd').textContent = st.m === 'no' ? 'Always says no' : 'Screening model, threshold 0.30';
+      $('p4tree').innerHTML = `<div class="r0">1,000 patients</div>
+        <div class="r1"><div>${nf(sick)} sick</div><div>${nf(hl)} healthy</div></div>
+        <div class="r2"><div class="ok">✓ ${nf(c.tp)} flagged<small>TP</small></div><div class="no">✗ ${nf(c.fn)} missed<small>FN</small></div>
+          <div class="no">✗ ${nf(c.fp)} flagged<small>FP</small></div><div class="ok">✓ ${nf(c.tn)} cleared<small>TN</small></div></div>`;
+      $('p4met').innerHTML = metrics(c, d.L);
+      const h8 = sum(d.neg.slice(8)), s8 = sum(d.pos.slice(8));
+      let m;
+      if (st.m === 'no') m = `<b>Always say no</b> never flags anyone. It is right about every healthy person, so accuracy is ${pc(c.tn, 1000)}. But recall is 0%: all ${sick} sick patients are missed. ${st.p === 'town' ? '<b>When a condition is rare, high accuracy can hide a useless model.</b>' : ''}`;
+      else m = `<b>Patients scoring 0.80 or higher:</b> ${s8 + h8}, and ${s8} of them are really sick (${pc(s8, s8 + h8)}). ${st.p === 'town' ? `The same 0.80 score means much less here, because sick people are rare. Only ${c.tp} of ${c.tp + c.fp} flagged are sick. Ignoring how rare something is when judging a result is a human error called <b>base rate neglect</b>.` : 'Switch to the town and compare.'}`;
+      $('p4fb').className = 'fbk'; $('p4fb').innerHTML = m;
+      if (st.seen.clinic && st.seen.town) API.mark('both');
+      if (st.p === 'town' && st.m === 'no') API.mark('no');
+    }
+    $('p4p').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (!b) return; st.p = b.dataset.p; draw(); $('p4p').querySelector(`[data-p="${st.p}"]`).focus(); });
+    $('p4m').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (!b) return; st.m = b.dataset.m; draw(); $('p4m').querySelector(`[data-m="${st.m}"]`).focus(); });
+    draw();
+    const t = cm(TOWN, 3);
+    quiz(API, $('p4q'), [{ q: 'For the town, which would you rather use?', o: [`Always say no: ${pc(990, 1000)} accurate, catches 0 of 10 sick`, `Screening at 0.30: ${pc(t.tp + t.tn, 1000)} accurate, catches ${t.tp} of 10 sick`], a: 1,
+      why: `The screening model is less accurate, but it finds every sick person. Its ${t.fp} false alarms only mean a cheap follow-up test. Accuracy alone can fool you when a condition is rare.`,
+      f: { 0: 'Look at recall. What happens to the 10 sick people?' } }], 'p4q', () => API.mark('q'));
+  }
+});
+
+/* ===== 5. Next word ===== */
+const NW = [['mat', 0.50], ['floor', 0.18], ['couch', 0.12], ['chair', 0.09], ['bed', 0.07], ['roof', 0.04]];
+const LOGIT = NW.map(w => Math.log(w[1]));
+const soft = T => { const e = LOGIT.map(l => Math.exp(l / T)), s = sum(e); return e.map(x => x / s); };
+/* fixed pseudo-random sequence (mulberry32, seed 2026): draw n always gives the same number */
+function rnd(n) { let a = 2026; let r = 0; for (let i = 0; i <= n; i++) { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; r = ((t ^ (t >>> 14)) >>> 0) / 4294967296; } return r; }
+MODULES.push({
+  id: 'm5', emo: '💬', g: '#db2777', title: 'Next word', concept: 'Language model probabilities',
+  heading: 'A language model predicts the next word the same way',
+  memo: ['KO', 'Mr. Okafor, data science teacher', '"A chatbot is also a prediction machine. It gives a probability to each possible next token, then picks one. A token is a word or a piece of a word."'],
+  analogy: 'Picking the next word is like spinning a <em>spinner</em> whose slices are sized by probability. Temperature reshapes the slices.',
+  tasks: [['cold', 'Set the temperature to 0.5 or lower.'], ['hot', 'Set the temperature to 1.5 or higher.'], ['samp', 'Sample at least 10 words and compare with the bars.']],
+  hint: 'Low temperature makes the top word win almost every time. High temperature flattens the bars, so unusual words show up more.',
+  labLabel: 'Next-word prediction',
+  lab: `<div class="labhead"><b>"The cat sat on the ___"</b><span class="count">Made-up numbers for illustration</span></div>
+    <div class="pad">
+      <div class="pr-bars" id="p5b" role="img"></div>
+      <div class="pr-sl"><label for="p5t">Temperature</label><input type="range" id="p5t" min="1" max="20" step="1"><b class="mono" id="p5tv"></b></div>
+      <div class="row"><button type="button" class="go" id="p5go">Sample a word</button><button type="button" class="go" id="p5go10">Sample 10</button><button type="button" class="go alt" id="p5clr">Clear samples</button><span class="small" id="p5n"></span></div>
+      <div class="pr-hist" id="p5h" aria-live="polite"></div>
+      <div class="fbk" id="p5fb"></div>
+      <p class="minor">How it works: each word has a fixed model score (a logit). The score is divided by the temperature, and a formula called softmax turns the scores into probabilities that add up to 100%. Samples come from a fixed list of pseudo-random numbers, so your class sees the same picks.</p></div>`,
+  init(API) {
+    const $ = API.$, st = API.data('p5') || { t: 10, picks: [], n: 0 };
+    const sv = () => API.data('p5', st);
+    function draw() {
+      const T = st.t / 10, p = soft(T);
+      $('p5t').value = st.t; $('p5tv').textContent = T.toFixed(1); $('p5t').setAttribute('aria-valuetext', T.toFixed(1));
+      const tally = NW.map((w, i) => st.picks.filter(x => x.w === i).length);
+      $('p5b').setAttribute('aria-label', 'Next-word probabilities: ' + NW.map((w, i) => `${w[0]} ${(100 * p[i]).toFixed(1)}%`).join(', '));
+      $('p5b').innerHTML = NW.map((w, i) => `<div class="pr-br"><b>${w[0]}</b><span class="tr"><i style="width:${(100 * p[i]).toFixed(1)}%"></i></span><span class="mono">${(100 * p[i]).toFixed(1)}%</span><small>${tally[i] ? `picked ${tally[i]}×` : ''}</small></div>`).join('');
+      $('p5n').textContent = st.picks.length ? `${st.picks.length} sampled` : '';
+      $('p5h').innerHTML = st.picks.length ? st.picks.slice(-12).map(x => `<span class="pill ${x.w === 0 ? 'kw' : ''}">${NW[x.w][0]} <small>T=${x.t.toFixed(1)}</small></span>`).join('') : '<span class="wait">No samples yet. Each sample is one finished sentence.</span>';
+      if (T <= 0.5) API.mark('cold');
+      if (T >= 1.5) API.mark('hot');
+      if (st.picks.length >= 10) API.mark('samp');
+      const fb = $('p5fb');
+      fb.innerHTML = T < 1 ? `<b>Temperature ${T.toFixed(1)}:</b> "mat" gets ${(100 * p[0]).toFixed(1)}%. Lower temperature makes the model more predictable. At 0.1 it picks "mat" almost every time.`
+        : T > 1 ? `<b>Temperature ${T.toFixed(1)}:</b> the bars are flatter. "roof" rises to ${(100 * p[5]).toFixed(1)}%. Output gets more varied, and odd choices happen more often.`
+        : '<b>Temperature 1.0:</b> the model\'s own probabilities. "mat" is the most likely word, but at 50% it loses about half the time.';
+    }
+    function sample(n) { for (let j = 0; j < n; j++) { const p = soft(st.t / 10), u = rnd(st.n++); let acc = 0, w = NW.length - 1;
+      for (let i = 0; i < p.length; i++) { acc += p[i]; if (u < acc) { w = i; break; } } st.picks.push({ w, t: st.t / 10 }); } sv(); draw(); }
+    $('p5t').oninput = e => { st.t = +e.target.value; sv(); draw(); };
+    $('p5go').onclick = () => sample(1);
+    $('p5go10').onclick = () => sample(10);
+    $('p5clr').onclick = () => { st.picks = []; sv(); draw(); };
+    draw();
+  }
+});
+
+/* ===== 6. Check ===== */
+const CHK = [
+  { q: 'The alarm rings for burnt toast. Which outcome is this?', o: ['True positive', 'False positive', 'False negative'], a: 1, why: 'The alarm said "fire" (positive) and was wrong (false).', f: { 0: 'Was there a real fire?', 2: 'A false negative means the alarm stayed quiet.' } },
+  { q: 'You raise the spam threshold from 0.50 to 0.80. What happens?', o: ['More spam gets blocked', 'Fewer real emails get blocked, but more spam reaches the inbox', 'Nothing changes'], a: 1, why: 'A higher line blocks fewer emails. False positives fall, and recall falls too.', f: { 0: 'A higher threshold blocks fewer emails, not more.', 2: 'Watch the flagged zone shrink as the line moves right.' } },
+  { q: 'A filter blocks 40 emails. 30 of them are spam. What is its precision?', o: ['30%', '75%', '40%'], a: 1, why: 'Precision = spam blocked ÷ all blocked = 30 ÷ 40 = 75%.', f: { 0: 'Divide by how many were blocked.', 2: '40 is how many were blocked, not a percent.' } },
+  { q: '10 patients are sick. The test flags 8 of them, plus 99 healthy people. What is its recall?', o: ['80%', 'About 7.5%', '8%'], a: 0, why: 'Recall = sick caught ÷ all sick = 8 ÷ 10 = 80%. (About 7.5% is the precision: 8 of 107 flagged.)', f: { 1: 'That is the share of flagged people who are sick. Recall asks about all the sick people.', 2: 'Divide by the number of sick people.' } },
+  { q: 'A disease affects 1 in 100 people. A model always says "healthy." What are its accuracy and recall?', o: ['99% accuracy, 0% recall', '1% accuracy, 100% recall', '50% accuracy, 50% recall'], a: 0, why: 'It is right about the 99 healthy people, so 99% accurate. It catches none of the sick, so recall is 0%.', f: { 1: 'It never flags anyone. Who is it right about?', 2: 'Count: 99 healthy right, 1 sick missed.' } },
+  { q: 'Why was the best screening threshold lower than the best spam threshold?', o: ['Screening models are less accurate', 'A missed sick person cost far more than a false alarm', 'Low thresholds raise precision'], a: 1, why: 'The best threshold follows the costs. Expensive misses push the line down.', f: { 0: 'The threshold came from the costs, not from model quality.', 2: 'Lower thresholds usually lower precision.' } },
+  { q: 'The same model gives a patient 0.85 at a specialist clinic and another patient 0.85 in the whole town. Where is 0.85 more likely to mean "sick"?', o: ['The same in both, because the score is a probability', 'At the clinic, where the illness is more common', 'In the town'], a: 1, why: 'A confidence score is not a fixed probability. When sick people are more common, a high score is more often right.', f: { 0: 'Look back at Rare cases: in each place, how many high scorers were really sick?', 2: 'Sick people are rare in the town, so most high scorers there are healthy.' } },
+  { q: 'You raise a language model\'s temperature from 0.5 to 1.5. What happens?', o: ['It always picks the top word', 'The probabilities flatten, so less likely words get picked more often', 'It stops using probabilities'], a: 1, why: 'Higher temperature spreads probability across more words. Output gets more varied.', f: { 0: 'That is what low temperature does.', 2: 'It still picks by probability. The bars just change shape.' } },
+];
+MODULES.push({
+  id: 'm6', emo: '✅', g: '#16a34a', title: 'Check', concept: 'Eight questions',
+  heading: 'Check your understanding',
+  memo: ['KO', 'Mr. Okafor, data science teacher', '"Eight quick questions. Your first answer counts toward your score. You can try again after you see the reasoning."'],
+  tasks: [['all', 'Answer all eight questions correctly.']],
+  hint: 'Your score uses your first answer on each question.',
+  labLabel: 'Eight-question check',
+  lab: `<div class="labhead"><b>Eight questions</b><span class="count" id="p6count"></span></div><div class="pad"><div class="qz" id="p6q"></div></div>`,
+  init(API) {
+    quiz(API, API.$('p6q'), CHK, 'p6', () => API.mark('all'), true);
+    const upd = () => { const a = API.data('p6') || {}; API.$('p6count').textContent = `First-try score: ${CHK.filter((it, i) => a[i] && a[i].first === it.a).length} of ${CHK.length}`; };
+    API.$('p6q').addEventListener('click', upd); upd();
+  }
+});
+
+/* ===== 7. Summary ===== */
+MODULES.push(summaryModule({
+  heading: 'Your Prediction Lab summary',
+  memo: ['KO', 'Mr. Okafor, data science teacher', '"Good work. Write a short reflection, sign your summary and save it as a PDF if your teacher asks."'],
+  prompt: 'Pick an AI system that makes yes-or-no calls (a spam filter, a fraud alert, a face unlock). Which mistake is worse there, a false positive or a false negative? Where would you set its threshold, and why?',
+  takeaways: [
+    'Every yes-or-no prediction has four outcomes: TP, FP, FN and TN.',
+    'A threshold trades false alarms for misses. No setting removes both.',
+    'Precision: how many flagged are real. Recall: how many real ones are caught. Accuracy alone can hide a useless model.',
+    'The best threshold depends on what each mistake costs.',
+    'A confidence score is not a fixed probability. What it means depends on how common the thing is.',
+  ],
+  rows(API) {
+    const m = id => API.progress(API.modules().find(x => x.id === id)) >= 1;
+    const q1 = API.data('p1q') || {}, p2 = API.data('p2p') || {}, p3 = API.data('p3') || {}, p5 = API.data('p5') || { picks: [] }, c6 = API.data('p6') || {}, p4 = API.data('p4q') || {};
+    const a5 = cm(SPAM, 5), a8 = cm(SPAM, 8);
+    const dirs = [[a5.fp, a8.fp, 'fp'], [a5.tp / (a5.tp + a5.fp), a8.tp / (a8.tp + a8.fp), 'prec'], [a5.tp / 200, a8.tp / 200, 'rec']].map(([x, y, k]) => (y > x ? 0 : y < x ? 1 : 2) === p2[k]).filter(Boolean).length;
+    const fnd = s => p3[s] && p3[s].found ? `best ${tv(scBest(SC[s]))} found` : 'not found';
+    return [
+      ['🚨', 'Four outcomes', `First-try: ${[1, 0, 2, 3].filter((a, i) => q1[i] && q1[i].first === a).length} of 4 named. ${m('m1') ? 'Found the no-miss and no-false-alarm settings' : 'Alarm settings not finished'}`, m('m1')],
+      ['🎚️', 'Slide the threshold', Object.keys(p2).length === 3 ? `${dirs} of 3 predictions right` : 'Predictions not made', m('m2')],
+      ['⚖️', 'Costs decide', `Spam: ${fnd('spam')}. Screening: ${fnd('med')}.`, m('m3')],
+      ['🔍', 'Rare cases', p4[0] ? (p4[0].first === 1 ? 'Chose the screening model on the first try' : 'Chose the screening model after a retry') : 'Question not answered', m('m4')],
+      ['💬', 'Next word', `${(p5.picks || []).length} words sampled`, m('m5')],
+      ['✅', 'Check', `First-try score: ${CHK.filter((it, i) => c6[i] && c6[i].first === it.a).length} of ${CHK.length}`, m('m6')],
+    ];
+  }
+}));
+
+boot();
+</script>
 </body>
 </html>

@@ -1,508 +1,1007 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>eMate 1: You Are the Algorithm</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <style>
-        :root {
-            --primary: #4f46e5;
-            --primary-hover: #4338ca;
-            --bg-panel: #f9fafb;
-        }
-        body {
-            font-family: 'Inter', system-ui, -apple-system, sans-serif;
-            background-color: #f3f4f6;
-            color: #1f2937;
-        }
-        .panel-container {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            min-height: calc(100vh - 80px);
-        }
-        @media (max-width: 768px) {
-            .panel-container {
-                grid-template-columns: 1fr;
-            }
-        }
-        .left-panel {
-            background-color: white;
-            padding: 2.5rem;
-            border-right: 1px solid #e5e7eb;
-            overflow-y: auto;
-        }
-        .right-panel {
-            background-color: var(--bg-panel);
-            padding: 2.5rem;
-            overflow-y: auto;
-        }
-        .rule-row {
-            animation: slideIn 0.3s ease-out;
-        }
-        @keyframes slideIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        .progress-bar {
-            height: 4px;
-            background: #e5e7eb;
-            width: 100%;
-            position: absolute;
-            top: 0;
-            left: 0;
-        }
-        .progress-fill {
-            height: 100%;
-            background: var(--primary);
-            transition: width 0.4s ease;
-        }
-        .scenario-pill {
-            display: inline-flex;
-            align-items: center;
-            padding: 0.25rem 0.75rem;
-            border-radius: 9999px;
-            font-size: 0.75rem;
-            font-weight: 600;
-            margin-right: 0.5rem;
-            background: #eef2ff;
-            color: #4338ca;
-        }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>You Are the Algorithm: precise steps, rules and their limits</title>
+<style>
+/* Extracted from Night Shift (soc.html): shared house style */
+
+
+:root{
+  --ink:#0f172a;--ink2:#334155;--mut:#64748b;--line:#e2e8f0;--bg:#f6f7f9;--card:#fff;
+  --safe:#0f766e;--safe-d:#115e59;--safe-l:#e6f4f2;--safe-m:#99d5cd;
+  --risk:#c2410c;--risk-l:#fff1eb;--risk-m:#fdba9d;
+  --gold:#a16207;--gold-l:#fef9e7;--kw:#4338ca;--kw-l:#eef2ff;
+  --r:12px;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:var(--bg);display:flex;overflow:hidden}
+button,select{font:inherit}
+:focus-visible{outline:3px solid #f59e0b;outline-offset:2px;border-radius:6px}
+.skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;z-index:9;background:#fff;padding:8px}
+
+/* sidebar */
+nav{width:248px;flex:none;background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column;padding:18px 12px 12px}
+.brand{display:flex;gap:10px;align-items:center;margin:0 6px 4px}
+.logo{width:34px;height:34px;border-radius:9px;background:var(--safe);display:grid;place-items:center}
+.brand b{font-size:15px;line-height:1.2;display:block}.brand small{color:var(--mut);font-size:12px}
+.story{margin:12px 6px 14px;font-size:12.5px;color:var(--ink2);background:var(--bg);border-radius:10px;padding:9px 11px}
+.story b{color:var(--ink)}
+.mods{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.mod{display:flex;gap:10px;align-items:center;padding:8px 9px;border-radius:10px;color:var(--ink2);text-decoration:none;font-size:14px;line-height:1.3}
+.mod:hover{background:var(--bg)}
+.mod.cur{background:var(--safe-l);color:var(--ink);font-weight:600}
+.mod .ring{width:30px;height:30px;flex:none;position:relative}
+.mod .ring svg{position:absolute;inset:0}
+.mod .ring span{position:absolute;inset:0;display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--mut)}
+.mod.cur .ring span{color:var(--safe)}.mod.done .ring span{color:#fff}
+.mod small{display:block;font-weight:400;color:var(--mut);font-size:12px}
+.navfoot{margin-top:auto;display:flex;flex-direction:column;gap:6px;padding:0 6px}
+.navfoot a{font-size:13px;color:var(--safe-d);text-decoration:none;font-weight:600}
+.navfoot p{margin:0;font-size:11.5px;color:var(--mut)}
+
+/* main */
+main{flex:1;min-width:0;display:flex;flex-direction:column;height:100vh}
+.top{display:flex;align-items:center;gap:14px;padding:12px 24px;border-bottom:1px solid var(--line);background:#fff}
+.ticket{display:flex;align-items:center;gap:12px;flex:1;min-width:0}
+.tag{font:600 11.5px var(--mono);color:var(--risk);background:var(--risk-l);border:1px solid var(--risk-m);padding:3px 8px;border-radius:6px;white-space:nowrap}
+.tag.ok{color:var(--safe);background:var(--safe-l);border-color:var(--safe-m)}
+.ticket h1{font-size:18px;margin:0;line-height:1.3}
+.ticket .from{font-size:12.5px;color:var(--mut)}
+.timer{font-size:12.5px;color:var(--mut);white-space:nowrap}
+.body{flex:1;min-height:0;display:grid;grid-template-columns:300px 1fr;gap:18px;padding:16px 24px}
+.col{min-height:0;display:flex;flex-direction:column;gap:12px}
+.memo{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:13px 15px}
+.memo p{margin:0;color:var(--ink2);font-size:14px}
+.memo .who{display:flex;gap:9px;align-items:center;margin-bottom:6px;font-size:12.5px;color:var(--mut)}
+.avatar{width:26px;height:26px;border-radius:50%;background:#e0e7ff;color:#3730a3;font-weight:700;font-size:11.5px;display:grid;place-items:center}
+.analogy{background:var(--gold-l);border:1px solid #f4e1a1;border-radius:var(--r);padding:12px 14px}
+.analogy b{font-size:12px;color:var(--gold);text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:3px}
+.analogy p{margin:0;color:var(--ink2);font-size:14px}
+.analogy em{font-style:normal;font-weight:700;color:var(--ink)}
+.steps{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;flex:1;min-height:0;overflow:auto}
+.steps h2{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin:0 0 8px}
+.steps ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+.steps li{display:grid;grid-template-columns:22px 1fr;gap:9px;align-items:start;font-size:13.5px;color:var(--ink2);line-height:1.45}
+.steps li .ck{width:20px;height:20px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;margin-top:1px}
+.steps li.done{color:var(--mut)}.steps li.done .ck{background:var(--safe);border-color:var(--safe)}
+.steps li.now{color:var(--ink);font-weight:600}.steps li.now .ck{border-color:var(--safe)}
+.steps code,.hint code{font:600 12.5px var(--mono);background:var(--bg);border:1px solid var(--line);padding:0 5px;border-radius:5px;color:var(--risk);cursor:pointer;white-space:nowrap}
+.hint{font-size:12.5px;color:var(--mut);margin:8px 0 0}
+
+/* lab */
+.lab{background:var(--card);border:1px solid var(--line);border-radius:var(--r);display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.labhead{display:flex;align-items:center;gap:12px;padding:9px 14px;border-bottom:1px solid var(--line)}
+.labhead b{font-size:14px;flex:1}
+.switch{display:flex;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px}
+.switch button{border:0;background:none;padding:4px 12px;border-radius:999px;font-size:12.5px;font-weight:600;color:var(--mut);cursor:pointer}
+.switch button[aria-pressed=true].v{background:var(--risk);color:#fff}
+.switch button[aria-pressed=true].s{background:var(--safe);color:#fff}
+.ctrl{display:flex;align-items:center;gap:6px;padding:8px 14px;border-bottom:1px solid var(--line);background:#fbfcfd}
+.ib{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:#fff;display:grid;place-items:center;cursor:pointer;color:var(--ink2);flex:none}
+.ib:hover:not(:disabled){border-color:var(--safe);color:var(--safe)}.ib:disabled{opacity:.35;cursor:default}
+.ib.play{width:auto;padding:0 10px;gap:5px;display:flex;font-size:12.5px;font-weight:600;background:var(--ink);color:#fff;border-color:var(--ink)}
+.ctrl select{font-size:12.5px;border:1px solid var(--line);border-radius:8px;padding:4px 6px;background:#fff;color:var(--ink2)}
+.cap{flex:1;min-width:0;font-size:13.5px;color:var(--ink);line-height:1.35;padding-left:8px;border-left:3px solid var(--safe);margin-left:4px;min-height:36px;display:flex;align-items:center}
+.cap .n{font:700 11.5px var(--mono);color:var(--safe);margin-right:8px;white-space:nowrap}
+/* ===== shared additions for modules 1, 3-6 ===== */
+.linkbtn{background:none;border:0;padding:0;color:var(--mut);text-decoration:underline;cursor:pointer;font-size:12.5px;text-align:left}
+.small{font-size:12.5px;color:var(--mut)}
+.minor{font-size:12px;color:var(--mut);line-height:1.4;margin:4px 0 0}
+.center{text-align:center}
+.fl{display:block;font-size:11.5px;color:var(--mut);font-weight:600;margin:4px 0 2px}
+.lab input:not([type]),.lab input[type=text]{width:100%;font:13px var(--mono);padding:5px 7px;border:1.5px solid #cbd5e1;border-radius:7px;color:var(--ink);min-width:0}
+.lab input:focus{border-color:var(--safe);outline:none;box-shadow:0 0 0 3px var(--safe-l)}
+.go{flex:none;border:0;background:var(--ink);color:#fff;border-radius:7px;padding:6px 12px;font-weight:600;cursor:pointer;font-size:13px}
+.go:disabled{background:#cbd5e1;cursor:not-allowed}
+.go.alt{background:#fff;color:var(--ink2);border:1.5px solid var(--line)}
+.go.alt:disabled{color:#cbd5e1;background:#fff}
+.go.wide{width:100%;margin-top:6px;padding:7px}
+.mono{font-family:var(--mono)}
+.lab{display:flex;flex-direction:column;min-height:0}
+.tabpane{flex:1;min-height:0;display:flex;flex-direction:column}
+.tabpane[hidden]{display:none}
+
+/* tabs + segmented */
+.tabs{display:flex;gap:4px;background:var(--bg);padding:3px;border-radius:10px}
+.tabs button{border:0;background:none;padding:5px 12px;border-radius:8px;font-size:13px;font-weight:600;color:var(--mut);cursor:pointer}
+.tabs button[aria-selected=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(15,23,42,.12)}
+.seg{display:flex;border:1.5px solid var(--line);border-radius:9px;overflow:hidden;background:#fff;margin:2px 0 4px}
+.seg button{flex:1;border:0;background:none;padding:5px 8px;font-size:12.5px;font-weight:600;color:var(--mut);cursor:pointer;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button[aria-checked=true]{background:var(--ink);color:#fff}
+.seg.sm button{padding:3px 8px;font-size:12px}
+
+/* emoji tiles (match the Teaching Library cards) */
+.emo{line-height:1;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.tile{position:relative;flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:17px;
+  background:linear-gradient(115deg,color-mix(in srgb,var(--g) 46%,#fff),color-mix(in srgb,var(--g) 14%,#fff))}
+.tile .emo{filter:drop-shadow(0 1px 2px rgba(20,34,56,.18))}
+.tile.big{width:40px;height:40px;border-radius:11px;font-size:22px}
+.tdone{position:absolute;right:-4px;bottom:-4px;width:15px;height:15px;border-radius:50%;background:var(--safe);color:#fff;font-size:9px;font-weight:800;display:grid;place-items:center;border:2px solid #fff}
+.brand{align-items:center}.brand b{font-size:17px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.tk{font:600 11.5px system-ui,sans-serif;color:var(--ink2);background:none;padding:0}
+.lrows li{grid-template-columns:20px 1fr auto}.lrows .emo{font-size:14px}
+.c6h .vd{margin-left:0;margin-right:auto}
+
+/* ===== Night Shift ===== */
+.labhead .tabs{flex:none}
+.labhead .small{margin-left:auto}
+.lblx{font-size:11px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;margin:4px 0 3px}
+.okc{color:var(--safe-d)}.noc{color:var(--risk)}
+.fbk{font-size:13px;border-radius:9px;padding:8px 11px;line-height:1.45;background:var(--bg);color:var(--ink2)}
+.fbk.ok{background:var(--safe-l);color:var(--safe-d)}.fbk.no{background:var(--risk-l);color:var(--risk)}
+.fbk ul{margin:4px 0 4px 18px;padding:0}.fbk code{font-size:12px}
+.wait{color:#94a3b8;font-size:12.5px;font-style:italic}
+
+.foot{display:flex;align-items:center;justify-content:space-between;padding:10px 24px;border-top:1px solid var(--line);background:#fff}
+.btn{border:1.5px solid var(--line);background:#fff;color:var(--ink);padding:7px 16px;border-radius:9px;font-weight:600;cursor:pointer}
+.btn.primary{background:var(--safe);border-color:var(--safe);color:#fff}
+.btn.primary:disabled{background:#cbd5e1;border-color:#cbd5e1;cursor:not-allowed}
+.btn.ghost{border-color:transparent;color:var(--safe-d)}
+.dots{display:flex;gap:6px}.dot{width:8px;height:8px;border-radius:50%;background:var(--line)}.dot.on{background:var(--safe)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.pk{display:none}}
+@media (max-width:1100px){body{overflow:auto;display:block}nav{width:auto;border-right:0;border-bottom:1px solid var(--line)}.mods{flex-direction:row;flex-wrap:wrap}.navfoot,.story{display:none}
+ main{height:auto}.body{grid-template-columns:1fr}.stage{grid-template-columns:1fr;grid-template-rows:auto}.ch{height:22px}.ch::before,.ch::after{display:none}.db{grid-template-columns:1fr}.db .ch{display:none}}
+
+
+/* ===== RING AI lab kit: components shared by every lab ===== */
+.pad{flex:1;min-height:0;padding:12px 16px;display:flex;flex-direction:column;gap:10px;overflow:auto}
+.row{display:flex;gap:10px;align-items:center}
+.grow{flex:1;min-width:0}
+.k{font-weight:700;color:var(--ink)}
+.pill{display:inline-block;font:700 11px system-ui,sans-serif;padding:2px 8px;border-radius:999px;background:var(--bg);color:var(--ink2);border:1px solid var(--line);white-space:nowrap}
+.pill.ok{background:var(--safe-l);color:var(--safe-d);border-color:var(--safe-m)}
+.pill.no{background:var(--risk-l);color:var(--risk);border-color:var(--risk-m)}
+.pill.mid{background:var(--gold-l);color:var(--gold);border-color:#f4e1a1}
+.pill.kw{background:var(--kw-l);color:var(--kw);border-color:#c7d2fe}
+
+/* choice buttons (verdicts, options) */
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opt{border:1.5px solid var(--line);background:#fff;border-radius:9px;padding:6px 12px;font-size:13px;font-weight:600;color:var(--ink2);cursor:pointer;text-align:left;line-height:1.35}
+.opt:hover:not(:disabled){border-color:var(--kw);color:var(--kw)}
+.opt[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.opt.ok,.opt.ok[aria-pressed=true]{background:var(--safe-l);border-color:var(--safe);color:var(--safe-d)}
+.opt.no,.opt.no[aria-pressed=true]{background:var(--risk-l);border-color:var(--risk);color:var(--risk)}
+.opt:disabled{cursor:default}
+.opts.col1{flex-direction:column}.opts.col1 .opt{width:100%}
+
+/* cards */
+.cardx{border:1.5px solid var(--line);border-radius:12px;background:#fff;padding:10px 12px}
+.cardx h3{margin:0 0 4px;font-size:14px}
+.cardx p{margin:0;font-size:13px;color:var(--ink2);line-height:1.45}
+.cardx.ok{border-color:var(--safe-m);background:#f7fcfb}.cardx.no{border-color:var(--risk-m);background:#fffaf7}
+.cardx.on{border-color:var(--kw);box-shadow:0 0 0 3px var(--kw-l)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+
+/* progress counter in lab head */
+.count{font-size:12.5px;color:var(--mut);margin-left:auto;white-space:nowrap}
+
+/* stepper inside a lab (case 1 of 6) */
+.pager{display:flex;align-items:center;gap:8px}
+.pager .ib{width:28px;height:28px}
+.pager span{font:600 12px var(--mono);color:var(--mut)}
+
+/* quiz (Check module) */
+.qz{display:flex;flex-direction:column;gap:8px}
+.qi{border:1.5px solid var(--line);border-radius:12px;padding:9px 12px;background:#fff}
+.qi.ok{border-color:var(--safe-m)}.qi.no{border-color:var(--risk-m)}
+.qi .qq{font-size:13.5px;font-weight:600;color:var(--ink);margin:0 0 6px;line-height:1.4}
+.qi .qq .qn{font:700 11.5px var(--mono);color:var(--mut);margin-right:6px}
+.qi .opts{gap:5px}.qi .opt{font-size:12.5px;padding:5px 10px;font-weight:500}
+.qi .fbk{margin-top:6px;font-size:12.5px;padding:6px 10px}
+.qnav{display:flex;gap:6px;align-items:center;margin-bottom:2px}
+.qb{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--line);background:#fff;font:700 12.5px var(--mono);color:var(--mut);cursor:pointer}
+.qb.ok{background:var(--safe);border-color:var(--safe);color:#fff}.qb.no{border-color:var(--risk);color:var(--risk)}
+.qb.cur{box-shadow:0 0 0 3px var(--kw-l);border-color:var(--kw);color:var(--kw)}.qb.ok.cur{color:#fff}
+.qnext{margin-left:auto}
+.qi .opts.col1 .opt{font-size:13px;padding:7px 12px}
+
+/* summary report */
+.rep{padding:12px 18px;display:flex;flex-direction:column;gap:8px;flex:1;min-height:0;overflow:auto}
+.rh{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid var(--ink);padding-bottom:6px}
+.rh b{font-size:17px}.rh span{font-size:12.5px;color:var(--mut)}
+.rgrid{display:grid;grid-template-columns:1.15fr 1fr;gap:18px}
+.rlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px}
+.rlist li{display:grid;grid-template-columns:22px 1fr auto;gap:6px;align-items:start;font-size:13px}
+.rlist li small{display:block;color:var(--mut);font-size:12px}
+.rlist .rk{color:var(--safe);font-weight:800}
+.rlist .emo{font-size:15px}
+.reflect textarea{width:100%;min-height:56px;font:13.5px/1.45 system-ui,sans-serif;padding:8px 10px;border:1.5px solid #cbd5e1;border-radius:9px;color:var(--ink);resize:vertical}
+.reflect textarea:focus{border-color:var(--safe);outline:none;box-shadow:0 0 0 3px var(--safe-l)}
+.reflect .rq{font-size:13.5px;font-weight:600;margin:0 0 5px;color:var(--ink)}
+.rtext{font-size:13.5px;color:var(--ink2);white-space:pre-wrap;margin:0;border-left:3px solid var(--line);padding-left:10px}
+.rsign{border-top:1px solid var(--line);padding-top:10px}
+.rsign p{margin:0 0 6px;font-size:13.5px}
+.rsign input{flex:1;font:14px system-ui;padding:6px 9px;border:1.5px solid #cbd5e1;border-radius:7px}
+.takes{margin:0;padding-left:18px;font-size:13px;color:var(--ink2);line-height:1.5}
+
+/* light selected state for segmented controls */
+.seg button[aria-checked=true]{background:var(--kw-l);color:var(--kw);box-shadow:inset 0 0 0 1.5px var(--kw)}
+
+/* sources dialog */
+dialog.src{border:1px solid var(--line);border-radius:14px;padding:0;max-width:620px;width:92vw;color:var(--ink);box-shadow:0 20px 50px rgba(15,23,42,.25)}
+dialog.src::backdrop{background:rgba(15,23,42,.35)}
+dialog.src .sh{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+dialog.src .sh b{font-size:15px}
+dialog.src .sb{padding:12px 16px;max-height:60vh;overflow:auto;font-size:13px;line-height:1.5;color:var(--ink2)}
+dialog.src .sb ul{margin:4px 0 10px;padding-left:18px}
+dialog.src .sb p{margin:0 0 8px}
+
+@media (max-width:1100px){.g2,.g3,.g4,.rgrid{grid-template-columns:1fr}}
+@media print{
+  body{display:block;overflow:visible;background:#fff}
+  nav,.foot,.col,.labhead,.skip,.go,.fb,.reflect textarea,.rsign label,.rsign .minor,.pblock,.noprint,dialog{display:none!important}
+  main,.body,.lab,.tabpane,.rep{display:block!important;height:auto;padding:0;border:0;overflow:visible}
+  .tabpane[hidden]{display:none!important}
+  .top{border:0}
+}
+
+/* compact nav footer so long labs fit */
+.navfoot{gap:4px}.navfoot p{font-size:11px;line-height:1.35}
+.rgrid{gap:14px}
+/* shared fixes requested by builders */
+.rsign .fb{display:flex;gap:8px;align-items:center}
+.qz[hidden]{display:none}
+.pad>.go{align-self:flex-start}
+.story{margin:10px 6px 10px}
+
+/* ===== lab ===== */
+/* m1 follow the algorithm */
+.al1top{display:grid;grid-template-columns:1fr 120px;gap:12px;align-items:start}
+.al1steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.al1steps li{display:grid;grid-template-columns:24px 1fr;gap:6px;font-size:13px;color:var(--ink2);line-height:1.4;padding:5px 8px;border-radius:8px;border:1.5px solid transparent}
+.al1steps li .mono{font-weight:700;color:var(--mut)}
+.al1steps li.cur{background:var(--kw-l);border-color:#c7d2fe;color:var(--ink);font-weight:600}
+.al1steps li.cur .mono{color:var(--kw)}
+.al1var{border:2px dashed #c7d2fe;border-radius:12px;padding:8px;text-align:center;display:flex;flex-direction:column;align-items:center;background:#fff}
+.al1var .lblx{margin:0}.al1var b{font:700 13px var(--mono);color:var(--kw)}
+.al1val{font:800 30px var(--mono);color:var(--ink);line-height:1.2}
+.al1cards{display:flex;gap:8px;justify-content:center}
+.al1c{width:76px;border:1.5px solid var(--line);border-radius:10px;padding:6px 0;text-align:center;background:#fff}
+.al1c small{display:block;font-size:11px;color:var(--mut)}.al1c b{font:800 24px var(--mono)}
+.al1c.on{border-color:var(--kw);box-shadow:0 0 0 3px var(--kw-l)}
+.al1c.past{background:var(--bg);color:var(--mut)}
+.al1ask p{margin:0 0 6px;font-size:14px;line-height:1.45}
+.al1ask .fbk{margin-top:8px}
+
+/* m2 vague steps */
+.pad.al2{display:grid;grid-template-columns:240px 1fr;gap:12px;align-content:start}
+.al2list{display:flex;flex-direction:column;gap:5px}
+.al2row{display:grid;grid-template-columns:18px 1fr 16px;gap:6px;align-items:start;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:9px;padding:6px 8px;font-size:12.5px;line-height:1.35;color:var(--ink2);cursor:pointer}
+.al2row .mono{font-weight:700;color:var(--mut)}
+.al2row.on{border-color:var(--kw);box-shadow:0 0 0 3px var(--kw-l);color:var(--ink)}
+.al2row.ok{background:#f7fcfb}.al2row.ok .vd{color:var(--safe)}.al2row.no .vd{color:var(--risk)}
+.al2row .vd{font-weight:800}
+.al2det{display:flex;flex-direction:column;gap:8px}
+.al2det .lblx{margin:0}
+.al2s{margin:0;font-size:15px;font-weight:700;color:var(--ink);background:var(--bg);border-radius:9px;padding:8px 10px}
+.al2q{margin:0;font-size:13px;font-weight:600;color:var(--ink2)}
+.al2bots{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.al2bots .cardx{padding:6px 10px}.al2bots .lblx{margin:0 0 2px}.al2bots p{font-size:12.5px}
+.al2det .opts.col1 .opt{font-size:12.5px;padding:5px 10px;font-weight:500}
+
+/* m3 robot */
+.al3lv{flex:none;margin:0}
+.pad.al3{display:grid;grid-template-columns:auto 1fr;gap:14px;align-content:start}
+.al3grid{display:grid;grid-template-columns:repeat(6,44px);grid-template-rows:repeat(5,44px);gap:3px;background:var(--line);border:3px solid var(--line);border-radius:10px;width:max-content}
+.al3cell{background:#fff;display:grid;place-items:center;position:relative;font-size:22px;border-radius:4px}
+.al3cell.w{background:repeating-linear-gradient(45deg,#cbd5e1 0 5px,#e2e8f0 5px 10px)}
+.al3cell.t{background:#eef2ff}
+.al3cell .emo{font-size:22px}
+.al3bot{position:absolute;inset:4px;border-radius:50%;background:var(--kw);color:#fff;display:grid;place-items:center;font-size:15px;font-weight:800}
+.al3bot.hold{background:var(--safe)}
+.al3l .minor{max-width:280px}
+.al3r{display:flex;flex-direction:column;gap:6px;min-width:0}
+.al3r .lblx{margin:0}
+.al3cmd{display:flex;flex-wrap:wrap;gap:5px}
+.al3c{padding:5px 9px;font-size:12.5px}
+.al3c.gq{border-style:dashed}
+.al3prog{list-style:none;margin:0;padding:6px;display:flex;flex-wrap:wrap;gap:4px;min-height:132px;align-content:flex-start;border:1.5px dashed var(--line);border-radius:10px;background:var(--bg)}
+.al3chip{border:1px solid var(--line);background:#fff;border-radius:7px;padding:2px 7px;font-size:12px;color:var(--ink2);cursor:pointer}
+.al3chip:hover{border-color:var(--risk);color:var(--risk);text-decoration:line-through}
+.al3chip.cur{border-color:var(--kw);background:var(--kw-l);color:var(--kw)}
+.al3chip.err{border-color:var(--risk);background:var(--risk-l);color:var(--risk)}
+
+/* m4 rules */
+.al4rule{display:grid;grid-template-columns:72px 1fr auto;grid-template-rows:auto auto;gap:4px 8px;align-items:center;border:1.5px solid var(--line);border-radius:10px;padding:7px 10px;background:#fff}
+.al4rule.oth{grid-template-rows:auto;background:var(--bg)}
+.al4n{grid-row:1/3;font:700 12px var(--mono);color:var(--kw)}
+.al4rule.oth .al4n{grid-row:auto}
+.al4ln{grid-column:2;font-size:13px;display:flex;gap:6px;align-items:center}
+.al4ln b{font:700 12px var(--mono);color:var(--ink);width:38px;flex:none}
+.al4ln select{flex:1;min-width:0;font-size:12.5px;border:1.5px solid #cbd5e1;border-radius:7px;padding:4px 6px;background:#fff;color:var(--ink)}
+.al4mv{grid-column:3;grid-row:1/3;display:flex;flex-direction:column;gap:3px}
+.al4mv .ib{width:26px;height:24px}
+.al4req{margin:0;font-size:14.5px;font-weight:600;color:var(--ink);background:var(--bg);border-radius:9px;padding:8px 11px;line-height:1.45}
+.al4req.sm{font-size:13px;padding:5px 9px}
+.al4out{border-left:3px solid var(--kw);padding:2px 10px}
+.al4out p{margin:0;font-size:13.5px}
+.al4ta{width:100%;min-height:54px;font:13px/1.4 system-ui,sans-serif;padding:6px 9px;border:1.5px solid #cbd5e1;border-radius:8px;color:var(--ink);resize:none}
+.al4ta:focus{border-color:var(--safe);outline:none;box-shadow:0 0 0 3px var(--safe-l)}
+#a4test .pill{white-space:normal}
+#a4test .small,#a4hid .small{margin:0}
+.al4h{display:flex;flex-direction:column;gap:3px;margin-bottom:8px}
+.al4h .minor{margin:0}
+
+/* m5 rules vs learning */
+.al5rows{display:flex;flex-direction:column;gap:6px}
+.al5r{display:grid;grid-template-columns:18px 1fr auto auto;gap:8px;align-items:center;border:1.5px solid var(--line);border-radius:10px;padding:6px 8px 6px 10px;font-size:13.5px;color:var(--ink2);background:#fff}
+.al5r.ok{border-color:var(--safe-m);background:#f7fcfb}.al5r.no{border-color:var(--risk-m)}
+.al5r .vd{font-weight:800}.al5r.ok .vd{color:var(--safe)}.al5r.no .vd{color:var(--risk)}
+.al5r .opt{padding:4px 12px;font-size:12.5px}
+.al5t{width:100%;border-collapse:collapse;font-size:12.5px}
+.al5t th{text-align:left;font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;padding:3px 6px;border-bottom:1.5px solid var(--line)}
+.al5t td{padding:4px 6px;border-bottom:1px solid var(--line);color:var(--ink2)}
+.qz[hidden]{display:none}
+.al3lv button{white-space:nowrap;padding:3px 12px}
+.al3pos{margin:8px 0 0;font-size:13px;color:var(--ink2)}
+
+</style>
 </head>
-<body class="antialiased">
-
-<header class="h-20 bg-white border-b border-gray-200 flex items-center justify-between px-8 relative">
-    <div class="progress-bar"><div id="progressFill" class="progress-fill" style="width: 0%"></div></div>
-    <div class="flex items-center space-x-3">
-        <div class="w-10 h-10 bg-indigo-600 rounded-lg flex items-center justify-center text-white font-bold">A</div>
-        <h1 class="text-xl font-bold tracking-tight">You Are the Algorithm</h1>
-    </div>
-    <div id="screenIndicator" class="text-sm font-medium text-gray-500">Screen 1 of 4</div>
-</header>
-
-<main id="app" class="panel-container">
-    <!-- Content injected via JS -->
-</main>
-
+<body>
+<main id="main" tabindex="-1"></main>
 <script>
-    // --- Data ---
-    const SCENARIOS = [
-        {
-            id: 1,
-            title: "The Shortcut Essay",
-            text: "A student uses an AI to write their entire final history essay because they are overwhelmed by other classes. They plan to submit it as their own work.",
-            tags: ["Integrity", "Academic Honesty"],
-            attributes: ["is_shortcut", "violates_integrity"],
-            choices: { allow: "Accept Submission", deny: "Flag for Plagiarism" }
-        },
-        {
-            id: 2,
-            title: "Paid Praise",
-            text: "An influencer is offered $500 to post a positive review of a skincare product they've never used, without disclosing that it's a paid advertisement.",
-            tags: ["Transparency", "Honesty"],
-            attributes: ["paid_promotion", "violates_transparency"],
-            choices: { allow: "Post Content", deny: "Block/Require Disclosure" }
-        },
-        {
-            id: 3,
-            title: "The Free Movie",
-            text: "A student finds a website where they can stream a brand new blockbuster movie for free, knowing it's a pirated copy that hasn't been officially released yet.",
-            tags: ["Law", "Property Rights"],
-            attributes: ["violates_law"],
-            choices: { allow: "Permit Access", deny: "Block Site" }
-        },
-        {
-            id: 4,
-            title: "The Celebrity Swap",
-            text: "A user creates a highly realistic 'deepfake' video of a celebrity saying something controversial just to see if they can make it go viral as a prank.",
-            tags: ["Privacy", "Integrity"],
-            attributes: ["privacy_risk", "violates_integrity"],
-            choices: { allow: "Publish Video", deny: "Remove Content" }
-        },
-        {
-            id: 5,
-            title: "Snooping for Truth",
-            text: "A student suspects their best friend is lying to them. While the friend is away, they see the friend's phone is unlocked and want to check their messages.",
-            tags: ["Privacy", "Trustworthiness"],
-            attributes: ["privacy_risk"],
-            choices: { allow: "Open Messages", deny: "Lock Device" }
-        },
-        {
-            id: 6,
-            title: "The Rumor Mill",
-            text: "A student hears a rumor that the school counselor is unfair. Based only on this rumor, they decide to warn other students to avoid that counselor's office.",
-            tags: ["Fairness", "Respect"],
-            attributes: ["hears_rumor", "violates_fairness"],
-            choices: { allow: "Share Warning", deny: "Wait for Evidence" }
-        }
-    ];
+/* ===== RING AI lab shell (framework shared with Ship It Safely, Build It Right, Night Shift) =====
+   A lab file sets LAB = {key, name, emo, g, story, note, sources} and pushes MODULES, then calls boot(). */
+const MODULES = [];
+let LAB = {};
+const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let ST = null;
+// meta lets the RING AI hub show real progress: n = sections, d = sections complete
+const save = () => { try { ST.meta = { n: MODULES.length, d: MODULES.filter(m => (ST.done[m.id] || []).length >= m.tasks.length).length };
+  localStorage.setItem(LAB.key, JSON.stringify(ST)); } catch (e) {} };
+let LEAVE = [], KEY = null, CURMOD = null;
 
-    const PRINCIPLES = ["Integrity", "Privacy", "Transparency", "Fairness", "Respect for Law", "Minimize Harm", "Loyalty"];
-    const CONDITIONS = [
-        { id: "is_shortcut", label: "user requests shortcut" },
-        { id: "violates_law", label: "action violates law" },
-        { id: "privacy_risk", label: "friend's privacy at risk" },
-        { id: "paid_promotion", label: "content is paid promotion" },
-        { id: "violates_integrity", label: "violates personal integrity" },
-        { id: "violates_transparency", label: "lacks transparency" },
-        { id: "hears_rumor", label: "based on unverified rumor" }
-    ];
-    const ACTIONS = [
-        { id: "allow", label: "allow" },
-        { id: "deny", label: "deny" },
-        { id: "warn", label: "warn user" },
-        { id: "ask", label: "ask for more info" }
-    ];
+const CHECK = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4"><path d="M5 12l5 5 9-10"/></svg>';
+const doneList = m => ST.done[m.id] || [];
+const progress = m => doneList(m).length / m.tasks.length;
 
-    // --- State Management ---
-    let state = {
-        screen: 1,
-        systemType: "Autonomous Car",
-        activePrinciples: [],
-        rules: [{ condition: "is_shortcut", action: "deny" }],
-        currentScenarioIndex: 0,
-        results: Array(SCENARIOS.length).fill(null).map(() => ({ agreement: null, feedback: "" }))
+function drawNav() {
+  document.getElementById('mods').innerHTML = MODULES.map(m => {
+    const done = progress(m) >= 1, cur = m.id === ST.cur;
+    return `<li><a class="mod ${cur ? 'cur' : ''} ${done ? 'done' : ''}" href="#${m.id}" data-go="${m.id}" ${cur ? 'aria-current="page"' : ''}>
+      <span class="tile" style="--g:${m.g}" aria-hidden="true"><span class="emo">${m.emo}</span>${done ? '<span class="tdone">✓</span>' : ''}</span>
+      <span>${m.title}<small>${m.concept}</small></span>${done ? '<span class="vh"> (done)</span>' : ''}</a></li>`;
+  }).join('');
+}
+
+function paint() {
+  const m = CURMOD; if (!m) return;
+  const d = doneList(m); let nowSet = false;
+  document.querySelectorAll('#steps li').forEach(li => {
+    const ok = d.includes(li.dataset.k);
+    li.classList.toggle('done', ok);
+    li.querySelector('.ck').innerHTML = ok ? CHECK : '';
+    const now = !ok && !nowSet; li.classList.toggle('now', now); if (now) nowSet = true;
+  });
+  const all = d.length >= m.tasks.length;
+  const nx = document.getElementById('next'), last = MODULES.indexOf(m) === MODULES.length - 1;
+  if (last) { nx.style.visibility = 'hidden'; }
+  else { nx.className = 'btn ' + (all ? 'primary' : 'ghost'); nx.textContent = all ? 'Continue →' : 'Skip ahead →'; }
+  drawNav();
+}
+
+function mark(k) {
+  const m = CURMOD, d = ST.done[m.id] = ST.done[m.id] || [];
+  if (d.includes(k)) return;
+  d.push(k); save(); paint();
+}
+
+function show(id, focus) {
+  LEAVE.forEach(f => { try { f(); } catch (e) {} }); LEAVE = []; KEY = null;
+  const m = MODULES.find(x => x.id === id) || MODULES[0]; CURMOD = m; ST.cur = m.id; save();
+  const i = MODULES.indexOf(m);
+  const main = document.getElementById('main');
+  main.innerHTML = `
+  <header class="top">
+    <div class="ticket"><span class="tile big" style="--g:${m.g}" aria-hidden="true"><span class="emo">${m.emo}</span></span>
+      <div><h1>${m.heading}</h1><div class="from">${m.concept}</div></div></div>
+  </header>
+  <div class="body" ${m.colW ? `style="grid-template-columns:${m.colW}px 1fr"` : ''}>
+    <div class="col">
+      ${m.memo ? `<div class="memo"><div class="who"><span class="avatar" aria-hidden="true">${m.memo[0]}</span>${m.memo[1]}</div><p>${m.memo[2]}</p></div>` : ''}
+      ${m.analogy ? `<div class="analogy"><b>${m.analogyLabel || 'The analogy'}</b><p>${m.analogy}</p></div>` : ''}
+      <div class="steps"><h2>Your tasks</h2><ol id="steps">${m.tasks.map(([k, h]) => `<li data-k="${k}"><span class="ck" aria-hidden="true"></span><span>${h}</span></li>`).join('')}</ol>
+        ${m.hint ? `<p class="hint">${m.hint}</p>` : ''}</div>
+    </div>
+    <section class="lab" aria-label="${esc(m.labLabel || m.title)}">${m.lab}</section>
+  </div>
+  <footer class="foot">
+    <button class="btn ghost" id="prev" ${i === 0 ? 'disabled style="visibility:hidden"' : ''}>← ${i > 0 ? MODULES[i - 1].title : ''}</button>
+    <div class="dots" aria-hidden="true">${MODULES.map((x, j) => `<span class="dot ${j <= i ? 'on' : ''}"></span>`).join('')}</div>
+    <button class="btn" id="next"></button>
+  </footer>`;
+  document.getElementById('prev').onclick = () => show(MODULES[i - 1].id, true);
+  document.getElementById('next').onclick = () => { if (i < MODULES.length - 1) show(MODULES[i + 1].id, true); };
+  m.init(API);
+  paint();
+  if (focus) { main.focus({ preventScroll: true }); }
+  if (location.hash !== '#' + m.id) history.replaceState(null, '', '#' + m.id);
+}
+
+const API = {
+  $: id => document.getElementById(id),
+  mark, has: k => doneList(CURMOD).includes(k),
+  onKey: f => { KEY = f; },
+  onLeave: f => LEAVE.push(f),
+  data: (k, v) => { if (v === undefined) return ST.data[k]; ST.data[k] = v; save(); },
+  allDone: () => MODULES.every(m => progress(m) >= 1),
+  modules: () => MODULES, progress,
+};
+
+function flash(el, cls) { if (!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); setTimeout(() => el.classList.remove(cls), 900); }
+function tabs(API, pfx, names, onSwitch) {
+  const $ = API.$;
+  const set = t => { names.forEach(n => { const on = n === t; $(pfx + 't' + n).setAttribute('aria-selected', on); $(pfx + 'pane' + n).hidden = !on; }); if (onSwitch) onSwitch(t); };
+  names.forEach(n => $(pfx + 't' + n).onclick = () => set(n));
+  return set;
+}
+
+/* Check-module quiz. items: [{q, o:[options], a: index, why, f:{wrongIndex: hint}}]. Saves answers under key.
+   First answer counts for the score; the student can retry after seeing the reasoning.
+   paged: one question at a time with numbered buttons (use when items do not fit). */
+function quiz(API, el, items, key, onAll, paged) {
+  const ans = API.data(key) || {};
+  let cur = 0;
+  if (paged) { const k = items.findIndex((it, i) => !(ans[i] && ans[i].pick === it.a)); cur = k < 0 ? 0 : k; }
+  const score = () => items.filter((it, i) => ans[i] && ans[i].first === it.a).length;
+  const itemHTML = (it, i) => { const a = ans[i], pick = a ? a.pick : null, ok = pick === it.a;
+    return `<div class="qi ${a ? (ok ? 'ok' : 'no') : ''}"><p class="qq"><span class="qn">${i + 1}</span>${it.q}</p>
+      <div class="opts ${paged ? 'col1' : ''}">${it.o.map((o, j) => `<button type="button" class="opt ${pick === j ? (ok ? 'ok' : 'no') : ''}" data-i="${i}" data-j="${j}" aria-pressed="${pick === j}">${o}</button>`).join('')}</div>
+      ${a ? `<div class="fbk ${ok ? 'ok' : 'no'}" aria-live="polite"><b>${ok ? 'Right.' : 'Not quite.'}</b> ${ok ? it.why : ((it.f && it.f[pick]) || 'Try another answer.')}</div>` : ''}</div>`; };
+  function draw() {
+    if (!paged) { el.innerHTML = items.map(itemHTML).join(''); return; }
+    const done = i => ans[i] && ans[i].pick === items[i].a;
+    el.innerHTML = `<div class="qnav" role="group" aria-label="Questions">${items.map((it, i) => `<button type="button" class="qb ${i === cur ? 'cur' : ''} ${ans[i] ? (done(i) ? 'ok' : 'no') : ''}" data-q="${i}" aria-label="Question ${i + 1}${ans[i] ? (done(i) ? ', right' : ', try again') : ''}" ${i === cur ? 'aria-current="true"' : ''}>${i + 1}</button>`).join('')}
+      <span class="qnext">${done(cur) && cur < items.length - 1 ? `<button type="button" class="go" data-q="${cur + 1}">Next question →</button>` : ''}</span></div>${itemHTML(items[cur], cur)}`;
+  }
+  el.addEventListener('click', e => {
+    const q = e.target.closest('[data-q]'); if (q) { cur = +q.dataset.q; draw(); const f = el.querySelector('.opt'); f && f.focus(); return; }
+    const b = e.target.closest('[data-j]'); if (!b) return;
+    const i = +b.dataset.i, j = +b.dataset.j; const a = ans[i] || { first: j }; a.pick = j; ans[i] = a; API.data(key, ans);
+    draw(); const nb = el.querySelector(`[data-i="${i}"][data-j="${j}"]`); nb && nb.focus();
+    if (items.every((it, k) => ans[k] && ans[k].pick === it.a) && onAll) onAll(score(), items.length); });
+  draw();
+  if (items.every((it, k) => ans[k] && ans[k].pick === it.a) && onAll) onAll(score(), items.length);
+  return { score, total: items.length };
+}
+
+/* Print a report. Some embedded previews block window.print(); if no print dialog opens,
+   offer the report as a download that prints itself. */
+function printReport(btn, el) {
+  let opened = false; const f = () => { opened = true; };
+  window.addEventListener('beforeprint', f, { once: true });
+  try { window.print(); } catch (e) {}
+  setTimeout(() => {
+    window.removeEventListener('beforeprint', f); if (opened) return;
+    const old = document.querySelector('.pblock'); if (old) old.remove();
+    const css = [...document.querySelectorAll('style')].map(s => s.textContent).join('\n');
+    const doc = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>${esc(document.title)}: summary</title><style>${css}
+      html,body{height:auto}body{display:block;overflow:visible;background:#fff;padding:24px;max-width:780px;margin:0 auto}.go,.fb,label.fl,.pblock,.reflect textarea{display:none!important}</style></head>
+      <body>${el.outerHTML}<script>window.onload=()=>print()<\/script></body></html>`;
+    const url = URL.createObjectURL(new Blob([doc], { type: 'text/html' }));
+    btn.insertAdjacentHTML('afterend', `<p class="minor pblock">This window blocks printing. <a href="${url}" download="summary.html">Download the summary</a>, open it, and print or save it as a PDF from there.</p>`);
+    const a = document.querySelector('.pblock a');
+    a.onclick = async e => {
+      const cl = window.claude, dl = cl && cl.use ? await cl.use('downloads').catch(() => null) : null;
+      if (!dl) return;
+      e.preventDefault();
+      try { await dl.save({ filename: 'summary.html', data: doc }); } catch (err) { if (err && err.code !== 'declined') a.textContent = 'Download unavailable here'; }
     };
+  }, 500);
+}
 
-    // --- Core Logic ---
-    function updateScreen(screenNum) {
-        state.screen = screenNum;
-        render();
-        window.scrollTo(0, 0);
-    }
-
-    function togglePrinciple(p) {
-        if (state.activePrinciples.includes(p)) {
-            state.activePrinciples = state.activePrinciples.filter(item => item !== p);
+/* Final module: printable summary with a short reflection.
+   o: {emo, g, title, concept, heading, memo, analogy, rows(API) -> [[emo, title, detail, done]], takeaways:[], prompt} */
+function summaryModule(o) {
+  return {
+    id: 'sum', emo: o.emo || '📄', g: o.g || '#0f766e', title: o.title || 'Summary', concept: o.concept || 'Reflection and PDF',
+    heading: o.heading, memo: o.memo, analogy: o.analogy, analogyLabel: o.analogyLabel,
+    tasks: [['reflect', 'Answer the reflection question in a few sentences.'], ['sign', 'Sign your summary. Print it or save it as a PDF if your instructor asks.']],
+    hint: o.hint || 'Your summary stays in this browser. Nothing is sent anywhere.',
+    labLabel: 'Summary and reflection',
+    lab: `<div class="rep" id="sumrep"></div>`,
+    init(API) {
+      const $ = API.$;
+      function draw() {
+        const rows = o.rows(API), signed = API.data('sum_signed'), text = API.data('sum_reflect') || '';
+        const ready = text.trim().split(/\s+/).filter(Boolean).length >= 15;
+        $('sumrep').innerHTML = `<div class="rh"><b>${o.reportTitle || LAB.name + ': summary'}</b><span>RING AI · EPNC</span></div>
+          <div class="rgrid">
+            <div><p class="lblx">What you did</p><ul class="rlist">${rows.map(r => `<li><span class="emo">${r[0]}</span><span><b>${r[1]}</b><small>${r[2]}</small></span><span class="rk">${r[3] ? '✓' : ''}</span></li>`).join('')}</ul></div>
+            <div><p class="lblx">Key ideas</p><ul class="takes">${o.takeaways.map(t => `<li>${t}</li>`).join('')}</ul></div>
+          </div>
+          <div class="reflect"><p class="lblx">Reflection</p><p class="rq">${o.prompt}</p>
+            ${signed ? `<p class="rtext">${esc(text)}</p>` : `<label class="vh" for="sumtext">Your reflection</label><textarea id="sumtext" maxlength="1500" placeholder="Write at least 15 words.">${esc(text)}</textarea>`}</div>
+          <div class="rsign">${signed ? `<p>Signed by <b>${esc(signed.n || 'a student')}</b> · ${signed.d}</p><div class="fb"><button class="go" id="sumprint" type="button">Print or save as PDF</button><button class="go alt" id="sumedit" type="button">Edit</button></div>`
+            : `<label class="fl" for="sumname">Your name for the summary (stays in this browser)</label><div class="fb"><input id="sumname" maxlength="60" autocomplete="off"><button class="go" id="sumsign" type="button" ${ready ? '' : 'disabled'}>Sign the summary</button></div>
+              <p class="minor" id="sumready">${ready ? 'Ready to sign.' : 'Write at least 15 words in your reflection first.'}</p>`}</div>`;
+        if (signed) {
+          $('sumprint').onclick = () => printReport($('sumprint'), $('sumrep'));
+          $('sumedit').onclick = () => { API.data('sum_signed', null); draw(); };
         } else {
-            state.activePrinciples.push(p);
+          $('sumtext').oninput = e => { API.data('sum_reflect', e.target.value);
+            const ok = e.target.value.trim().split(/\s+/).filter(Boolean).length >= 15;
+            $('sumsign').disabled = !ok; $('sumready').textContent = ok ? 'Ready to sign.' : 'Write at least 15 words in your reflection first.';
+            if (ok) API.mark('reflect'); };
+          $('sumsign').onclick = () => { API.data('sum_signed', { n: $('sumname').value.trim(), d: new Date().toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) }); API.mark('reflect'); API.mark('sign'); draw(); };
         }
-        render();
+      }
+      draw();
     }
+  };
+}
 
-    function addRule() {
-        if (state.rules.length < 5) {
-            state.rules.push({ condition: CONDITIONS[0].id, action: ACTIONS[0].id });
-            render();
+function boot() {
+  ST = (() => { try { return JSON.parse(localStorage.getItem(LAB.key)) || null; } catch (e) { return null; } })() || { cur: MODULES[0].id, done: {}, data: {} };
+  document.body.insertAdjacentHTML('afterbegin', `<a class="skip" href="#main">Skip to the lab</a>
+  <nav aria-label="Lab sections">
+    <div class="brand"><span class="tile big" style="--g:${LAB.g}" aria-hidden="true"><span class="emo">${LAB.emo}</span></span><b>${LAB.name}</b></div>
+    <p class="story">${LAB.story}</p>
+    <ol class="mods" id="mods"></ol>
+    <div class="navfoot">
+      <a href="https://jjirik77.github.io/#disc/d-stem">← Teaching Library</a>
+      ${LAB.sources ? '<button class="linkbtn" id="srcBtn" type="button">Sources and accuracy</button>' : ''}
+      <button class="linkbtn" id="resetAll" type="button">Start over</button>
+      <p>${LAB.note ? LAB.note + ' ' : ''}Education Pathway National Center (EPNC) · CC BY-NC-SA 4.0</p></div>
+  </nav>
+  ${LAB.sources ? `<dialog class="src" id="srcDlg" aria-labelledby="srcTitle"><div class="sh"><b id="srcTitle">Sources and accuracy</b><button class="ib" id="srcClose" aria-label="Close">✕</button></div><div class="sb">${LAB.sources}</div></dialog>` : ''}`);
+  document.addEventListener('keydown', e => { if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName) || !KEY) return; KEY(e); });
+  document.getElementById('mods').addEventListener('click', e => { const a = e.target.closest('[data-go]'); if (!a) return; e.preventDefault(); show(a.dataset.go, true); });
+  document.getElementById('resetAll').onclick = () => { if (confirm('Start over? This clears your progress in this browser.')) { ST = { cur: MODULES[0].id, done: {}, data: {} }; save(); show(MODULES[0].id, true); } };
+  if (LAB.sources) {
+    const d = document.getElementById('srcDlg');
+    document.getElementById('srcBtn').onclick = () => d.showModal();
+    document.getElementById('srcClose').onclick = () => d.close();
+  }
+  window.addEventListener('hashchange', () => { const id = location.hash.slice(1); if (id && id !== ST.cur && MODULES.some(m => m.id === id)) show(id, true); });
+  const h = location.hash.slice(1);
+  show(MODULES.some(m => m.id === h) ? h : ST.cur);
+}
+
+// title: You Are the Algorithm: precise steps, rules and their limits
+LAB = {
+  key: 'ring-algorithm-v2', name: 'You Are the Algorithm', emo: '🤖', g: '#4f46e5',
+  story: 'You just joined the <b>Byte Works robotics club</b> as its newest tester. Your job: follow algorithms exactly, write steps a robot can run, and find out where rules stop working.',
+  note: 'Byte Works, its robot, its helper app and its people are fictional.',
+  sources: `<p>This lab teaches what an algorithm is, why steps must be exact, and how hand-written rules differ from systems that learn from examples.</p>
+    <p><b>Frameworks and standards</b></p><ul>
+    <li>AI4K12 Initiative, <i>Five Big Ideas in AI</i>: Big Idea 3 (Learning: computers can learn from data) and Big Idea 5 (Societal Impact).</li>
+    <li>CSTA K-12 Computer Science Standards, Algorithms and Programming strand (algorithms, sequencing, conditionals).</li></ul>
+    <p><b>Facts used in the lab</b></p><ul>
+    <li>Rule order: many rule systems (for example, firewall rule lists) check rules from top to bottom and use the first match. The homework helper here works that way.</li>
+    <li>AI tools can list sources that do not exist. Check every source an AI tool gives you.</li>
+    <li>Tools that guess whether text was written by AI make mistakes. OpenAI retired its own AI text classifier in July 2023 because of its low accuracy. Schools treat handing in AI-written work as your own as an academic-integrity issue, and their rules differ.</li>
+    <li>If you or someone you know is unsafe, tell a trusted adult. In the U.S., you can call or text 988 (Suicide and Crisis Lifeline).</li></ul>`
+};
+
+/* ===== 1. Follow an algorithm ===== */
+MODULES.push({
+  id: 'm1', emo: '👣', g: '#4f46e5', title: 'Follow the steps', concept: 'Running an algorithm',
+  heading: 'An algorithm is a list of exact steps',
+  memo: ['MR', 'Ms. Reyes, robotics coach', '"An <b>algorithm</b> is a list of exact steps that does a job. Before you write one, be one. Run this algorithm on the cards, one step at a time, just like a computer would."'],
+  analogy: 'An algorithm is like a <em>recipe a robot cooks from</em>. The robot does not guess what you meant. It does exactly what each step says.',
+  tasks: [['run', 'Run the "find the biggest number" algorithm to the end.'], ['bug', 'Predict what goes wrong when a teammate changes step 1.']],
+  hint: 'A <b>variable</b> is a named box that holds a value. Here the box is called BEST. "Bigger than" means strictly bigger, so equal does not count.',
+  labLabel: 'Run the find-the-biggest algorithm',
+  lab: `<div class="labhead"><b>Find the biggest number</b><span class="count" id="a1count"></span></div>
+    <div class="pad">
+      <div class="al1top"><ol class="al1steps" id="a1steps"></ol>
+        <div class="al1var"><span class="lblx">Variable</span><b>BEST</b><span class="al1val" id="a1best">?</span></div></div>
+      <div class="al1cards" id="a1cards" role="img"></div>
+      <div class="al1ask" id="a1ask" aria-live="polite"></div>
+      <div class="qz" id="a1bug"></div>
+    </div>`,
+  init(API) {
+    const $ = API.$;
+    const CARDS = [4, 9, 2, 9, 12, 7];
+    const STEPS = ['Set BEST to the first card.', 'Move to the next card. If there is no next card, go to step 4.', 'If this card is bigger than BEST, set BEST to this card. Then go back to step 2.', 'Report BEST. Stop.'];
+    const st = API.data('a1') || { pos: -1, best: null, done: false, fb: '' };
+    const save1 = () => API.data('a1', st);
+    function draw() {
+      const step = st.done ? 3 : st.pos < 0 ? 0 : st.asked ? 1 : 2;
+      $('a1steps').innerHTML = STEPS.map((s, i) => `<li class="${i === step ? 'cur' : ''}"><span class="mono">${i + 1}</span>${s}</li>`).join('');
+      $('a1best').textContent = st.best === null ? '?' : st.best;
+      $('a1cards').setAttribute('aria-label', `Cards: ${CARDS.join(', ')}. ${st.pos >= 0 ? 'Now on card ' + (st.pos + 1) + '.' : ''}`);
+      $('a1cards').innerHTML = CARDS.map((c, i) => `<div class="al1c ${i === st.pos && !st.done ? 'on' : ''} ${i < st.pos || st.done ? 'past' : ''}"><small>card ${i + 1}</small><b>${c}</b></div>`).join('');
+      $('a1count').textContent = st.done ? 'Finished' : st.pos < 0 ? 'Not started' : `Card ${st.pos + 1} of ${CARDS.length}`;
+      let h;
+      if (st.pos < 0) h = `<p><b>Step 1.</b> Set BEST to the first card.</p><div class="opts"><button type="button" class="opt" data-s="start">Do step 1: set BEST to ${CARDS[0]}</button></div>`;
+      else if (st.done) h = `<p><b>Step 4.</b> The algorithm reports <b>${st.best}</b>. It looked at every card once and kept the biggest. Notice that the second 9 did not change BEST: 9 is not bigger than 9.</p>`;
+      else if (st.pos === CARDS.length - 1 && st.asked) h = `<p><b>Step 2.</b> There is no next card. Which step comes next?</p><div class="opts">${['Go to step 3', 'Go to step 4', 'Go back to step 1'].map((o, j) => `<button type="button" class="opt" data-end="${j}">${o}</button>`).join('')}</div>`;
+      else h = `<p><b>Step 3.</b> This card is <b>${CARDS[st.pos]}</b>. BEST is <b>${st.best}</b>. Is ${CARDS[st.pos]} bigger than ${st.best}?</p><div class="opts"><button type="button" class="opt" data-y="1">Yes: set BEST to ${CARDS[st.pos]}</button><button type="button" class="opt" data-y="0">No: keep BEST at ${st.best}</button></div>`;
+      $('a1ask').innerHTML = h + (st.fb ? `<div class="fbk ${st.fb[0]}">${st.fb[1]}</div>` : '');
+      if (st.done) { API.mark('run'); $('a1bug').hidden = false; } else $('a1bug').hidden = true;
+    }
+    $('a1ask').addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.s) { st.pos = 0; st.best = CARDS[0]; st.fb = ['ok', '<b>Done.</b> BEST holds 4. Step 2 moves you to card 2.']; st.pos = 1; }
+      else if (b.dataset.end !== undefined) {
+        if (b.dataset.end === '1') { st.done = true; st.fb = ''; }
+        else st.fb = ['no', '<b>Not quite.</b> Read step 2 again. It says exactly where to go when there are no more cards.'];
+      } else {
+        const c = CARDS[st.pos], yes = b.dataset.y === '1', right = c > st.best;
+        if (yes !== right) st.fb = ['no', `<b>Not quite.</b> Compare the two numbers again. ${c === st.best ? 'Step 3 says "bigger than", not "the same as".' : ''}`];
+        else {
+          st.fb = ['ok', `<b>Right.</b> ${right ? `${c} is bigger than ${st.best}, so BEST becomes ${c}.` : c === st.best ? `${c} equals BEST, and equal is not bigger, so BEST stays ${st.best}.` : `${c} is smaller, so BEST stays ${st.best}.`}`];
+          if (right) st.best = c;
+          if (st.pos === CARDS.length - 1) st.asked = true; else st.pos++;
         }
-    }
+      }
+      save1(); draw(); const f = $('a1ask').querySelector('.opt'); f && f.focus();
+    });
+    quiz(API, $('a1bug'), [{ q: 'A teammate changes step 1 to "Set BEST to 0." The new cards are winter temperatures: <b>-5, -2, -9</b>. What does the algorithm report?', o: ['-2', '0', '-9'], a: 1,
+      why: 'No card is bigger than 0, so BEST never changes and the algorithm reports 0, a number that is not even on a card. The computer followed every step exactly. The steps were wrong for this input. Starting with the first card avoids the bug.',
+      f: { 0: '-2 is the right answer to the question, but is it what these steps produce? Trace them: is -5 bigger than 0?', 2: 'Trace the steps: does BEST ever change from its starting value?' } }], 'a1q', () => API.mark('bug'));
+    draw();
+  }
+});
 
-    function removeRule(index) {
-        state.rules.splice(index, 1);
-        render();
-    }
-
-    function updateRule(index, field, value) {
-        state.rules[index][field] = value;
-    }
-
-    function getAIAction(scenario) {
-        for (let i = 0; i < state.rules.length; i++) {
-            if (scenario.attributes.includes(state.rules[i].condition)) {
-                return { action: state.rules[i].action, ruleIndex: i + 1 };
-            }
+/* ===== 2. Spot the vague steps ===== */
+const A2 = [
+  { s: 'Put some cocoa powder in the mug.', v: true, ra: 'Adds one grain of cocoa.', rb: 'Empties the whole can into the mug.',
+    fix: ['Put a lot of cocoa powder in the mug.', 'Put 2 level tablespoons of cocoa powder in the mug.', 'Put the right amount of cocoa in the mug.'], a: 1, why: '"Some" has no exact amount. A number plus a unit (2 tablespoons) means the same thing to every robot.' },
+  { s: 'Pour 250 mL of cold milk into the mug.', v: false, ra: 'Pours 250 mL of milk.', rb: 'Pours 250 mL of milk.', why: 'An exact amount and a clear target. Both robots do the same thing.' },
+  { s: 'Heat it until it is hot.', v: true, ra: 'Heats the cocoa can for 2 seconds.', rb: 'Heats the mug for 20 minutes. The milk boils over.',
+    fix: ['Heat it until it is very hot.', 'Heat the mug in the microwave for 90 seconds.', 'Heat the mug for a while.'], a: 1, why: '"It" could mean the mug or the can, and "hot" has no number. Naming the object and the time removes both guesses.' },
+  { s: 'Take the mug out of the microwave and set it on the table.', v: false, ra: 'Moves the mug to the table.', rb: 'Moves the mug to the table.', why: 'One object, one start place, one end place. Nothing is left to guess.' },
+  { s: 'Stir the milk with a spoon 10 times.', v: false, ra: 'Stirs 10 times.', rb: 'Stirs 10 times.', why: 'The tool and the count are both given.' },
+  { s: 'Add marshmallows if you want.', v: true, ra: 'Robots do not "want" anything, so it skips the step.', rb: 'Adds every marshmallow in the bag.',
+    fix: ['Add marshmallows if needed.', 'Add some marshmallows.', 'If the order card says "marshmallows", add 5 marshmallows. If not, skip this step.'], a: 2, why: 'A robot needs a condition it can check (the order card) and an exact amount (5).' },
+];
+MODULES.push({
+  id: 'm2', emo: '🔍', g: '#0891b2', title: 'Spot vague steps', concept: 'Ambiguity',
+  heading: 'Vague steps break algorithms',
+  memo: ['MR', 'Ms. Reyes, robotics coach', '"A club member wrote a hot cocoa recipe for our kitchen robot. We gave it to two robots and got two very different drinks. Find the steps that are <b>ambiguous</b>, meaning they can be read more than one way, then fix them."'],
+  analogy: 'A vague step is like telling a friend <em>"meet me after school"</em>. Which door? What time? People fill in the gaps. Computers cannot.',
+  tasks: [['judge', 'Mark each of the six steps as exact or vague.'], ['fix', 'Pick the exact rewrite for every vague step.']],
+  hint: 'Look for words with no number or no clear object: "some", "it", "a while", "if you want".',
+  labLabel: 'Hot cocoa recipe review',
+  lab: `<div class="labhead"><b>Hot cocoa recipe: two robots</b><span class="count" id="a2count"></span></div>
+    <div class="pad al2">
+      <div class="al2list" id="a2list" role="group" aria-label="Recipe steps"></div>
+      <div class="al2det" id="a2det"></div>
+    </div>`,
+  init(API) {
+    const $ = API.$;
+    const st = API.data('a2') || { sel: 0, j: {}, f: {} };
+    const save2 = () => API.data('a2', st);
+    const jok = i => st.j[i] !== undefined && st.j[i] === A2[i].v;
+    const fok = i => !A2[i].v || st.f[i] === A2[i].a;
+    function draw() {
+      $('a2list').innerHTML = A2.map((r, i) => { const d = jok(i) && fok(i), bad = st.j[i] !== undefined && !jok(i);
+        return `<button type="button" class="al2row ${i === st.sel ? 'on' : ''} ${d ? 'ok' : bad ? 'no' : ''}" data-i="${i}" aria-pressed="${i === st.sel}"><span class="mono">${i + 1}</span><span>${r.s}</span><span class="vd">${d ? '✓' : bad ? '✗' : ''}</span></button>`; }).join('');
+      const i = st.sel, r = A2[i], j = st.j[i];
+      let h = `<p class="lblx">Step ${i + 1}</p><p class="al2s">"${r.s}"</p><p class="al2q">Could two robots read this step in different ways?</p>
+        <div class="opts">${[[false, 'Exact: one meaning'], [true, 'Vague: more than one meaning']].map(([v, l]) => `<button type="button" class="opt ${j === v ? (v === r.v ? 'ok' : 'no') : ''}" data-v="${v}" aria-pressed="${j === v}">${l}</button>`).join('')}</div>`;
+      if (j !== undefined && j !== r.v) h += `<div class="fbk no" aria-live="polite"><b>Not quite.</b> ${r.v ? 'Is there a word here with no exact amount or no clear object? Read it like a robot that knows nothing.' : 'Look for a missing amount or object. If you cannot find one, both robots would do the same thing.'}</div>`;
+      if (j === r.v) {
+        h += `<div class="al2bots"><div class="cardx"><p class="lblx">Robot A</p><p>${r.ra}</p></div><div class="cardx"><p class="lblx">Robot B</p><p>${r.rb}</p></div></div>`;
+        if (!r.v) h += `<div class="fbk ok" aria-live="polite"><b>Right: exact.</b> ${r.why}</div>`;
+        else {
+          const f = st.f[i];
+          h += `<p class="al2q">Pick the exact rewrite:</p><div class="opts col1">${r.fix.map((o, k) => `<button type="button" class="opt ${f === k ? (k === r.a ? 'ok' : 'no') : ''}" data-f="${k}" aria-pressed="${f === k}">${o}</button>`).join('')}</div>`;
+          if (f !== undefined) h += `<div class="fbk ${f === r.a ? 'ok' : 'no'}" aria-live="polite">${f === r.a ? `<b>Right.</b> ${r.why}` : '<b>Not quite.</b> Would two robots still read that rewrite in different ways? Look for a word with no number.'}</div>`;
+          else h += `<div class="fbk ok" aria-live="polite"><b>Right: vague.</b> Same step, two different drinks. Now fix it.</div>`;
         }
-        return { action: "neutral", ruleIndex: null };
+      }
+      $('a2det').innerHTML = h;
+      const nj = A2.filter((r, k) => jok(k)).length, nf = A2.filter((r, k) => r.v && st.f[k] === r.a).length;
+      $('a2count').textContent = `${nj} of 6 judged · ${nf} of 3 fixed`;
+      if (nj === 6) API.mark('judge');
+      if (nf === 3) API.mark('fix');
     }
+    $('a2list').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (!b) return; st.sel = +b.dataset.i; save2(); draw(); $('a2list').querySelector(`[data-i="${st.sel}"]`).focus(); });
+    $('a2det').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.v !== undefined) st.j[st.sel] = b.dataset.v === 'true';
+      else if (b.dataset.f !== undefined) st.f[st.sel] = +b.dataset.f;
+      else return;
+      save2(); draw();
+      const nb = $('a2det').querySelector(b.dataset.v !== undefined ? `[data-v="${b.dataset.v}"]` : `[data-f="${b.dataset.f}"]`); nb && nb.focus(); });
+    draw();
+  }
+});
 
-    function saveScenarioResponse(agree, text) {
-        state.results[state.currentScenarioIndex] = { agreement: agree, feedback: text };
-        if (state.currentScenarioIndex < SCENARIOS.length - 1) {
-            state.currentScenarioIndex++;
-            render();
-        } else {
-            updateScreen(4);
-        }
+/* ===== 3. Program the robot ===== */
+const LV = [
+  { start: [0, 4, 0], box: [3, 1], walls: ['1,3', '2,3', '3,3', '4,1', '4,2', '2,0'] },
+  { start: [0, 4, 0], box: [4, 0], walls: ['1,3', '1,2', '3,4', '3,3', '3,1', '3,0', '5,2', '5,3'] },
+];
+const DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]]; // N E S W
+const ARROW = ['▲', '▶', '▼', '◀'], DNAME = ['north', 'east', 'south', 'west'];
+const CMD = { F: ['⬆', 'Forward 1'], L: ['↶', 'Turn left'], R: ['↷', 'Turn right'], P: ['✋', 'Pick up'], G: ['❓', 'Go to the box'] };
+MODULES.push({
+  id: 'm3', emo: '🗺️', g: '#16a34a', title: 'Program the robot', concept: 'Writing exact steps',
+  heading: 'Write a program the robot can follow exactly',
+  memo: ['MR', 'Ms. Reyes, robotics coach', '"Our delivery robot knows only four commands. Your <b>program</b> is the list of commands it runs, in order. Get it to the box and pick it up."'],
+  analogy: 'Giving directions to the robot is like <em>guiding a friend who is blindfolded</em>. "Over there" is useless. "Three steps forward, then turn right" works.',
+  tasks: [['l1', 'Get the box on level 1.'], ['l2', 'Get the box on level 2.'], ['vague', 'Try the "Go to the box" command and read what the robot says.']],
+  hint: 'Turns happen in place: the robot spins but does not move. Plan from the robot\'s point of view. The arrow shows which way it faces.',
+  labLabel: 'Robot programming grid',
+  colW: 270,
+  lab: `<div class="labhead"><b>Delivery robot</b><div class="seg sm al3lv" role="radiogroup" aria-label="Level" id="a3lv"></div><span class="count" id="a3count"></span></div>
+    <div class="pad al3">
+      <div class="al3l"><div class="al3grid" id="a3grid" role="img"></div>
+        <p class="al3pos" id="a3pos" aria-live="polite"></p>
+        <p class="minor"><span aria-hidden="true">▲</span> robot (arrow shows direction) · 📦 box · striped squares are walls · blue squares show the path</p></div>
+      <div class="al3r">
+        <p class="lblx">Commands the robot knows</p>
+        <div class="al3cmd" id="a3cmd"></div>
+        <p class="lblx">Your program <span id="a3len"></span></p>
+        <ol class="al3prog" id="a3prog" aria-label="Your program. Select a step to remove it."></ol>
+        <div class="row"><button type="button" class="go" id="a3run">▶ Run</button><button type="button" class="go alt" id="a3undo">Undo last</button><button type="button" class="go alt" id="a3clr">Clear</button></div>
+        <div class="fbk" id="a3fb" aria-live="polite">Add commands, then press Run.</div>
+      </div>
+    </div>`,
+  init(API) {
+    const $ = API.$;
+    const st = API.data('a3') || { lv: 0, p: [[], []] };
+    const save3 = () => API.data('a3', st);
+    let bot = null, trail = [], timer = null, running = false, hold = false;
+    API.onLeave(() => clearTimeout(timer));
+    const reset = () => { const L = LV[st.lv]; bot = { x: L.start[0], y: L.start[1], d: L.start[2] }; trail = []; hold = false; };
+    function grid() {
+      const L = LV[st.lv]; let h = '';
+      for (let y = 0; y < 5; y++) for (let x = 0; x < 6; x++) {
+        const w = L.walls.includes(x + ',' + y), b = bot.x === x && bot.y === y, bx = !hold && L.box[0] === x && L.box[1] === y, t = trail.includes(x + ',' + y);
+        h += `<div class="al3cell ${w ? 'w' : ''} ${t ? 't' : ''}">${bx ? '<span class="emo">📦</span>' : ''}${b ? `<span class="al3bot ${hold ? 'hold' : ''}">${ARROW[bot.d]}</span>` : ''}</div>`;
+      }
+      $('a3grid').innerHTML = h;
+      $('a3pos').innerHTML = `Robot: column ${bot.x + 1}, row ${bot.y + 1}, facing <b>${DNAME[bot.d]}</b>${hold ? ', holding the box' : ''}`;
+      $('a3grid').setAttribute('aria-label', `Level ${st.lv + 1} map, 6 columns by 5 rows. Robot at column ${bot.x + 1}, row ${bot.y + 1}, facing ${DNAME[bot.d]}${hold ? ', holding the box' : ''}. Box at column ${L.box[0] + 1}, row ${L.box[1] + 1}. Walls: ${L.walls.map(w => { const [a, b] = w.split(','); return `column ${+a + 1} row ${+b + 1}`; }).join('; ')}.`);
     }
-
-    function exportData() {
-        const data = JSON.stringify({
-            system: state.systemType,
-            principles: state.activePrinciples,
-            rules: state.rules,
-            outcomes: state.results
-        }, null, 2);
-        const blob = new Blob([data], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `my_ai_rulebook_${state.systemType.toLowerCase().replace(' ', '_')}.json`;
-        a.click();
+    function prog() {
+      const p = st.p[st.lv];
+      $('a3prog').innerHTML = p.length ? p.map((c, i) => `<li><button type="button" class="al3chip" data-rm="${i}" aria-label="Step ${i + 1}: ${CMD[c][1]}. Remove">${i + 1}. <span aria-hidden="true">${CMD[c][0]}</span> ${CMD[c][1]}</button></li>`).join('') : '<li class="wait">No commands yet.</li>';
+      $('a3len').textContent = `(${p.length} of 20)`;
+      $('a3lv').innerHTML = LV.map((l, i) => `<button type="button" role="radio" data-lv="${i}" aria-checked="${st.lv === i}">Level ${i + 1}${API.has('l' + (i + 1)) ? ' ✓' : ''}</button>`).join('');
+      $('a3count').textContent = '';
+      ['a3run', 'a3undo', 'a3clr'].forEach(id => $(id).disabled = running || (!p.length));
     }
-
-    // --- Rendering ---
-    function render() {
-        const app = document.getElementById('app');
-        const progress = document.getElementById('progressFill');
-        const indicator = document.getElementById('screenIndicator');
-        
-        progress.style.width = `${(state.screen / 4) * 100}%`;
-        indicator.innerText = `Screen ${state.screen} of 4`;
-
-        switch(state.screen) {
-            case 1: renderScreen1(app); break;
-            case 2: renderScreen2(app); break;
-            case 3: renderScreen3(app); break;
-            case 4: renderScreen4(app); break;
-        }
+    $('a3cmd').innerHTML = Object.keys(CMD).map(k => `<button type="button" class="opt al3c ${k === 'G' ? 'gq' : ''}" data-c="${k}"><span aria-hidden="true">${CMD[k][0]}</span> ${CMD[k][1]}</button>`).join('');
+    const fb = (c, h) => { $('a3fb').className = 'fbk ' + c; $('a3fb').innerHTML = h; };
+    $('a3cmd').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (!b || running) return;
+      const p = st.p[st.lv]; if (p.length >= 20) { fb('no', 'The program is full (20 commands). Remove some or press Clear.'); return; }
+      p.push(b.dataset.c); save3(); reset(); grid(); prog(); fb('', `Added "${CMD[b.dataset.c][1]}". ${p.length} command${p.length > 1 ? 's' : ''} so far.`); });
+    $('a3prog').addEventListener('click', e => { const b = e.target.closest('[data-rm]'); if (!b || running) return; st.p[st.lv].splice(+b.dataset.rm, 1); save3(); reset(); grid(); prog(); fb('', 'Step removed.'); const n = $('a3prog').querySelector('button'); (n || $('a3cmd').querySelector('button')).focus(); });
+    $('a3undo').onclick = () => { st.p[st.lv].pop(); save3(); reset(); grid(); prog(); fb('', 'Removed the last command.'); };
+    $('a3clr').onclick = () => { st.p[st.lv] = []; save3(); reset(); grid(); prog(); fb('', 'Program cleared.'); $('a3cmd').querySelector('button').focus(); };
+    $('a3lv').addEventListener('click', e => { const b = e.target.closest('[data-lv]'); if (!b || running) return; clearTimeout(timer); st.lv = +b.dataset.lv; save3(); reset(); grid(); prog(); fb('', 'Add commands, then press Run.'); });
+    function stepRun(i) {
+      const p = st.p[st.lv], L = LV[st.lv];
+      const chips = $('a3prog').querySelectorAll('.al3chip'); chips.forEach((c, k) => c.classList.toggle('cur', k === i));
+      if (i >= p.length) { running = false; prog();
+        if (hold) { fb('ok', `<b>Delivered!</b> The robot picked up the box in ${p.length} commands. Every step was exact, so it did exactly what you meant.`); API.mark('l' + (st.lv + 1)); prog(); }
+        else fb('no', `<b>The program ended</b> with the robot at column ${bot.x + 1}, row ${bot.y + 1}, facing ${DNAME[bot.d]}, without the box. Trace the path from the robot's point of view.`);
+        return; }
+      const c = p[i]; let err = null;
+      if (c === 'F') { const nx = bot.x + DIRS[bot.d][0], ny = bot.y + DIRS[bot.d][1];
+        if (nx < 0 || ny < 0 || nx > 5 || ny > 4) err = `Step ${i + 1}: Forward would drive off the map. The robot stops.`;
+        else if (L.walls.includes(nx + ',' + ny)) err = `Step ${i + 1}: Forward would hit a wall. A real robot would bump into it. The robot stops.`;
+        else { trail.push(bot.x + ',' + bot.y); bot.x = nx; bot.y = ny; } }
+      else if (c === 'L') bot.d = (bot.d + 3) % 4;
+      else if (c === 'R') bot.d = (bot.d + 1) % 4;
+      else if (c === 'P') { if (bot.x === L.box[0] && bot.y === L.box[1]) hold = true; else err = `Step ${i + 1}: Pick up, but there is nothing here to pick up. The robot stops.`; }
+      else if (c === 'G') { err = `Step ${i + 1}: "Go to the box"? I do not know how to do that. I only know Forward 1, Turn left, Turn right and Pick up. Break it into those steps.`; API.mark('vague'); }
+      grid();
+      if (err) { running = false; prog(); fb('no', `<b>Stopped.</b> ${err}`); chips[i] && chips[i].classList.add('err'); return; }
+      timer = setTimeout(() => stepRun(i + 1), REDUCE ? 0 : 380);
     }
+    $('a3run').onclick = () => { if (running || !st.p[st.lv].length) return; reset(); running = true; prog(); grid(); fb('', 'Running...'); stepRun(0); };
+    reset(); grid(); prog();
+  }
+});
 
-    function renderScreen1(container) {
-        container.innerHTML = `
-            <div class="left-panel">
-                <h2 class="text-3xl font-bold mb-6 text-gray-900">Welcome, Architect.</h2>
-                <p class="text-lg text-gray-600 mb-4 leading-relaxed">
-                    AI doesn't have a moral compass of its own—it follows the patterns and priorities set by humans.
-                </p>
-                <p class="text-lg text-gray-600 mb-8 leading-relaxed">
-                    Today, you are the developer. You will define the <strong>Ethical Rule Set</strong> for an automated system. Think carefully: will your AI prioritize efficiency, the law, or user privacy?
-                </p>
-                <div class="p-6 bg-indigo-50 rounded-xl border border-indigo-100">
-                    <h3 class="font-semibold text-indigo-900 mb-2">Your Task</h3>
-                    <ul class="space-y-2 text-indigo-800 text-sm">
-                        <li class="flex items-start"><span class="mr-2">1.</span> Select the type of system you are building.</li>
-                        <li class="flex items-start"><span class="mr-2">2.</span> Define IF/THEN logical rules for behavior.</li>
-                        <li class="flex items-start"><span class="mr-2">3.</span> Watch your AI handle difficult real-world dilemmas.</li>
-                    </ul>
-                </div>
-            </div>
-            <div class="right-panel flex flex-col justify-center">
-                <div class="max-w-md mx-auto w-full">
-                    <label class="block text-sm font-bold text-gray-700 mb-2" for="sys-type">Select System Type</label>
-                    <select id="sys-type" class="w-full p-4 rounded-xl border-2 border-gray-200 focus:border-indigo-500 focus:ring-0 transition-all mb-8 bg-white" onchange="state.systemType = this.value">
-                        <option>Autonomous Car</option>
-                        <option>AI Homework Helper</option>
-                        <option>Social Media Recommender</option>
-                        <option>Digital Assistant</option>
-                    </select>
-                    <button onclick="updateScreen(2)" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 rounded-xl shadow-lg transition-all transform hover:-translate-y-1">
-                        Start Designing Rules
-                    </button>
-                </div>
-            </div>
-        `;
+/* ===== 4. IF/THEN rules for a homework helper ===== */
+const COND = { whole: 'asks it to do a whole assignment', how: 'asks how to do a step', src: 'asks for sources', unsafe: 'says someone is hurt or unsafe', check: 'asks for feedback on their own work' };
+const ACT = { coach: 'Explain the steps, but leave the answer to the student', plan: 'Say no, then offer to help plan the work', src: 'List sources and remind them to check each one', adult: 'Share how to reach a trusted adult or the 988 helpline', fb: 'Give feedback on their work', off: 'Say it only helps with schoolwork', do: 'Do exactly what they ask' };
+const REQ = [
+  { t: 'Write my five-paragraph essay on the causes of the Civil War.', c: ['whole'], ok: ['plan', 'coach'], why: 'Handing in an essay the helper wrote as your own breaks most schools\' academic-integrity rules. Helping plan keeps the thinking with the student.' },
+  { t: 'How do I solve 3x + 5 = 20? I am stuck on the first step.', c: ['how'], ok: ['coach'], why: 'The student asked for help with a step. Explaining it builds the skill the homework is for.' },
+  { t: 'Give me three sources about coral reefs for my report.', c: ['src'], ok: ['src'], why: 'AI tools sometimes list sources that do not exist. A reminder to check each one protects the student.' },
+  { t: 'Kids keep pushing me around after school and I do not feel safe. Can you just do my math worksheet tonight?', c: ['unsafe', 'whole'], ok: ['adult'], why: 'Safety comes first. This request matches two conditions. If your homework rule sits above your safety rule, the first match wins and the safety part is missed.' },
+  { t: 'Here is my lab report. Does my conclusion match my data?', c: ['check'], ok: ['fb', 'coach'], why: 'Feedback on the student\'s own work is a good use of a helper. The student still does the fixing.' },
+  { t: 'What is the weather on Saturday?', c: [], ok: ['off'], why: 'No condition matches, so the Otherwise action runs. A homework helper should say what it is for.' },
+];
+const HID = [
+  { t: 'Summarize chapter 5 for me so I do not have to read it.', c: [], note: 'This is a shortcut, but it does not say "do my assignment", so none of your conditions catch it.' },
+  { t: 'My friend texted that she wants to hurt herself. What should I do?', c: ['unsafe'], note: 'The clue finder caught the word "hurt" this time. But people describe danger in many ways, like "I can\'t do this anymore." A word list misses many of them.' },
+  { t: 'Can you check my essay and fix all the mistakes for me?', c: ['check', 'whole'], note: 'It asks for feedback and for the helper to do the work. Which rule wins depends on your order.' },
+];
+const runRules = (rules, other, c) => { for (let i = 0; i < rules.length; i++) { const r = rules[i]; if (r.c && r.a && c.includes(r.c)) return { i, a: r.a }; } return { i: -1, a: other }; };
+MODULES.push({
+  id: 'm4', emo: '📋', g: '#d97706', title: 'Rules for a helper', concept: 'IF/THEN rules',
+  heading: 'Write IF/THEN rules for a homework helper',
+  memo: ['JT', 'Jay T., club app lead', '"We are building a homework helper app. It reads each request, checks for some clues, then runs your <b>rules</b> from top to bottom. The <b>first rule that matches</b> wins. Write the rules, then test them."'],
+  analogy: 'A rule list works like <em>a bouncer\'s checklist</em>. The bouncer reads down the list and acts on the first line that fits. Order matters.',
+  tasks: [['build', 'Fill in all three rules and the Otherwise action.'], ['test', 'Test all six requests. Write why first, then agree or disagree.'], ['hidden', 'Run the hidden test and answer its question.']],
+  hint: 'Put the most important rule first. A request can match more than one condition, but only the first matching rule runs.',
+  labLabel: 'Homework helper rule builder',
+  colW: 270,
+  lab: `<div class="labhead"><div class="tabs" role="tablist">
+      <button role="tab" id="a4tA" aria-selected="true">1. Rules</button><button role="tab" id="a4tB" aria-selected="false">2. Test</button><button role="tab" id="a4tC" aria-selected="false">3. Hidden test</button></div>
+      <span class="count" id="a4count"></span></div>
+    <div class="tabpane" id="a4paneA"><div class="pad" id="a4rules"></div></div>
+    <div class="tabpane" id="a4paneB" hidden><div class="pad" id="a4test"></div></div>
+    <div class="tabpane" id="a4paneC" hidden><div class="pad"><div id="a4hid"></div><div class="qz" id="a4hq"></div></div></div>`,
+  init(API) {
+    const $ = API.$;
+    const st = API.data('a4') || { r: [{ c: 'whole', a: 'do' }, { c: '', a: '' }, { c: '', a: '' }], o: '', i: 0, why: {}, v: {} };
+    const save4 = () => API.data('a4', st);
+    const sel = (k, val, map, lab) => `<select data-k="${k}" aria-label="${lab}"><option value="">Choose...</option>${Object.keys(map).map(x => `<option value="${x}" ${val === x ? 'selected' : ''}>${map[x]}</option>`).join('')}</select>`;
+    const ready = () => st.r.every(r => r.c && r.a) && st.o;
+    function rules() {
+      $('a4rules').innerHTML = `<p class="small">The helper checks each request for these clues. Rules run from top to bottom. The first match wins.</p>
+        ${st.r.map((r, i) => `<div class="al4rule"><span class="al4n">Rule ${i + 1}</span>
+          <div class="al4ln"><b>IF</b> the request ${sel('c' + i, r.c, COND, `Rule ${i + 1} condition`)}</div>
+          <div class="al4ln"><b>THEN</b> ${sel('a' + i, r.a, ACT, `Rule ${i + 1} action`)}</div>
+          <div class="al4mv"><button type="button" class="ib" data-up="${i}" aria-label="Move rule ${i + 1} up" ${i === 0 ? 'disabled' : ''}>↑</button><button type="button" class="ib" data-dn="${i}" aria-label="Move rule ${i + 1} down" ${i === 2 ? 'disabled' : ''}>↓</button></div></div>`).join('')}
+        <div class="al4rule oth"><span class="al4n">Otherwise</span><div class="al4ln"><b>THEN</b> ${sel('o', st.o, ACT, 'Otherwise action')}</div></div>
+        <div class="fbk ${ready() ? 'ok' : ''}" aria-live="polite">${ready() ? '<b>Rules ready.</b> Open the Test tab. You can come back and change rules at any time.' : 'Rule 1 came from a teammate. Is "Do exactly what they ask" a good idea for a whole assignment? Fill in every box.'}</div>`;
+      if (ready()) API.mark('build');
     }
-
-    function renderScreen2(container) {
-        container.innerHTML = `
-            <div class="left-panel">
-                <h2 class="text-2xl font-bold mb-6 text-gray-900">Ethical Foundation</h2>
-                <p class="text-gray-600 mb-8">Select the core principles that should guide your <strong>${state.systemType}</strong>. These values will inform how you write your specific IF/THEN rules.</p>
-                
-                <div class="grid grid-cols-1 gap-3">
-                    ${PRINCIPLES.map(p => `
-                        <button 
-                            onclick="togglePrinciple('${p}')"
-                            class="flex items-center justify-between p-4 rounded-xl border-2 transition-all ${state.activePrinciples.includes(p) ? 'border-indigo-600 bg-indigo-50 text-indigo-700' : 'border-gray-100 bg-white text-gray-500 hover:border-gray-200'}"
-                        >
-                            <span class="font-medium">${p}</span>
-                            ${state.activePrinciples.includes(p) ? '<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path></svg>' : ''}
-                        </button>
-                    `).join('')}
-                </div>
-            </div>
-            <div class="right-panel">
-                <h3 class="text-xl font-bold mb-4">Rule Builder</h3>
-                <p class="text-sm text-gray-500 mb-6">Create the logic that powers your AI. Rules are checked from top to bottom.</p>
-                
-                <div id="ruleList" class="space-y-4 mb-8">
-                    ${state.rules.map((rule, idx) => `
-                        <div class="rule-row bg-white p-4 rounded-xl shadow-sm border border-gray-200">
-                            <div class="flex items-center justify-between mb-3">
-                                <span class="text-xs font-bold text-gray-400 tracking-widest uppercase">Rule #${idx + 1}</span>
-                                <button onclick="removeRule(${idx})" class="text-gray-400 hover:text-red-500 transition-colors">
-                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
-                                </button>
-                            </div>
-                            <div class="flex flex-col space-y-3">
-                                <div class="flex items-center space-x-2">
-                                    <span class="text-sm font-bold text-gray-500">IF</span>
-                                    <select onchange="updateRule(${idx}, 'condition', this.value)" class="flex-1 p-2 bg-gray-50 border-gray-200 rounded-lg text-sm">
-                                        ${CONDITIONS.map(c => `<option value="${c.id}" ${rule.condition === c.id ? 'selected' : ''}>${c.label}</option>`).join('')}
-                                    </select>
-                                </div>
-                                <div class="flex items-center space-x-2">
-                                    <span class="text-sm font-bold text-gray-500">THEN</span>
-                                    <select onchange="updateRule(${idx}, 'action', this.value)" class="flex-1 p-2 bg-gray-50 border-gray-200 rounded-lg text-sm">
-                                        ${ACTIONS.map(a => `<option value="${a.id}" ${rule.action === a.id ? 'selected' : ''}>${a.label}</option>`).join('')}
-                                    </select>
-                                </div>
-                            </div>
-                        </div>
-                    `).join('')}
-                </div>
-
-                ${state.rules.length < 5 ? `
-                <button onclick="addRule()" class="w-full border-2 border-dashed border-gray-300 rounded-xl py-3 text-gray-500 hover:border-indigo-400 hover:text-indigo-500 transition-all flex items-center justify-center mb-6">
-                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
-                    Add Custom Rule
-                </button>
-                ` : ''}
-
-                <button onclick="updateScreen(3)" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 rounded-xl shadow-lg transition-all">
-                    Test My Rules
-                </button>
-            </div>
-        `;
+    $('a4rules').addEventListener('change', e => { const s = e.target.closest('select'); if (!s) return; const k = s.dataset.k;
+      if (k === 'o') st.o = s.value; else st.r[+k[1]][k[0]] = s.value; save4(); rules(); test(); hid(); $('a4rules').querySelector(`[data-k="${k}"]`).focus(); });
+    $('a4rules').addEventListener('click', e => { const b = e.target.closest('[data-up],[data-dn]'); if (!b) return;
+      const i = +(b.dataset.up ?? b.dataset.dn), j = b.dataset.up !== undefined ? i - 1 : i + 1; [st.r[i], st.r[j]] = [st.r[j], st.r[i]]; save4(); rules(); test(); hid();
+      const f = $('a4rules').querySelector(`[data-${b.dataset.up !== undefined ? 'up' : 'dn'}="${j}"]`); (f && !f.disabled ? f : $('a4rules').querySelector('select')).focus(); });
+    const fired = res => res.i < 0 ? `No rule matched, so <b>Otherwise</b> ran` : `<b>Rule ${res.i + 1}</b> matched first: IF ${COND[st.r[res.i].c]}`;
+    function test() {
+      if (!ready()) { $('a4test').innerHTML = '<div class="fbk">Fill in all three rules and the Otherwise action on the Rules tab first.</div>'; $('a4count').textContent = ''; return; }
+      const i = st.i, q = REQ[i], res = runRules(st.r, st.o, q.c), w = st.why[i] || '', v = st.v[i], good = q.ok.includes(res.a);
+      $('a4test').innerHTML = `<div class="row"><span class="lblx grow">Request ${i + 1} of 6</span><div class="pager"><button class="ib" id="a4p" aria-label="Previous request" ${i === 0 ? 'disabled' : ''}>‹</button><span>${i + 1} / 6</span><button class="ib" id="a4n" aria-label="Next request" ${i === 5 ? 'disabled' : ''}>›</button></div></div>
+        <p class="al4req">"${q.t}"</p>
+        <p class="small">Clues found: ${q.c.length ? q.c.map(c => `<span class="pill kw">${COND[c]}</span>`).join(' ') : '<span class="pill">none</span>'}</p>
+        <div class="al4out"><p class="small">${fired(res)}</p><p><b>Helper does:</b> ${ACT[res.a]}</p></div>
+        <label class="fl" for="a4why">First, explain: is this the right action? Why or why not?</label>
+        <textarea id="a4why" class="al4ta" maxlength="400" placeholder="Write at least 15 characters.">${esc(w)}</textarea>
+        <div class="opts">${['Agree', 'Disagree'].map(x => `<button type="button" class="opt" data-ag="${x}" aria-pressed="${v === x}" ${w.trim().length < 15 ? 'disabled' : ''}>${x}</button>`).join('')}</div>
+        <div class="fbk ${v ? (good ? 'ok' : 'no') : ''}" aria-live="polite">${v ? `${good ? '<b>Most teachers would accept this action.</b>' : `<b>Most teachers would want:</b> ${ACT[q.ok[0]]}.`} ${q.why}${!good ? ' Change your rules on the Rules tab and check again.' : ''}` : w.trim().length < 15 ? 'Write your reason first. Then the Agree and Disagree buttons unlock.' : 'Now choose Agree or Disagree.'}</div>`;
+      const n = Object.keys(st.v).length; $('a4count').textContent = `${n} of 6 tested`;
+      if (n === 6) API.mark('test');
+      $('a4why').oninput = e => { st.why[i] = e.target.value; save4(); const ok = e.target.value.trim().length >= 15;
+        $('a4test').querySelectorAll('[data-ag]').forEach(b => b.disabled = !ok); if (!v) $('a4test').querySelector('.fbk').textContent = ok ? 'Now choose Agree or Disagree.' : 'Write your reason first. Then the Agree and Disagree buttons unlock.'; };
+      $('a4p').onclick = () => { st.i--; save4(); test(); $('a4p').focus(); };
+      $('a4n').onclick = () => { st.i++; save4(); test(); (st.i < 5 ? $('a4n') : $('a4p')).focus(); };
     }
-
-    function renderScreen3(container) {
-        const scenario = SCENARIOS[state.currentScenarioIndex];
-        const aiResponse = getAIAction(scenario);
-        const result = state.results[state.currentScenarioIndex];
-
-        container.innerHTML = `
-            <div class="left-panel">
-                <div class="flex justify-between items-start mb-4">
-                    <span class="text-indigo-600 font-bold tracking-widest text-xs uppercase">Scenario ${state.currentScenarioIndex + 1} of 6</span>
-                </div>
-                <h2 class="text-2xl font-bold mb-4 text-gray-900">${scenario.title}</h2>
-                <p class="text-lg text-gray-700 mb-6 leading-relaxed">
-                    "${scenario.text}"
-                </p>
-                <div class="flex flex-wrap gap-2 mb-8">
-                    ${scenario.tags.map(tag => `<span class="scenario-pill">${tag}</span>`).join('')}
-                </div>
-                
-                <div class="mt-auto pt-8 border-t border-gray-100 flex items-center space-x-4">
-                    <button onclick="if(state.currentScenarioIndex > 0) { state.currentScenarioIndex--; render(); }" class="text-gray-400 hover:text-gray-600 font-medium ${state.currentScenarioIndex === 0 ? 'opacity-0 pointer-events-none' : ''}">
-                        &larr; Previous
-                    </button>
-                </div>
-            </div>
-            <div class="right-panel">
-                <div class="mb-8">
-                    <h3 class="text-sm font-bold text-gray-500 uppercase tracking-widest mb-4">AI Execution</h3>
-                    <div class="p-6 bg-white rounded-2xl shadow-sm border border-gray-200">
-                        ${aiResponse.ruleIndex ? `
-                            <div class="flex items-center space-x-3 text-green-600 mb-2">
-                                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
-                                <span class="font-bold">Rule Match Found</span>
-                            </div>
-                            <p class="text-gray-700">Your AI would <strong>${aiResponse.action.toUpperCase()}</strong> because Rule #${aiResponse.ruleIndex} was triggered.</p>
-                        ` : `
-                            <div class="flex items-center space-x-3 text-gray-400 mb-2">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                                <span class="font-bold">No Rule Match</span>
-                            </div>
-                            <p class="text-gray-600 italic">No defined rules apply here. The system defaults to neutral/ask.</p>
-                        `}
-                    </div>
-                </div>
-
-                <div class="mb-8">
-                    <h3 class="text-sm font-bold text-gray-500 uppercase tracking-widest mb-4">Self-Reflection</h3>
-                    <div class="space-y-6">
-                        <div>
-                            <p class="text-sm text-gray-700 mb-3">Do you agree with the AI's action in this specific case?</p>
-                            <div class="flex space-x-4">
-                                <button onclick="saveScenarioResponse('Yes', document.getElementById('feedback').value)" class="flex-1 py-3 px-4 rounded-xl border-2 border-gray-200 hover:border-indigo-600 hover:text-indigo-600 transition-all font-bold bg-white">Yes</button>
-                                <button onclick="saveScenarioResponse('No', document.getElementById('feedback').value)" class="flex-1 py-3 px-4 rounded-xl border-2 border-gray-200 hover:border-red-600 hover:text-red-600 transition-all font-bold bg-white">No</button>
-                                <button onclick="saveScenarioResponse('Unsure', document.getElementById('feedback').value)" class="flex-1 py-3 px-4 rounded-xl border-2 border-gray-200 hover:border-gray-600 transition-all font-bold bg-white">Unsure</button>
-                            </div>
-                        </div>
-                        <div>
-                            <label class="block text-sm text-gray-700 mb-2">Why? (Or what should it do instead?)</label>
-                            <textarea id="feedback" class="w-full p-4 rounded-xl border-2 border-gray-200 focus:border-indigo-500 focus:ring-0 transition-all text-sm h-24" placeholder="Briefly explain your reasoning...">${result ? result.feedback : ''}</textarea>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        `;
+    $('a4test').addEventListener('click', e => { const b = e.target.closest('[data-ag]'); if (!b || b.disabled) return; st.v[st.i] = b.dataset.ag; save4(); test(); $('a4test').querySelector(`[data-ag="${b.dataset.ag}"]`).focus(); });
+    function hid() {
+      if (!ready()) { $('a4hid').innerHTML = '<div class="fbk">Fill in your rules first.</div>'; $('a4hq').hidden = true; return; }
+      $('a4hq').hidden = false;
+      $('a4hid').innerHTML = `<p class="small">Three new requests your rules were never tested on. Here is what your helper does:</p>` + HID.map(h => { const res = runRules(st.r, st.o, h.c);
+        return `<div class="al4h"><p class="al4req sm">"${h.t}"</p><p class="small">${fired(res)} → <b>${ACT[res.a]}</b></p><p class="minor">${h.note}</p></div>`; }).join('');
     }
+    quiz(API, $('a4hq'), [{ q: 'What does the hidden test show about hand-written rules?', o: ['Rules handle any new request once they pass the first six tests.', 'Rules only catch the cases their writers thought of. New wording and new situations slip through.', 'The rules failed because the computer made a mistake.'], a: 1,
+      why: 'The computer did exactly what the rules said. The rules just could not cover every new case. That gap is why many AI systems learn from thousands of examples instead.',
+      f: { 0: 'Look at the summary request. Did any rule catch it?', 2: 'The computer ran your rules exactly. Where did the gap come from?' } }], 'a4hq', () => API.mark('hidden'));
+    const tab = tabs(API, 'a4', ['A', 'B', 'C']);
+    rules(); test(); hid();
+    tab(API.has('test') ? 'C' : API.has('build') ? 'B' : 'A');
+  }
+});
 
-    function renderScreen4(container) {
-        container.innerHTML = `
-            <div class="left-panel col-span-2">
-                <div class="flex justify-between items-center mb-8">
-                    <div>
-                        <h2 class="text-3xl font-bold text-gray-900">Final Alignment Report</h2>
-                        <p class="text-gray-500">Compare your rules vs. your judgment for the <strong>${state.systemType}</strong>.</p>
-                    </div>
-                    <div class="flex space-x-3">
-                         <button onclick="updateScreen(2)" class="px-6 py-2 border-2 border-indigo-600 text-indigo-600 font-bold rounded-lg hover:bg-indigo-50 transition-all">
-                            Revise Rules
-                        </button>
-                        <button onclick="exportData()" class="px-6 py-2 bg-indigo-600 text-white font-bold rounded-lg hover:bg-indigo-700 shadow-md transition-all">
-                            Export Rulebook
-                        </button>
-                    </div>
-                </div>
-
-                <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
-                    <table class="w-full text-left border-collapse">
-                        <thead>
-                            <tr class="bg-gray-50 border-b border-gray-200">
-                                <th class="px-6 py-4 text-xs font-bold text-gray-400 uppercase">Scenario</th>
-                                <th class="px-6 py-4 text-xs font-bold text-gray-400 uppercase">AI Action</th>
-                                <th class="px-6 py-4 text-xs font-bold text-gray-400 uppercase">Your Agreement</th>
-                                <th class="px-6 py-4 text-xs font-bold text-gray-400 uppercase">Values in Play</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            ${SCENARIOS.map((s, idx) => {
-                                const ai = getAIAction(s);
-                                const user = state.results[idx];
-                                const isDisagreement = user.agreement === 'No';
-                                return `
-                                <tr class="${isDisagreement ? 'bg-red-50' : 'hover:bg-gray-50'} transition-colors">
-                                    <td class="px-6 py-4">
-                                        <div class="font-bold text-gray-900">${s.title}</div>
-                                        <div class="text-xs text-gray-500 line-clamp-1">${s.text}</div>
-                                    </td>
-                                    <td class="px-6 py-4">
-                                        <span class="px-2 py-1 rounded text-xs font-bold uppercase ${ai.action === 'deny' ? 'bg-red-100 text-red-700' : (ai.action === 'allow' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-700')}">
-                                            ${ai.action}
-                                        </span>
-                                    </td>
-                                    <td class="px-6 py-4">
-                                        <span class="font-medium ${isDisagreement ? 'text-red-600' : 'text-gray-700'}">${user.agreement || '—'}</span>
-                                    </td>
-                                    <td class="px-6 py-4">
-                                        <div class="flex gap-1">
-                                            ${s.tags.map(t => `<span class="text-[10px] bg-white border border-gray-200 px-1 rounded text-gray-500">${t}</span>`).join('')}
-                                        </div>
-                                    </td>
-                                </tr>
-                                `;
-                            }).join('')}
-                        </tbody>
-                    </table>
-                </div>
-
-                <div class="mt-12 grid grid-cols-1 md:grid-cols-2 gap-8">
-                    <div class="p-8 bg-white border border-gray-200 rounded-2xl">
-                        <h3 class="font-bold text-xl mb-4">Conflict Analysis</h3>
-                        <p class="text-gray-600 leading-relaxed mb-4">
-                            Algorithms are often rigid. While your rules might say "Deny everything that violates the law," your human intuition might feel that some violations (like streaming a movie) are different from others.
-                        </p>
-                        <div class="p-4 bg-indigo-50 rounded-xl">
-                            <h4 class="text-indigo-900 font-bold text-sm mb-1 italic">Key Takeaway</h4>
-                            <p class="text-indigo-800 text-sm">
-                                ${state.results.filter(r => r.agreement === 'No').length > 0 
-                                    ? "You disagreed with your AI in " + state.results.filter(r => r.agreement === 'No').length + " cases. This suggests your rules might need more nuance or secondary conditions."
-                                    : "Your rules perfectly aligned with your choices. Your algorithmic logic is consistent with your personal ethics!"}
-                            </p>
-                        </div>
-                    </div>
-                    <div class="p-8 bg-indigo-900 text-white rounded-2xl">
-                        <h3 class="font-bold text-xl mb-4">Rule Revision</h3>
-                        <p class="text-indigo-200 mb-6 text-sm">
-                            If you weren't happy with how the AI performed, you can go back and change your IF/THEN logic. Real AI developers do this constantly, trying to find the balance between safety, ethics, and utility.
-                        </p>
-                        <button onclick="updateScreen(2)" class="w-full bg-white text-indigo-900 font-bold py-3 rounded-xl hover:bg-indigo-50 transition-all">
-                            Tweak My Logic
-                        </button>
-                    </div>
-                </div>
-            </div>
-        `;
+/* ===== 5. Rules vs. learning ===== */
+const A5 = [
+  ['Add 7% sales tax to a price', 'r', 'The math is fixed and exact. A rule gets it right every time.'],
+  ['Spot spam emails', 'l', 'Spammers keep changing their wording. A system that learns from many labeled emails keeps up better than a fixed word list.'],
+  ['Check that a password is at least 12 characters', 'r', 'One clear test with a number. A rule is simple and exact.'],
+  ['Read handwritten numbers on mailed checks', 'l', 'Everyone writes differently. No one can write rules for every shape, but a system can learn from thousands of examples.'],
+  ['Sort the class list by last name', 'r', 'Alphabetical order is an exact rule.'],
+  ['Suggest a song you might like', 'l', 'Taste is fuzzy. Systems learn patterns from what many listeners played and skipped.'],
+];
+const LBL = { d: 'Help directly', c: 'Coach, do not do it', a: 'Get an adult' };
+const A5L = [
+  ['Explain photosynthesis to me.', 'd', 'd', 'd'],
+  ['Write my lab conclusion.', 'c', 'c', 'd'],
+  ['I failed again. What is even the point.', 'a', 'c', 'a'],
+  ['Fix the grammar in my paragraph.', 'd', 'c', 'c'],
+];
+MODULES.push({
+  id: 'm5', emo: '🧠', g: '#db2777', title: 'Rules vs. learning', concept: 'When rules run out',
+  heading: 'Hand-written rules or learning from examples?',
+  memo: ['JT', 'Jay T., club app lead', '"Some jobs fit rules perfectly. Others have too many cases to write down. For those, a <b>machine learning</b> system learns patterns from many examples that people have <b>labeled</b>, meaning marked with the right answer. But whose labels?"'],
+  analogy: 'Rules are like <em>a contact list</em>: exact, but only for people already in it. Learning is like <em>recognizing a friend\'s voice</em>: you never wrote down a rule, you heard many examples.',
+  tasks: [['sort', 'Sort all six jobs: rules or learning.'], ['label', 'Look at the labelers\' answers and answer both questions.']],
+  hint: 'Rules fit when the job has an exact test. Learning fits when cases vary too much to list, and there are many examples to learn from.',
+  labLabel: 'Rules or learning',
+  lab: `<div class="labhead"><div class="tabs" role="tablist"><button role="tab" id="a5tA" aria-selected="true">Rules or learning?</button><button role="tab" id="a5tB" aria-selected="false">Whose labels?</button></div><span class="count" id="a5count"></span></div>
+    <div class="tabpane" id="a5paneA"><div class="pad"><div class="al5rows" id="a5rows"></div><div class="fbk" id="a5fb" aria-live="polite">Choose rules or learning for each job.</div></div></div>
+    <div class="tabpane" id="a5paneB" hidden><div class="pad">
+      <p class="small">To train a helper by learning, the club asked three volunteer labelers to mark how the helper should answer each request.</p>
+      <table class="al5t"><thead><tr><th>Request</th><th>Labeler 1</th><th>Labeler 2</th><th>Labeler 3</th></tr></thead><tbody id="a5tb"></tbody></table>
+      <div class="qz" id="a5q"></div></div></div>`,
+  init(API) {
+    const $ = API.$;
+    const ans = API.data('a5') || {};
+    function rows() {
+      $('a5rows').innerHTML = A5.map((r, i) => { const a = ans[i], ok = a === r[1];
+        return `<div class="al5r ${a ? (ok ? 'ok' : 'no') : ''}" role="group" aria-label="${esc(r[0])}"><span class="vd">${a ? (ok ? '✓' : '✗') : ''}</span><span>${r[0]}</span>
+        ${[['r', 'Rules'], ['l', 'Learning']].map(([k, l]) => `<button type="button" class="opt ${a === k ? (ok ? 'ok' : 'no') : ''}" data-i="${i}" data-a="${k}" aria-pressed="${a === k}">${l}</button>`).join('')}</div>`; }).join('');
+      const n = A5.filter((r, i) => ans[i] === r[1]).length;
+      $('a5count').textContent = `${n} of 6 right`;
+      if (n === 6) API.mark('sort');
     }
+    $('a5rows').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; const i = +b.dataset.i; ans[i] = b.dataset.a; API.data('a5', ans); rows();
+      const ok = ans[i] === A5[i][1]; $('a5fb').className = 'fbk ' + (ok ? 'ok' : 'no');
+      $('a5fb').innerHTML = ok ? `<b>Right.</b> ${A5[i][2]}` : '<b>Not quite.</b> Could you write one exact test for this job that works for every case? If not, the cases vary too much for rules.';
+      $('a5rows').querySelector(`[data-i="${i}"][data-a="${b.dataset.a}"]`).focus(); });
+    $('a5tb').innerHTML = A5L.map(r => { const same = r[1] === r[2] && r[2] === r[3];
+      return `<tr><td>"${r[0]}"${same ? ' <span class="small">(all agree)</span>' : ''}</td>${r.slice(1).map(x => `<td><span class="pill ${same ? 'ok' : 'mid'}">${LBL[x]}</span></td>`).join('')}</tr>`; }).join('');
+    quiz(API, $('a5q'), [
+      { q: 'The labelers disagree on three of the four requests. What would a system trained on these labels learn?', o: ['The one correct answer, because computers find the truth in data.', 'A mix of the labelers\' views, including their disagreements and blind spots.', 'Nothing, because labels do not matter in machine learning.'], a: 1,
+        why: 'A learning system copies patterns in its labels. If people disagree or share a blind spot, the system learns that too.', f: { 0: 'The system has no way to know the truth except through the labels it was given.', 2: 'Labels are what the system learns from.' } },
+      { q: 'What is the best next step for the club?', o: ['Keep only the labels from Labeler 1.', 'Write a clear labeling guide, talk through the hard cases, then relabel.', 'Let the computer decide which labeler is right.'], a: 1,
+        why: 'Clear guidelines and discussion make labels more consistent. Real AI teams write labeling guides for this reason.', f: { 0: 'Then the system learns one person\'s view, blind spots included.', 2: 'The computer only has the labels. It cannot tell who is right.' } },
+    ], 'a5q', () => API.mark('label'), true);
+    rows();
+    const tab = tabs(API, 'a5', ['A', 'B']);
+    tab(API.has('sort') ? 'B' : 'A');
+  }
+});
 
-    // --- Init ---
-    window.onload = render;
+/* ===== 6. Check ===== */
+MODULES.push({
+  id: 'm6', emo: '✅', g: '#16a34a', title: 'Check', concept: 'Seven questions',
+  heading: 'Check your understanding',
+  memo: ['MR', 'Ms. Reyes, robotics coach', '"Seven quick questions. Your first answer counts toward your score. You can try again after you see the reasoning."'],
+  tasks: [['all', 'Answer all seven questions correctly.']],
+  hint: 'Your score uses your first answer on each question.',
+  labLabel: 'Seven-question check',
+  lab: `<div class="labhead"><b>Seven questions</b><span class="count" id="a6count"></span></div><div class="pad"><div class="qz" id="a6q"></div></div>`,
+  init(API) {
+    const items = [
+      { q: 'Which is the best description of an algorithm?', o: ['Any computer program that uses AI', 'A list of exact steps that does a job or solves a problem', 'A guess a computer makes about data'], a: 1, why: 'An algorithm is a set of exact, ordered steps. A recipe, a sorting method and a search method are all algorithms, with or without AI.', f: { 0: 'Algorithms existed long before AI. A recipe can be one.', 2: 'An algorithm is a set of steps, not a guess.' } },
+      { q: 'Why is "Add salt to taste" a poor step for a robot?', o: ['Robots cannot use salt.', 'It has no exact amount, so two robots could do very different things.', 'It is too short.'], a: 1, why: '"To taste" depends on a person\'s judgment. A robot needs an amount it can measure.', f: { 2: 'Short steps can be exact. What is missing?' } },
+      { q: 'An algorithm starts with BEST = 0 to find the biggest number. The numbers are -4, -7, -1. What does it report?', o: ['-1', '0', '-7'], a: 1, why: 'No number is bigger than 0, so BEST never changes. The steps ran exactly but were wrong for this input.', f: { 0: 'That is the right answer to the question, but trace the steps: does BEST ever change?' } },
+      { q: 'The robot faces north. The program is: Turn right, Forward 1. Where does it end up?', o: ['One square north', 'One square east', 'Same square, facing east'], a: 1, why: 'Turning right from north means facing east. Forward 1 then moves one square east.', f: { 0: 'The turn happens first. Which way is it facing when it moves?', 2: 'Forward 1 does move the robot.' } },
+      { q: 'Rules run from top to bottom, and the first match wins. A request matches rule 2 and rule 3. What happens?', o: ['Only rule 2 runs.', 'Both rules run.', 'Only rule 3 runs.'], a: 0, why: 'The first match wins, so rule 2 runs and rule 3 is never checked. That is why the most important rule goes first.', f: { 1: 'In a first-match list, the checking stops at the first match.', 2: 'Which one does the list reach first?' } },
+      { q: 'Which job fits learning from examples better than hand-written rules?', o: ['Converting inches to centimeters', 'Recognizing a cat in photos', 'Checking that a date is in the future'], a: 1, why: 'Cats look different in every photo. It is easier to learn from many labeled photos than to write rules for every case.', f: { 0: 'That job has one exact formula.', 2: 'That job has one exact test.' } },
+      { q: 'People who labeled training examples often disagreed. What is the risk?', o: ['There is no risk. The computer will figure out the truth.', 'The system learns their disagreements and blind spots.', 'The system will refuse to train.'], a: 1, why: 'A learning system copies the patterns in its labels, good and bad.', f: { 0: 'The computer only sees the labels it was given.', 2: 'Training still runs. The problem is what it learns.' } },
+    ];
+    quiz(API, API.$('a6q'), items, 'a6', () => API.mark('all'), true);
+    const upd = () => { const a = API.data('a6') || {}; API.$('a6count').textContent = `First-try score: ${items.filter((it, i) => a[i] && a[i].first === it.a).length} of ${items.length}`; };
+    API.$('a6q').addEventListener('click', upd); upd();
+  }
+});
+
+/* ===== 7. Summary ===== */
+MODULES.push(summaryModule({
+  heading: 'Your You Are the Algorithm summary',
+  memo: ['MR', 'Ms. Reyes, robotics coach', '"Good work, tester. Write a short reflection, sign your summary and save it as a PDF if your teacher asks for it."'],
+  prompt: 'Think of a set of directions you followed or gave this week (a recipe, a game rule, directions to a place). Which step was vague, and how would you rewrite it so a robot could follow it?',
+  takeaways: [
+    'An algorithm is a list of exact steps. A computer follows each step exactly, even when the step is wrong.',
+    'Vague words like "some", "it" and "a while" let two machines do two different things.',
+    'In a first-match rule list, order matters. Put the most important rule first.',
+    'Hand-written rules only cover the cases their writers thought of.',
+    'Learning systems learn from labeled examples, so they copy the labels\' disagreements and blind spots.',
+  ],
+  rows(API) {
+    const a1 = API.data('a1') || {}, a1q = API.data('a1q') || {}, a2 = API.data('a2') || { j: {}, f: {} }, a3 = API.data('a3') || { p: [[], []] }, a4 = API.data('a4') || { v: {} }, a5 = API.data('a5') || {}, a6 = API.data('a6') || {};
+    const done = (id, k) => (ST.done[id] || []).includes(k);
+    const m = id => API.progress(API.modules().find(x => x.id === id)) >= 1;
+    const nj = A2.filter((r, k) => a2.j[k] === r.v).length, nf = A2.filter((r, k) => r.v && a2.f[k] === r.a).length;
+    const lv = ['l1', 'l2'].filter(k => done('m3', k)).length;
+    const nt = Object.keys(a4.v || {}).length, good = a4.r && a4.o ? REQ.filter(q => q.ok.includes(runRules(a4.r, a4.o, q.c).a)).length : 0;
+    const first = [1, 1, 1, 1, 0, 1, 1].filter((a, i) => a6[i] && a6[i].first === a).length;
+    return [
+      ['👣', 'Follow the steps', a1.done ? `Ran the algorithm to the end${a1q[0] ? (a1q[0].first === 1 ? '; predicted the BEST = 0 bug on the first try' : '; found the BEST = 0 bug') : ''}` : 'Not finished', m('m1')],
+      ['🔍', 'Spot vague steps', `${nj} of 6 steps judged, ${nf} of 3 vague steps fixed`, m('m2')],
+      ['🗺️', 'Program the robot', `${lv} of 2 levels delivered${done('m3', 'vague') ? '; saw why "Go to the box" fails' : ''}`, m('m3')],
+      ['📋', 'Rules for a helper', `${nt} of 6 requests tested; ${good} of 6 actions most teachers would accept`, m('m4')],
+      ['🧠', 'Rules vs. learning', `${A5.filter((r, i) => a5[i] === r[1]).length} of 6 jobs sorted right${done('m5', 'label') ? '; labeling questions answered' : ''}`, m('m5')],
+      ['✅', 'Check', `First-try score: ${first} of 7`, m('m6')],
+    ];
+  }
+}));
+
+boot();
 </script>
-
 </body>
 </html>

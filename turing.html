@@ -1,1240 +1,975 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Turing Test Examiner: Behavioral Analysis</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --primary: #1d4ed8; /* High-contrast Royal Blue (WCAG 2.1 compliant) */
-            --primary-light: #eff6ff;
-            --primary-hover: #1e40af;
-            --accent: #0f766e; /* Accessible Teal */
-            --human-color: #047857; /* Deep emerald green for rich contrast (>4.5:1) */
-            --human-light: #f0fdf4;
-            --ai-color: #4f46e5; /* Deep purple-indigo */
-            --ai-light: #f5f3ff;
-            --warn-color: #b45309; /* Deep amber */
-            --error-color: #b91c1c; /* Deep red for warning contrast */
-            --error-light: #fef2f2;
-            --text-dark: #0f172a;
-            --text-muted: #475569; /* Extra dark gray for readibility */
-            --bg-page: #f1f5f9;
-            --white: #ffffff;
-            --border: #cbd5e1; /* Increased contrast for field lines */
-            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-            --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
-            --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-        }
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Turing Test Examiner: can you tell a person from an AI?</title>
+<style>
+/* Extracted from Night Shift (soc.html): shared house style */
 
-        * { box-sizing: border-box; margin: 0; padding: 0; }
 
-        /* High contrast focus outline for ADA compliant keyboard navigation */
-        *:focus-visible {
-            outline: 3px solid var(--primary) !important;
-            outline-offset: 3px !important;
-            border-radius: 6px;
-        }
+:root{
+  --ink:#0f172a;--ink2:#334155;--mut:#64748b;--line:#e2e8f0;--bg:#f6f7f9;--card:#fff;
+  --safe:#0f766e;--safe-d:#115e59;--safe-l:#e6f4f2;--safe-m:#99d5cd;
+  --risk:#c2410c;--risk-l:#fff1eb;--risk-m:#fdba9d;
+  --gold:#a16207;--gold-l:#fef9e7;--kw:#4338ca;--kw-l:#eef2ff;
+  --r:12px;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:var(--bg);display:flex;overflow:hidden}
+button,select{font:inherit}
+:focus-visible{outline:3px solid #f59e0b;outline-offset:2px;border-radius:6px}
+.skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;z-index:9;background:#fff;padding:8px}
 
-        .sr-only {
-            position: absolute;
-            width: 1px;
-            height: 1px;
-            padding: 0;
-            margin: -1px;
-            overflow: hidden;
-            clip: rect(0, 0, 0, 0);
-            white-space: nowrap;
-            border-width: 0;
-        }
+/* sidebar */
+nav{width:248px;flex:none;background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column;padding:18px 12px 12px}
+.brand{display:flex;gap:10px;align-items:center;margin:0 6px 4px}
+.logo{width:34px;height:34px;border-radius:9px;background:var(--safe);display:grid;place-items:center}
+.brand b{font-size:15px;line-height:1.2;display:block}.brand small{color:var(--mut);font-size:12px}
+.story{margin:12px 6px 14px;font-size:12.5px;color:var(--ink2);background:var(--bg);border-radius:10px;padding:9px 11px}
+.story b{color:var(--ink)}
+.mods{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.mod{display:flex;gap:10px;align-items:center;padding:8px 9px;border-radius:10px;color:var(--ink2);text-decoration:none;font-size:14px;line-height:1.3}
+.mod:hover{background:var(--bg)}
+.mod.cur{background:var(--safe-l);color:var(--ink);font-weight:600}
+.mod .ring{width:30px;height:30px;flex:none;position:relative}
+.mod .ring svg{position:absolute;inset:0}
+.mod .ring span{position:absolute;inset:0;display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--mut)}
+.mod.cur .ring span{color:var(--safe)}.mod.done .ring span{color:#fff}
+.mod small{display:block;font-weight:400;color:var(--mut);font-size:12px}
+.navfoot{margin-top:auto;display:flex;flex-direction:column;gap:6px;padding:0 6px}
+.navfoot a{font-size:13px;color:var(--safe-d);text-decoration:none;font-weight:600}
+.navfoot p{margin:0;font-size:11.5px;color:var(--mut)}
 
-        body {
-            font-family: 'Inter', system-ui, -apple-system, sans-serif;
-            background-color: var(--bg-page);
-            color: var(--text-dark);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-            width: 100vw;
-            overflow: hidden; /* Strict no scrolling */
-            padding: 1rem;
-        }
+/* main */
+main{flex:1;min-width:0;display:flex;flex-direction:column;height:100vh}
+.top{display:flex;align-items:center;gap:14px;padding:12px 24px;border-bottom:1px solid var(--line);background:#fff}
+.ticket{display:flex;align-items:center;gap:12px;flex:1;min-width:0}
+.tag{font:600 11.5px var(--mono);color:var(--risk);background:var(--risk-l);border:1px solid var(--risk-m);padding:3px 8px;border-radius:6px;white-space:nowrap}
+.tag.ok{color:var(--safe);background:var(--safe-l);border-color:var(--safe-m)}
+.ticket h1{font-size:18px;margin:0;line-height:1.3}
+.ticket .from{font-size:12.5px;color:var(--mut)}
+.timer{font-size:12.5px;color:var(--mut);white-space:nowrap}
+.body{flex:1;min-height:0;display:grid;grid-template-columns:300px 1fr;gap:18px;padding:16px 24px}
+.col{min-height:0;display:flex;flex-direction:column;gap:12px}
+.memo{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:13px 15px}
+.memo p{margin:0;color:var(--ink2);font-size:14px}
+.memo .who{display:flex;gap:9px;align-items:center;margin-bottom:6px;font-size:12.5px;color:var(--mut)}
+.avatar{width:26px;height:26px;border-radius:50%;background:#e0e7ff;color:#3730a3;font-weight:700;font-size:11.5px;display:grid;place-items:center}
+.analogy{background:var(--gold-l);border:1px solid #f4e1a1;border-radius:var(--r);padding:12px 14px}
+.analogy b{font-size:12px;color:var(--gold);text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:3px}
+.analogy p{margin:0;color:var(--ink2);font-size:14px}
+.analogy em{font-style:normal;font-weight:700;color:var(--ink)}
+.steps{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;flex:1;min-height:0;overflow:auto}
+.steps h2{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin:0 0 8px}
+.steps ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+.steps li{display:grid;grid-template-columns:22px 1fr;gap:9px;align-items:start;font-size:13.5px;color:var(--ink2);line-height:1.45}
+.steps li .ck{width:20px;height:20px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;margin-top:1px}
+.steps li.done{color:var(--mut)}.steps li.done .ck{background:var(--safe);border-color:var(--safe)}
+.steps li.now{color:var(--ink);font-weight:600}.steps li.now .ck{border-color:var(--safe)}
+.steps code,.hint code{font:600 12.5px var(--mono);background:var(--bg);border:1px solid var(--line);padding:0 5px;border-radius:5px;color:var(--risk);cursor:pointer;white-space:nowrap}
+.hint{font-size:12.5px;color:var(--mut);margin:8px 0 0}
 
-        #app-container {
-            width: 100%;
-            max-width: 1100px;
-            height: 100%;
-            max-height: 850px;
-            background: var(--white);
-            border-radius: 16px;
-            display: flex;
-            flex-direction: column;
-            box-shadow: var(--shadow-lg);
-            overflow: hidden; /* Strict no scrolling */
-            border: 6px solid var(--primary); /* Deep royal blue border representing the Turing cage */
-        }
+/* lab */
+.lab{background:var(--card);border:1px solid var(--line);border-radius:var(--r);display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.labhead{display:flex;align-items:center;gap:12px;padding:9px 14px;border-bottom:1px solid var(--line)}
+.labhead b{font-size:14px;flex:1}
+.switch{display:flex;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px}
+.switch button{border:0;background:none;padding:4px 12px;border-radius:999px;font-size:12.5px;font-weight:600;color:var(--mut);cursor:pointer}
+.switch button[aria-pressed=true].v{background:var(--risk);color:#fff}
+.switch button[aria-pressed=true].s{background:var(--safe);color:#fff}
+.ctrl{display:flex;align-items:center;gap:6px;padding:8px 14px;border-bottom:1px solid var(--line);background:#fbfcfd}
+.ib{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:#fff;display:grid;place-items:center;cursor:pointer;color:var(--ink2);flex:none}
+.ib:hover:not(:disabled){border-color:var(--safe);color:var(--safe)}.ib:disabled{opacity:.35;cursor:default}
+.ib.play{width:auto;padding:0 10px;gap:5px;display:flex;font-size:12.5px;font-weight:600;background:var(--ink);color:#fff;border-color:var(--ink)}
+.ctrl select{font-size:12.5px;border:1px solid var(--line);border-radius:8px;padding:4px 6px;background:#fff;color:var(--ink2)}
+.cap{flex:1;min-width:0;font-size:13.5px;color:var(--ink);line-height:1.35;padding-left:8px;border-left:3px solid var(--safe);margin-left:4px;min-height:36px;display:flex;align-items:center}
+.cap .n{font:700 11.5px var(--mono);color:var(--safe);margin-right:8px;white-space:nowrap}
+/* ===== shared additions for modules 1, 3-6 ===== */
+.linkbtn{background:none;border:0;padding:0;color:var(--mut);text-decoration:underline;cursor:pointer;font-size:12.5px;text-align:left}
+.small{font-size:12.5px;color:var(--mut)}
+.minor{font-size:12px;color:var(--mut);line-height:1.4;margin:4px 0 0}
+.center{text-align:center}
+.fl{display:block;font-size:11.5px;color:var(--mut);font-weight:600;margin:4px 0 2px}
+.lab input:not([type]),.lab input[type=text]{width:100%;font:13px var(--mono);padding:5px 7px;border:1.5px solid #cbd5e1;border-radius:7px;color:var(--ink);min-width:0}
+.lab input:focus{border-color:var(--safe);outline:none;box-shadow:0 0 0 3px var(--safe-l)}
+.go{flex:none;border:0;background:var(--ink);color:#fff;border-radius:7px;padding:6px 12px;font-weight:600;cursor:pointer;font-size:13px}
+.go:disabled{background:#cbd5e1;cursor:not-allowed}
+.go.alt{background:#fff;color:var(--ink2);border:1.5px solid var(--line)}
+.go.alt:disabled{color:#cbd5e1;background:#fff}
+.go.wide{width:100%;margin-top:6px;padding:7px}
+.mono{font-family:var(--mono)}
+.lab{display:flex;flex-direction:column;min-height:0}
+.tabpane{flex:1;min-height:0;display:flex;flex-direction:column}
+.tabpane[hidden]{display:none}
 
-        header {
-            padding: 1rem 1.5rem;
-            border-bottom: 1px solid var(--border);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background: var(--white);
-            flex-shrink: 0; 
-            z-index: 10;
-        }
+/* tabs + segmented */
+.tabs{display:flex;gap:4px;background:var(--bg);padding:3px;border-radius:10px}
+.tabs button{border:0;background:none;padding:5px 12px;border-radius:8px;font-size:13px;font-weight:600;color:var(--mut);cursor:pointer}
+.tabs button[aria-selected=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(15,23,42,.12)}
+.seg{display:flex;border:1.5px solid var(--line);border-radius:9px;overflow:hidden;background:#fff;margin:2px 0 4px}
+.seg button{flex:1;border:0;background:none;padding:5px 8px;font-size:12.5px;font-weight:600;color:var(--mut);cursor:pointer;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button[aria-checked=true]{background:var(--ink);color:#fff}
+.seg.sm button{padding:3px 8px;font-size:12px}
 
-        .logo-area h1 {
-            font-size: 1.1rem;
-            color: var(--primary);
-            font-weight: 700;
-            letter-spacing: -0.5px;
-            text-transform: uppercase;
-        }
+/* emoji tiles (match the Teaching Library cards) */
+.emo{line-height:1;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.tile{position:relative;flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:17px;
+  background:linear-gradient(115deg,color-mix(in srgb,var(--g) 46%,#fff),color-mix(in srgb,var(--g) 14%,#fff))}
+.tile .emo{filter:drop-shadow(0 1px 2px rgba(20,34,56,.18))}
+.tile.big{width:40px;height:40px;border-radius:11px;font-size:22px}
+.tdone{position:absolute;right:-4px;bottom:-4px;width:15px;height:15px;border-radius:50%;background:var(--safe);color:#fff;font-size:9px;font-weight:800;display:grid;place-items:center;border:2px solid #fff}
+.brand{align-items:center}.brand b{font-size:17px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.tk{font:600 11.5px system-ui,sans-serif;color:var(--ink2);background:none;padding:0}
+.lrows li{grid-template-columns:20px 1fr auto}.lrows .emo{font-size:14px}
+.c6h .vd{margin-left:0;margin-right:auto}
 
-        .progress-container {
-            display: flex;
-            flex-direction: column;
-            align-items: flex-end;
-            gap: 4px;
-        }
+/* ===== Night Shift ===== */
+.labhead .tabs{flex:none}
+.labhead .small{margin-left:auto}
+.lblx{font-size:11px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;margin:4px 0 3px}
+.okc{color:var(--safe-d)}.noc{color:var(--risk)}
+.fbk{font-size:13px;border-radius:9px;padding:8px 11px;line-height:1.45;background:var(--bg);color:var(--ink2)}
+.fbk.ok{background:var(--safe-l);color:var(--safe-d)}.fbk.no{background:var(--risk-l);color:var(--risk)}
+.fbk ul{margin:4px 0 4px 18px;padding:0}.fbk code{font-size:12px}
+.wait{color:#94a3b8;font-size:12.5px;font-style:italic}
 
-        .progress-label {
-            font-size: 0.65rem;
-            font-weight: 600;
-            color: var(--text-muted);
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
+.foot{display:flex;align-items:center;justify-content:space-between;padding:10px 24px;border-top:1px solid var(--line);background:#fff}
+.btn{border:1.5px solid var(--line);background:#fff;color:var(--ink);padding:7px 16px;border-radius:9px;font-weight:600;cursor:pointer}
+.btn.primary{background:var(--safe);border-color:var(--safe);color:#fff}
+.btn.primary:disabled{background:#cbd5e1;border-color:#cbd5e1;cursor:not-allowed}
+.btn.ghost{border-color:transparent;color:var(--safe-d)}
+.dots{display:flex;gap:6px}.dot{width:8px;height:8px;border-radius:50%;background:var(--line)}.dot.on{background:var(--safe)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.pk{display:none}}
+@media (max-width:1100px){body{overflow:auto;display:block}nav{width:auto;border-right:0;border-bottom:1px solid var(--line)}.mods{flex-direction:row;flex-wrap:wrap}.navfoot,.story{display:none}
+ main{height:auto}.body{grid-template-columns:1fr}.stage{grid-template-columns:1fr;grid-template-rows:auto}.ch{height:22px}.ch::before,.ch::after{display:none}.db{grid-template-columns:1fr}.db .ch{display:none}}
 
-        .progress-dots { display: flex; gap: 6px; }
-        .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border); transition: var(--transition); }
-        .dot.active { background: var(--primary); transform: scale(1.4); }
 
-        footer {
-            padding: 1rem 1.5rem;
-            border-top: 1px solid var(--border);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background: var(--white);
-            flex-shrink: 0;
-        }
+/* ===== RING AI lab kit: components shared by every lab ===== */
+.pad{flex:1;min-height:0;padding:12px 16px;display:flex;flex-direction:column;gap:10px;overflow:auto}
+.row{display:flex;gap:10px;align-items:center}
+.grow{flex:1;min-width:0}
+.k{font-weight:700;color:var(--ink)}
+.pill{display:inline-block;font:700 11px system-ui,sans-serif;padding:2px 8px;border-radius:999px;background:var(--bg);color:var(--ink2);border:1px solid var(--line);white-space:nowrap}
+.pill.ok{background:var(--safe-l);color:var(--safe-d);border-color:var(--safe-m)}
+.pill.no{background:var(--risk-l);color:var(--risk);border-color:var(--risk-m)}
+.pill.mid{background:var(--gold-l);color:var(--gold);border-color:#f4e1a1}
+.pill.kw{background:var(--kw-l);color:var(--kw);border-color:#c7d2fe}
 
-        main {
-            flex: 1; 
-            min-height: 0; /* Critical for flexbox non-scrolling */
-            display: flex;
-            background: var(--bg-page);
-            padding: 1.25rem;
-            position: relative;
-            overflow: hidden; /* Strict no scrolling */
-        }
+/* choice buttons (verdicts, options) */
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opt{border:1.5px solid var(--line);background:#fff;border-radius:9px;padding:6px 12px;font-size:13px;font-weight:600;color:var(--ink2);cursor:pointer;text-align:left;line-height:1.35}
+.opt:hover:not(:disabled){border-color:var(--kw);color:var(--kw)}
+.opt[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.opt.ok,.opt.ok[aria-pressed=true]{background:var(--safe-l);border-color:var(--safe);color:var(--safe-d)}
+.opt.no,.opt.no[aria-pressed=true]{background:var(--risk-l);border-color:var(--risk);color:var(--risk)}
+.opt:disabled{cursor:default}
+.opts.col1{flex-direction:column}.opts.col1 .opt{width:100%}
 
-        .scene {
-            display: none;
-            opacity: 0;
-            transform: translateY(10px);
-            transition: var(--transition);
-            flex: 1;
-            min-height: 0; 
-            width: 100%;
-            overflow: hidden; /* Strict no scrolling */
-        }
+/* cards */
+.cardx{border:1.5px solid var(--line);border-radius:12px;background:#fff;padding:10px 12px}
+.cardx h3{margin:0 0 4px;font-size:14px}
+.cardx p{margin:0;font-size:13px;color:var(--ink2);line-height:1.45}
+.cardx.ok{border-color:var(--safe-m);background:#f7fcfb}.cardx.no{border-color:var(--risk-m);background:#fffaf7}
+.cardx.on{border-color:var(--kw);box-shadow:0 0 0 3px var(--kw-l)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 
-        .scene.active {
-            display: flex;
-            flex-direction: column;
-            opacity: 1;
-            transform: translateY(0);
-        }
+/* progress counter in lab head */
+.count{font-size:12.5px;color:var(--mut);margin-left:auto;white-space:nowrap}
 
-        .content-card {
-            background: var(--white);
-            border-radius: 12px;
-            padding: 1.5rem;
-            box-shadow: var(--shadow-sm);
-            border: 1px solid var(--border);
-            flex: 1;
-            min-height: 0; 
-            display: flex;
-            flex-direction: column;
-            position: relative;
-            overflow: hidden; /* Strict no scrolling */
-        }
+/* stepper inside a lab (case 1 of 6) */
+.pager{display:flex;align-items:center;gap:8px}
+.pager .ib{width:28px;height:28px}
+.pager span{font:600 12px var(--mono);color:var(--mut)}
 
-        .intro-view {
-            text-align: center;
-            width: 100%;
-            height: 100%;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center; /* Center content vertically since no scrolling */
-        }
+/* quiz (Check module) */
+.qz{display:flex;flex-direction:column;gap:8px}
+.qi{border:1.5px solid var(--line);border-radius:12px;padding:9px 12px;background:#fff}
+.qi.ok{border-color:var(--safe-m)}.qi.no{border-color:var(--risk-m)}
+.qi .qq{font-size:13.5px;font-weight:600;color:var(--ink);margin:0 0 6px;line-height:1.4}
+.qi .qq .qn{font:700 11.5px var(--mono);color:var(--mut);margin-right:6px}
+.qi .opts{gap:5px}.qi .opt{font-size:12.5px;padding:5px 10px;font-weight:500}
+.qi .fbk{margin-top:6px;font-size:12.5px;padding:6px 10px}
+.qnav{display:flex;gap:6px;align-items:center;margin-bottom:2px}
+.qb{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--line);background:#fff;font:700 12.5px var(--mono);color:var(--mut);cursor:pointer}
+.qb.ok{background:var(--safe);border-color:var(--safe);color:#fff}.qb.no{border-color:var(--risk);color:var(--risk)}
+.qb.cur{box-shadow:0 0 0 3px var(--kw-l);border-color:var(--kw);color:var(--kw)}.qb.ok.cur{color:#fff}
+.qnext{margin-left:auto}
+.qi .opts.col1 .opt{font-size:13px;padding:7px 12px}
 
-        .icon-circle {
-            width: 50px;
-            height: 50px;
-            background: var(--primary-light);
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin: 0 auto 1rem;
-            flex-shrink: 0;
-        }
-        .icon-circle svg { width: 28px; height: 28px; fill: var(--primary); }
+/* summary report */
+.rep{padding:12px 18px;display:flex;flex-direction:column;gap:8px;flex:1;min-height:0;overflow:auto}
+.rh{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid var(--ink);padding-bottom:6px}
+.rh b{font-size:17px}.rh span{font-size:12.5px;color:var(--mut)}
+.rgrid{display:grid;grid-template-columns:1.15fr 1fr;gap:18px}
+.rlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px}
+.rlist li{display:grid;grid-template-columns:22px 1fr auto;gap:6px;align-items:start;font-size:13px}
+.rlist li small{display:block;color:var(--mut);font-size:12px}
+.rlist .rk{color:var(--safe);font-weight:800}
+.rlist .emo{font-size:15px}
+.reflect textarea{width:100%;min-height:56px;font:13.5px/1.45 system-ui,sans-serif;padding:8px 10px;border:1.5px solid #cbd5e1;border-radius:9px;color:var(--ink);resize:vertical}
+.reflect textarea:focus{border-color:var(--safe);outline:none;box-shadow:0 0 0 3px var(--safe-l)}
+.reflect .rq{font-size:13.5px;font-weight:600;margin:0 0 5px;color:var(--ink)}
+.rtext{font-size:13.5px;color:var(--ink2);white-space:pre-wrap;margin:0;border-left:3px solid var(--line);padding-left:10px}
+.rsign{border-top:1px solid var(--line);padding-top:10px}
+.rsign p{margin:0 0 6px;font-size:13.5px}
+.rsign input{flex:1;font:14px system-ui;padding:6px 9px;border:1.5px solid #cbd5e1;border-radius:7px}
+.takes{margin:0;padding-left:18px;font-size:13px;color:var(--ink2);line-height:1.5}
 
-        .term-details { 
-            display: grid;
-            grid-template-columns: 1fr 1fr 1fr; /* Side-by-side horizontal alignment */
-            gap: 1rem;
-            width: 100%;
-            margin-top: 1.5rem; 
-            border-top: 1px solid var(--border); 
-            padding-top: 1.5rem; 
-            flex-shrink: 0;
-        }
-        
-        .term-item { 
-            border: 1px solid var(--border); 
-            border-radius: 8px; 
-            padding: 0.85rem; 
-            cursor: pointer; 
-            transition: var(--transition); 
-            background: var(--white); 
-            box-shadow: var(--shadow-sm); 
-            display: flex;
-            flex-direction: column;
-            text-align: left;
-        }
-        .term-item:hover { border-color: var(--primary); transform: translateY(-1px); }
-        .term-item.active { border-color: var(--primary); background: var(--primary-light); }
-        .term-item strong { color: var(--primary); font-size: 0.85rem; display: flex; justify-content: space-between; align-items: center; }
-        .term-item strong::after { content: '+'; font-size: 1.2rem; transition: transform 0.3s; }
-        .term-item.active strong::after { content: '−'; transform: rotate(180deg); }
-        .term-item p { font-size: 0.75rem; color: var(--text-dark); margin-top: 0.5rem; display: none; line-height: 1.4; }
-        .term-item.active p { display: block; animation: fadeIn 0.3s ease; }
+/* light selected state for segmented controls */
+.seg button[aria-checked=true]{background:var(--kw-l);color:var(--kw);box-shadow:inset 0 0 0 1.5px var(--kw)}
 
-        .briefing-layout {
-            display: grid;
-            grid-template-columns: 280px 1fr;
-            gap: 1.5rem;
-            flex: 1;
-            min-height: 0;
-        }
+/* sources dialog */
+dialog.src{border:1px solid var(--line);border-radius:14px;padding:0;max-width:620px;width:92vw;color:var(--ink);box-shadow:0 20px 50px rgba(15,23,42,.25)}
+dialog.src::backdrop{background:rgba(15,23,42,.35)}
+dialog.src .sh{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+dialog.src .sh b{font-size:15px}
+dialog.src .sb{padding:12px 16px;max-height:60vh;overflow:auto;font-size:13px;line-height:1.5;color:var(--ink2)}
+dialog.src .sb ul{margin:4px 0 10px;padding-left:18px}
+dialog.src .sb p{margin:0 0 8px}
 
-        .sidebar-nav {
-            display: flex;
-            flex-direction: column;
-            gap: 0.4rem;
-            padding-right: 8px;
-        }
+@media (max-width:1100px){.g2,.g3,.g4,.rgrid{grid-template-columns:1fr}}
+@media print{
+  body{display:block;overflow:visible;background:#fff}
+  nav,.foot,.col,.labhead,.skip,.go,.fb,.reflect textarea,.rsign label,.rsign .minor,.pblock,.noprint,dialog{display:none!important}
+  main,.body,.lab,.tabpane,.rep{display:block!important;height:auto;padding:0;border:0;overflow:visible}
+  .tabpane[hidden]{display:none!important}
+  .top{border:0}
+}
 
-        .tab-btn {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            background: var(--white);
-            border: 1px solid var(--border);
-            padding: 0.65rem 0.85rem;
-            border-radius: 8px;
-            cursor: pointer;
-            text-align: left;
-            font-weight: 600;
-            color: var(--text-muted);
-            transition: var(--transition);
-            font-size: 0.75rem;
-            line-height: 1.3;
-        }
+/* compact nav footer so long labs fit */
+.navfoot{gap:4px}.navfoot p{font-size:11px;line-height:1.35}
+.rgrid{gap:14px}
+/* shared fixes requested by builders */
+.rsign .fb{display:flex;gap:8px;align-items:center}
+.qz[hidden]{display:none}
+.pad>.go{align-self:flex-start}
+.story{margin:10px 6px 10px}
 
-        .tab-btn:hover { border-color: var(--primary); color: var(--primary); transform: translateY(-1px); box-shadow: var(--shadow-sm); }
-        .tab-btn.active { background: var(--primary); color: var(--white); border-color: var(--primary); }
+/* ===== lab ===== */
+/* shared sort rows (m5) */
+.srt{display:flex;flex-direction:column;gap:5px}
+.sr{display:grid;grid-template-columns:1fr auto auto;gap:6px;align-items:center;border:1.5px solid var(--line);border-radius:10px;padding:5px 6px 5px 10px;background:#fff}
+.sr.ok{border-color:var(--safe-m);background:#f7fcfb}.sr.no{border-color:var(--risk-m)}
+.sr .opt{padding:4px 10px;font-size:12.5px}
+.st{font-size:13px;color:var(--ink2);line-height:1.35;position:relative;padding-left:18px}
+.st .vd{position:absolute;left:0;top:0;font-weight:800;margin:0}.sr.ok .vd{color:var(--safe)}.sr.no .vd{color:var(--risk)}
 
-        .session-grid {
-            display: grid;
-            grid-template-columns: 1fr 340px;
-            gap: 1.5rem;
-            flex: 1;
-            min-height: 0;
-        }
+/* chat bubbles */
+.tuwho{font:700 11px system-ui,sans-serif;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;margin-right:4px}
+.tuchat{display:flex;flex-direction:column;gap:6px}
+.tuq{margin:0;font-size:13.5px;font-weight:600;color:var(--ink)}
+.tur{margin:0;font-size:14px;line-height:1.5;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:4px 12px 12px 12px;padding:8px 12px}
+.tur.tuai{border-color:#c4b5fd;background:#f7f5ff}.tur.tuhu{border-color:var(--safe-m);background:#f7fcfb}
+.tupad{gap:8px}
+.tucues{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.tucues .opt{font-size:12.5px;padding:5px 8px;font-weight:500}
+.tucues .opt[aria-pressed=true]:not(.ok):not(.no){background:var(--kw-l);border-color:var(--kw);color:var(--kw)}
+.tucall{display:flex;gap:14px;align-items:flex-end}
+.tucall .lblx{margin-top:0}.tucall .seg{margin:0}.tucall .seg button{padding:5px 12px;white-space:nowrap}
+.tucall .seg button:disabled{cursor:default}
+.tucall .seg button[aria-checked=true]:disabled{background:#475569;color:#fff}.tucall .seg button:disabled{color:#94a3b8}
+.tucall .go{margin-left:auto}
+.labhead.tusub{border-top:0;background:#fbfcfd}
+.tutabh{padding:6px 14px}
 
-        .chat-display {
-            background: #f1f5f9; 
-            border-radius: 12px;
-            padding: 1.25rem;
-            display: flex;
-            flex-direction: column;
-            justify-content: center; /* Centers short chats naturally without scrolling */
-            gap: 1rem;
-            border: 1px solid var(--border);
-            box-shadow: inset 0 2px 4px 0 rgba(0, 0, 0, 0.03);
-            overflow: hidden; /* Strict no scrolling */
-        }
+/* m1 game diagram + ELIZA */
+.tugame{display:grid;grid-template-columns:1fr 60px 1.3fr;align-items:center;gap:8px;background:var(--bg);border-radius:12px;padding:10px 14px}
+.tug1,.tug2>div{background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.tug1 .emo,.tug2 .emo{font-size:24px}
+.tug1 b,.tug2 b{font-size:13px}
+.tug1 small,.tug2 small{font-size:11.5px;color:var(--mut);text-align:center}
+.tug2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tug2 small{grid-column:1/-1}
+.tuwall{height:100%;min-height:80px;border-left:4px dashed #cbd5e1;position:relative;margin-left:28px}
+.tuwall span{position:absolute;top:50%;left:-30px;transform:translateY(-50%);background:var(--bg);font-size:11px;color:var(--mut);font-weight:700;white-space:nowrap;padding:2px 0}
+.tutext{margin:0;font-size:13.5px;line-height:1.5;color:var(--ink2)}
+.opt.tudone{border-color:var(--safe-m)}
+.opt.tucur{border-color:var(--kw);box-shadow:0 0 0 2px var(--kw-l)}
+.opt.tucur[aria-pressed=true]{background:var(--kw-l);color:var(--kw);border-color:var(--kw)}
+.tueliza{background:var(--bg);border-radius:10px;padding:10px 12px;min-height:96px;font-size:13.5px}
+.tueliza p{margin:0 0 4px}.tuel{font-weight:600;color:var(--kw)}
 
-        .msg-wrapper { display: flex; flex-direction: column; max-width: 85%; }
-        .msg-wrapper.examiner { align-self: flex-start; }
-        .msg-wrapper.respondent { align-self: flex-end; align-items: flex-end; }
+/* m3 interrogate */
+.tuab{display:flex;flex-direction:column;gap:6px}
+.tuab .tur{font-size:13.5px;min-height:70px}
+#t3qs .opt{font-size:12.5px;padding:5px 10px;font-weight:500}
 
-        .msg-label {
-            font-size: 0.6rem;
-            font-weight: 700;
-            color: var(--text-muted);
-            text-transform: uppercase;
-            margin-bottom: 4px;
-            margin-left: 8px;
-            margin-right: 8px;
-            letter-spacing: 0.5px;
-        }
+/* m4 research */
+.tustudy{border-color:#c7d2fe;background:#f8f9ff}
+.tucaution{border-color:#f4e1a1;background:var(--gold-l)}
 
-        .message {
-            padding: 0.75rem 1rem;
-            border-radius: 18px;
-            font-size: 0.85rem;
-            line-height: 1.4;
-            box-shadow: var(--shadow-sm);
-        }
+/* m5 record */
+.turec{width:100%;border-collapse:collapse;font-size:13px}
+.turec th,.turec td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+.turec thead th{font-size:11.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.tubar{display:inline-block;width:80px;height:9px;border-radius:5px;background:linear-gradient(90deg,var(--safe) var(--w),var(--line) var(--w));vertical-align:middle;margin-right:6px}
 
-        .msg-examiner {
-            background: var(--white);
-            color: var(--text-dark);
-            border-bottom-left-radius: 4px;
-            border: 1px solid var(--border);
-        }
-
-        .msg-respondent {
-            background: var(--primary);
-            color: var(--white);
-            border-bottom-right-radius: 4px;
-        }
-
-        .controls-area {
-            display: flex;
-            flex-direction: column;
-            gap: 0.75rem;
-            flex: 1;
-            min-height: 0;
-            padding-right: 4px;
-        }
-
-        .section-header {
-            font-size: 0.75rem;
-            font-weight: 700;
-            color: var(--text-dark);
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            margin-bottom: 0.25rem;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .rules-card {
-            background: var(--primary-light);
-            padding: 0.65rem;
-            border-radius: 8px;
-            border-left: 4px solid var(--primary);
-            font-size: 0.7rem;
-            line-height: 1.3;
-            flex-shrink: 0;
-        }
-
-        .verdict-options { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; flex-shrink: 0; }
-
-        .control-btn {
-            background: var(--white);
-            border: 1px solid var(--border);
-            padding: 0.6rem;
-            border-radius: 8px;
-            cursor: pointer;
-            font-weight: 600;
-            transition: var(--transition);
-            text-align: center;
-            font-size: 0.75rem;
-        }
-
-        .control-btn:hover { border-color: var(--primary); transform: translateY(-1px); box-shadow: var(--shadow-sm); }
-        .control-btn.active.human { background: var(--human-color); color: white; border-color: var(--human-color); }
-        .control-btn.active.ai { background: var(--ai-color); color: white; border-color: var(--ai-color); }
-
-        .indicator-checks {
-            display: grid;
-            grid-template-columns: 1fr 1fr; /* 2 columns, fits perfectly */
-            gap: 0.35rem;
-        }
-
-        .check-pill {
-            display: flex;
-            align-items: flex-start;
-            gap: 6px;
-            font-size: 0.65rem;
-            padding: 0.4rem;
-            background: var(--bg-page);
-            border: 1px solid var(--border);
-            border-radius: 6px;
-            cursor: pointer;
-            user-select: none;
-            transition: var(--transition);
-            line-height: 1.2;
-        }
-
-        .check-pill:hover { border-color: var(--primary); background: var(--white); box-shadow: var(--shadow-sm); transform: translateY(-1px); }
-        .check-pill input { margin-top: 1px; accent-color: var(--primary); width: 12px; height: 12px; }
-
-        .btn {
-            padding: 0.6rem 1.25rem;
-            border-radius: 8px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: var(--transition);
-            border: none;
-            font-family: inherit;
-            font-size: 0.8rem;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .btn-primary { background: var(--primary); color: var(--white); box-shadow: var(--shadow-sm); }
-        .btn-primary:hover:not(:disabled) { background: var(--primary-hover); transform: translateY(-1px); box-shadow: var(--shadow-md); }
-        .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text-dark); }
-        .btn-outline:hover:not(:disabled) { background: var(--bg-page); }
-        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-        
-        @keyframes pulseBtn {
-            0% { box-shadow: 0 0 0 0 rgba(29, 78, 216, 0.4); }
-            70% { box-shadow: 0 0 0 10px rgba(29, 78, 216, 0); }
-            100% { box-shadow: 0 0 0 0 rgba(29, 78, 216, 0); }
-        }
-        .btn-pulse { animation: pulseBtn 2s infinite; }
-
-        @keyframes stampSlam {
-            0% { transform: scale(2) rotate(-15deg); opacity: 0; }
-            100% { transform: scale(1) rotate(-3deg); opacity: 1; }
-        }
-
-        .reveal-overlay {
-            position: absolute;
-            top: 0; left: 0; right: 0; bottom: 0;
-            background: rgba(255, 255, 255, 0.99);
-            z-index: 20;
-            display: none;
-            flex-direction: column;
-            padding: 1.5rem;
-            justify-content: center;
-            overflow-y: auto; /* ADA accessibility scroll support */
-        }
-
-        .reveal-overlay.active { display: flex; animation: fadeIn 0.3s ease; }
-
-        .reveal-header { text-align: center; margin-bottom: 1rem; flex-shrink: 0; }
-
-        .stamp {
-            display: inline-block;
-            padding: 0.4rem 1.2rem;
-            border: 4px solid;
-            font-weight: 900;
-            text-transform: uppercase;
-            font-size: 1.4rem;
-            margin-bottom: 0.5rem;
-            transform: rotate(-3deg);
-            opacity: 0;
-        }
-
-        .reveal-overlay.active .stamp { animation: stampSlam 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
-        .stamp.human { color: var(--human-color); border-color: var(--human-color); }
-        .stamp.ai { color: var(--ai-color); border-color: var(--ai-color); }
-
-        .feedback-container {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); /* Auto-distributes horizontally */
-            gap: 0.5rem;
-            width: 100%;
-        }
-
-        .feedback-item {
-            padding: 0.6rem;
-            border-radius: 8px;
-            font-size: 0.7rem;
-            line-height: 1.4;
-            border-left: 4px solid;
-            background: var(--bg-page);
-        }
-
-        .feedback-item.success { border-color: var(--human-color); background: var(--human-light); }
-        .feedback-item.error { border-color: var(--error-color); background: var(--error-light); }
-        .feedback-item.missed { border-color: var(--text-muted); background: var(--white); border: 1px solid var(--border); border-left: 4px solid var(--text-muted); }
-        .feedback-item strong { display: block; margin-bottom: 0.2rem; font-size: 0.75rem; color: var(--text-dark); }
-
-        .expert-reason {
-            margin-top: 1rem;
-            padding: 0.85rem;
-            background: var(--primary-light);
-            border-radius: 8px;
-            font-size: 0.8rem;
-            line-height: 1.5;
-            color: var(--text-dark);
-            text-align: center;
-            border: 1px solid #dbeafe;
-            width: 100%;
-        }
-
-        .rank-container { 
-            width: 100%;
-            display: grid;
-            grid-template-columns: 1fr 1fr; /* 2 columns, side-by-side */
-            gap: 0.5rem;
-        }
-        
-        .rank-item { display: flex; justify-content: space-between; align-items: center; padding: 0.7rem 1rem; background: var(--white); border: 1px solid var(--border); border-radius: 8px; cursor: pointer; font-size: 0.8rem; transition: var(--transition); box-shadow: var(--shadow-sm); }
-        .rank-item:hover { border-color: var(--primary); transform: translateY(-1px); }
-        .rank-item.selected { border-color: var(--primary); background: var(--primary-light); }
-        .rank-badge { background: var(--primary); color: white; padding: 2px 8px; border-radius: 12px; font-size: 0.65rem; font-weight: 700; }
-
-        .results-table { width: 100%; border-collapse: collapse; margin: 0; font-size: 0.75rem; }
-        .results-table th { padding: 0.4rem 0.2rem; text-align: left; border-bottom: 2px solid var(--border); color: var(--text-muted); font-weight: 600; text-transform: uppercase; font-size: 0.65rem; letter-spacing: 0.5px; }
-        .results-table td { padding: 0.5rem 0.2rem; text-align: left; border-bottom: 1px solid var(--border); }
-        .results-table tr:last-child td { border-bottom: none; }
-
-        .ind-icon {
-            width: 16px;
-            height: 16px;
-            stroke: currentColor;
-            fill: none;
-            stroke-width: 2.25;
-            stroke-linecap: round;
-            stroke-linejoin: round;
-            display: inline-block;
-            vertical-align: middle;
-            flex-shrink: 0;
-        }
-
-        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-    </style>
+</style>
 </head>
 <body>
-
-<div id="app-container">
-    <header role="banner">
-        <div class="logo-area" style="display: flex; align-items: center; gap: 10px;">
-            <svg style="width: 28px; height: 28px; stroke: var(--primary); fill: none; stroke-width: 2.25;" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="11" cy="11" r="8" />
-                <line x1="21" y1="21" x2="16.65" y2="16.65" />
-                <path d="M11 8a3 3 0 0 0-3 3" />
-            </svg>
-            <div style="display: flex; flex-direction: column;">
-                <h1 style="font-size: 1.1rem; line-height: 1.2;">Turing Test Examiner</h1>
-            </div>
-        </div>
-        <div style="display: flex; align-items: center; gap: 16px;">
-            <div id="accuracy-display" style="display: none; align-items: center; gap: 6px; background: var(--primary-light); color: var(--primary); padding: 0.35rem 0.85rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 700; border: 1px solid #bfdbfe;" role="status" aria-live="polite">
-                <svg style="width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2;" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <circle cx="12" cy="12" r="10" />
-                    <circle cx="12" cy="12" r="6" />
-                    <circle cx="12" cy="12" r="2" />
-                </svg> Accuracy: <span id="accuracy-percentage">0%</span>
-            </div>
-            <div class="progress-container">
-                <div class="progress-label" id="progress-text">Intro</div>
-                <div class="progress-dots" id="dots-container" role="img" aria-label="Simulated test step markers"></div>
-            </div>
-        </div>
-    </header>
-
-    <main id="stage">
-        <!-- Scenes rendered dynamically via JS -->
-    </main>
-
-    <footer>
-        <button class="btn btn-outline" id="btn-restart" onclick="restart()">Restart</button>
-        <div style="display:flex; gap:12px;">
-            <button class="btn btn-outline" id="btn-back" onclick="changeStep(-1)">Back</button>
-            <button class="btn btn-primary" id="btn-next" onclick="changeStep(1)">Next</button>
-        </div>
-    </footer>
-</div>
-
+<main id="main" tabindex="-1"></main>
 <script>
-    const INDICATORS = [
-        { 
-            id: "emot", 
-            title: "Emotional Authenticity", 
-            icon: `<svg class="ind-icon" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" /></svg>`,
-            desc: "Does the response convey genuine feeling — uncertainty, humor, embarrassment, nostalgia? Or does it describe emotions without seeming to experience them?" 
-        },
-        { 
-            id: "prec", 
-            title: "Unusual Precision", 
-            icon: `<svg class="ind-icon" viewBox="0 0 24 24"><path d="M21.3 15.3a2.82 2.82 0 0 1 0 4c-1 1-2.5 1-3.5 0L2.3 3.8a2.82 2.82 0 0 1 0-4c1-1 2.5-1 3.5 0Z" /><path d="m5.6 11.1 1.4-1.4" /><path d="m7.2 12.5 2.8-2.8" /><path d="m10 15.3 1.4-1.4" /><path d="m11.6 16.7 2.8-2.8" /><path d="m14.4 19.5 1.4-1.4" /></svg>`,
-            desc: "Is the response suspiciously complete, well-structured, and free of hesitation? Humans usually ramble, trail off, or contradict themselves." 
-        },
-        { 
-            id: "tang", 
-            title: "Unexpected Tangent", 
-            icon: `<svg class="ind-icon" viewBox="0 0 24 24"><path d="M18 3a3 3 0 1 0 0 6 3 3 0 0 0 0-6z" /><path d="M6 15a3 3 0 1 0 0 6 3 3 0 0 0 0-6z" /><path d="M18 15a3 3 0 1 0 0 6 3 3 0 0 0 0-6z" /><path d="M18 8h-3a4 4 0 0 0-4 4v2a4 4 0 0 1-4 4H6" /><path d="M11 12h7" /></svg>`,
-            desc: "Did the respondent go off-topic in a natural, personal way — the way humans do when something reminds them of something else?" 
-        },
-        { 
-            id: "gram", 
-            title: "Grammatical Imperfection", 
-            icon: `<svg class="ind-icon" viewBox="0 0 24 24"><path d="M12 20h9" /><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" /><path d="m15 5 3 3" /><path d="M3 10a4 4 0 0 1 4-4" /></svg>`,
-            desc: "Humans make typos, use informal grammar, skip capitalization, or write in fragments. Perfect grammar can be a signal." 
-        },
-        { 
-            id: "uncer", 
-            title: "Hedging and Uncertainty", 
-            icon: `<svg class="ind-icon" viewBox="0 0 24 24"><line x1="12" y1="3" x2="12" y2="21" /><line x1="12" y1="12" x2="21" y2="9" /><line x1="12" y1="12" x2="3" y2="15" /><path d="M5 21a2 2 0 0 0-2-2h18a2 2 0 0 0-2 2" /></svg>`,
-            desc: "Humans say 'I think', 'maybe', 'I dunno', 'it depends'. AI systems often answer with more confidence than the question warrants." 
-        },
-        { 
-            id: "self", 
-            title: "Self-Reference", 
-            icon: `<svg class="ind-icon" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>`,
-            desc: "Does the respondent mention their own physical experience, personal history, or something they personally felt or witnessed?" 
-        },
-        { 
-            id: "know", 
-            title: "Knowledge Precision", 
-            icon: `<svg class="ind-icon" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" /><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" /></svg>`,
-            desc: "Does the respondent produce an unusually detailed, accurate, and comprehensive answer for a casual conversation? Humans often say 'I don't know' or guess." 
-        },
-        { 
-            id: "tonal", 
-            title: "Tonal Consistency", 
-            icon: `<svg class="ind-icon" viewBox="0 0 24 24"><path d="M3 10v4" /><path d="M6 6v12" /><path d="M9 4v16" /><path d="M12 7v10" /><path d="M15 5v14" /><path d="M18 8v8" /><path d="M21 10v4" /></svg>`,
-            desc: "Does the tone stay unnaturally consistent throughout — always helpful, always measured? Humans shift tone based on how the conversation makes them feel." 
-        }
-    ];
+/* ===== RING AI lab shell (framework shared with Ship It Safely, Build It Right, Night Shift) =====
+   A lab file sets LAB = {key, name, emo, g, story, note, sources} and pushes MODULES, then calls boot(). */
+const MODULES = [];
+let LAB = {};
+const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let ST = null;
+// meta lets the RING AI hub show real progress: n = sections, d = sections complete
+const save = () => { try { ST.meta = { n: MODULES.length, d: MODULES.filter(m => (ST.done[m.id] || []).length >= m.tasks.length).length };
+  localStorage.setItem(LAB.key, JSON.stringify(ST)); } catch (e) {} };
+let LEAVE = [], KEY = null, CURMOD = null;
 
-    const FALSE_POSITIVE_FEEDBACK = {
-        "emot": "Notice how this response leans a bit clinical. It describes things nicely, but doesn't show much messy, genuine human feeling.",
-        "prec": "Look closely—the text actually feels slightly informal, disjointed, or natural in the way a person might text.",
-        "tang": "The response seems to stay strictly focused on the original question without wandering into a personal story.",
-        "gram": "The text appears to be structurally and grammatically flawless. Modern AI usually doesn't make mistakes.",
-        "uncer": "The respondent seems to speak with a lot of definitive confidence here, avoiding 'maybes'.",
-        "self": "The respondent doesn't really anchor their answer to a specific, personal, or lived physical experience.",
-        "know": "This response doesn't seem overly encyclopedic or unusually detailed for a casual chat.",
-        "tonal": "Remember that human tone usually shifts a bit depending on how they feel about the topic they are discussing."
+const CHECK = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4"><path d="M5 12l5 5 9-10"/></svg>';
+const doneList = m => ST.done[m.id] || [];
+const progress = m => doneList(m).length / m.tasks.length;
+
+function drawNav() {
+  document.getElementById('mods').innerHTML = MODULES.map(m => {
+    const done = progress(m) >= 1, cur = m.id === ST.cur;
+    return `<li><a class="mod ${cur ? 'cur' : ''} ${done ? 'done' : ''}" href="#${m.id}" data-go="${m.id}" ${cur ? 'aria-current="page"' : ''}>
+      <span class="tile" style="--g:${m.g}" aria-hidden="true"><span class="emo">${m.emo}</span>${done ? '<span class="tdone">✓</span>' : ''}</span>
+      <span>${m.title}<small>${m.concept}</small></span>${done ? '<span class="vh"> (done)</span>' : ''}</a></li>`;
+  }).join('');
+}
+
+function paint() {
+  const m = CURMOD; if (!m) return;
+  const d = doneList(m); let nowSet = false;
+  document.querySelectorAll('#steps li').forEach(li => {
+    const ok = d.includes(li.dataset.k);
+    li.classList.toggle('done', ok);
+    li.querySelector('.ck').innerHTML = ok ? CHECK : '';
+    const now = !ok && !nowSet; li.classList.toggle('now', now); if (now) nowSet = true;
+  });
+  const all = d.length >= m.tasks.length;
+  const nx = document.getElementById('next'), last = MODULES.indexOf(m) === MODULES.length - 1;
+  if (last) { nx.style.visibility = 'hidden'; }
+  else { nx.className = 'btn ' + (all ? 'primary' : 'ghost'); nx.textContent = all ? 'Continue →' : 'Skip ahead →'; }
+  drawNav();
+}
+
+function mark(k) {
+  const m = CURMOD, d = ST.done[m.id] = ST.done[m.id] || [];
+  if (d.includes(k)) return;
+  d.push(k); save(); paint();
+}
+
+function show(id, focus) {
+  LEAVE.forEach(f => { try { f(); } catch (e) {} }); LEAVE = []; KEY = null;
+  const m = MODULES.find(x => x.id === id) || MODULES[0]; CURMOD = m; ST.cur = m.id; save();
+  const i = MODULES.indexOf(m);
+  const main = document.getElementById('main');
+  main.innerHTML = `
+  <header class="top">
+    <div class="ticket"><span class="tile big" style="--g:${m.g}" aria-hidden="true"><span class="emo">${m.emo}</span></span>
+      <div><h1>${m.heading}</h1><div class="from">${m.concept}</div></div></div>
+  </header>
+  <div class="body" ${m.colW ? `style="grid-template-columns:${m.colW}px 1fr"` : ''}>
+    <div class="col">
+      ${m.memo ? `<div class="memo"><div class="who"><span class="avatar" aria-hidden="true">${m.memo[0]}</span>${m.memo[1]}</div><p>${m.memo[2]}</p></div>` : ''}
+      ${m.analogy ? `<div class="analogy"><b>${m.analogyLabel || 'The analogy'}</b><p>${m.analogy}</p></div>` : ''}
+      <div class="steps"><h2>Your tasks</h2><ol id="steps">${m.tasks.map(([k, h]) => `<li data-k="${k}"><span class="ck" aria-hidden="true"></span><span>${h}</span></li>`).join('')}</ol>
+        ${m.hint ? `<p class="hint">${m.hint}</p>` : ''}</div>
+    </div>
+    <section class="lab" aria-label="${esc(m.labLabel || m.title)}">${m.lab}</section>
+  </div>
+  <footer class="foot">
+    <button class="btn ghost" id="prev" ${i === 0 ? 'disabled style="visibility:hidden"' : ''}>← ${i > 0 ? MODULES[i - 1].title : ''}</button>
+    <div class="dots" aria-hidden="true">${MODULES.map((x, j) => `<span class="dot ${j <= i ? 'on' : ''}"></span>`).join('')}</div>
+    <button class="btn" id="next"></button>
+  </footer>`;
+  document.getElementById('prev').onclick = () => show(MODULES[i - 1].id, true);
+  document.getElementById('next').onclick = () => { if (i < MODULES.length - 1) show(MODULES[i + 1].id, true); };
+  m.init(API);
+  paint();
+  if (focus) { main.focus({ preventScroll: true }); }
+  if (location.hash !== '#' + m.id) history.replaceState(null, '', '#' + m.id);
+}
+
+const API = {
+  $: id => document.getElementById(id),
+  mark, has: k => doneList(CURMOD).includes(k),
+  onKey: f => { KEY = f; },
+  onLeave: f => LEAVE.push(f),
+  data: (k, v) => { if (v === undefined) return ST.data[k]; ST.data[k] = v; save(); },
+  allDone: () => MODULES.every(m => progress(m) >= 1),
+  modules: () => MODULES, progress,
+};
+
+function flash(el, cls) { if (!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); setTimeout(() => el.classList.remove(cls), 900); }
+function tabs(API, pfx, names, onSwitch) {
+  const $ = API.$;
+  const set = t => { names.forEach(n => { const on = n === t; $(pfx + 't' + n).setAttribute('aria-selected', on); $(pfx + 'pane' + n).hidden = !on; }); if (onSwitch) onSwitch(t); };
+  names.forEach(n => $(pfx + 't' + n).onclick = () => set(n));
+  return set;
+}
+
+/* Check-module quiz. items: [{q, o:[options], a: index, why, f:{wrongIndex: hint}}]. Saves answers under key.
+   First answer counts for the score; the student can retry after seeing the reasoning.
+   paged: one question at a time with numbered buttons (use when items do not fit). */
+function quiz(API, el, items, key, onAll, paged) {
+  const ans = API.data(key) || {};
+  let cur = 0;
+  if (paged) { const k = items.findIndex((it, i) => !(ans[i] && ans[i].pick === it.a)); cur = k < 0 ? 0 : k; }
+  const score = () => items.filter((it, i) => ans[i] && ans[i].first === it.a).length;
+  const itemHTML = (it, i) => { const a = ans[i], pick = a ? a.pick : null, ok = pick === it.a;
+    return `<div class="qi ${a ? (ok ? 'ok' : 'no') : ''}"><p class="qq"><span class="qn">${i + 1}</span>${it.q}</p>
+      <div class="opts ${paged ? 'col1' : ''}">${it.o.map((o, j) => `<button type="button" class="opt ${pick === j ? (ok ? 'ok' : 'no') : ''}" data-i="${i}" data-j="${j}" aria-pressed="${pick === j}">${o}</button>`).join('')}</div>
+      ${a ? `<div class="fbk ${ok ? 'ok' : 'no'}" aria-live="polite"><b>${ok ? 'Right.' : 'Not quite.'}</b> ${ok ? it.why : ((it.f && it.f[pick]) || 'Try another answer.')}</div>` : ''}</div>`; };
+  function draw() {
+    if (!paged) { el.innerHTML = items.map(itemHTML).join(''); return; }
+    const done = i => ans[i] && ans[i].pick === items[i].a;
+    el.innerHTML = `<div class="qnav" role="group" aria-label="Questions">${items.map((it, i) => `<button type="button" class="qb ${i === cur ? 'cur' : ''} ${ans[i] ? (done(i) ? 'ok' : 'no') : ''}" data-q="${i}" aria-label="Question ${i + 1}${ans[i] ? (done(i) ? ', right' : ', try again') : ''}" ${i === cur ? 'aria-current="true"' : ''}>${i + 1}</button>`).join('')}
+      <span class="qnext">${done(cur) && cur < items.length - 1 ? `<button type="button" class="go" data-q="${cur + 1}">Next question →</button>` : ''}</span></div>${itemHTML(items[cur], cur)}`;
+  }
+  el.addEventListener('click', e => {
+    const q = e.target.closest('[data-q]'); if (q) { cur = +q.dataset.q; draw(); const f = el.querySelector('.opt'); f && f.focus(); return; }
+    const b = e.target.closest('[data-j]'); if (!b) return;
+    const i = +b.dataset.i, j = +b.dataset.j; const a = ans[i] || { first: j }; a.pick = j; ans[i] = a; API.data(key, ans);
+    draw(); const nb = el.querySelector(`[data-i="${i}"][data-j="${j}"]`); nb && nb.focus();
+    if (items.every((it, k) => ans[k] && ans[k].pick === it.a) && onAll) onAll(score(), items.length); });
+  draw();
+  if (items.every((it, k) => ans[k] && ans[k].pick === it.a) && onAll) onAll(score(), items.length);
+  return { score, total: items.length };
+}
+
+/* Print a report. Some embedded previews block window.print(); if no print dialog opens,
+   offer the report as a download that prints itself. */
+function printReport(btn, el) {
+  let opened = false; const f = () => { opened = true; };
+  window.addEventListener('beforeprint', f, { once: true });
+  try { window.print(); } catch (e) {}
+  setTimeout(() => {
+    window.removeEventListener('beforeprint', f); if (opened) return;
+    const old = document.querySelector('.pblock'); if (old) old.remove();
+    const css = [...document.querySelectorAll('style')].map(s => s.textContent).join('\n');
+    const doc = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>${esc(document.title)}: summary</title><style>${css}
+      html,body{height:auto}body{display:block;overflow:visible;background:#fff;padding:24px;max-width:780px;margin:0 auto}.go,.fb,label.fl,.pblock,.reflect textarea{display:none!important}</style></head>
+      <body>${el.outerHTML}<script>window.onload=()=>print()<\/script></body></html>`;
+    const url = URL.createObjectURL(new Blob([doc], { type: 'text/html' }));
+    btn.insertAdjacentHTML('afterend', `<p class="minor pblock">This window blocks printing. <a href="${url}" download="summary.html">Download the summary</a>, open it, and print or save it as a PDF from there.</p>`);
+    const a = document.querySelector('.pblock a');
+    a.onclick = async e => {
+      const cl = window.claude, dl = cl && cl.use ? await cl.use('downloads').catch(() => null) : null;
+      if (!dl) return;
+      e.preventDefault();
+      try { await dl.save({ filename: 'summary.html', data: doc }); } catch (err) { if (err && err.code !== 'declined') a.textContent = 'Download unavailable here'; }
     };
+  }, 500);
+}
 
-    const SESSIONS = [
-        { 
-            q: "What did you do last weekend?", 
-            r: "I went hiking with my sister up at Cane Creek — we've been trying to do one new trail a month since she moved back. It was muddy and we got a bit lost, but honestly that ended up being the best part. We found this weird clearing with a fire ring that someone had obviously been using recently. Gave us both the creeps a little.", 
-            id: "HUMAN", 
-            keys: ["emot", "tang", "gram"],
-            keyReasons: {
-                "emot": "The feelings evolve naturally from having 'the best part' to getting 'the creeps'.",
-                "tang": "Drifting from the hike to the weird fire ring is a highly natural detour.",
-                "gram": "The fragment 'Gave us both the creeps a little' is wonderfully informal."
-            },
-            reason: "AI models are generally unlikely to invent a slightly unsettling, specific detail like a fire ring without being asked. Humans naturally drift into personal storytelling." 
-        },
-        { 
-            q: "What did you do last weekend?", 
-            r: "Last weekend I spent time catching up on some reading and relaxing at home. It was a quiet and refreshing break. I also took the opportunity to organize some personal tasks that had been piling up, which felt quite productive. Overall it was a good balance of rest and accomplishment.", 
-            id: "AI", 
-            keys: ["prec", "tonal"],
-            keyReasons: {
-                "prec": "The response reads like a perfectly structured summary.",
-                "tonal": "The tone stays very measured and helpful, without the typical variance of a friend."
-            },
-            reason: "Phrases like 'catching up on reading' and 'refreshing break' can feel like placeholders rather than lived experiences. Notice the lack of messy details." 
-        },
-        { 
-            q: "Do you think social media is good or bad for teenagers?", 
-            r: "Social media has both benefits and drawbacks for teenagers. On the positive side, it enables social connection, creative expression, and access to information. On the negative side, studies have linked heavy use to anxiety, depression, and cyberbullying. The overall impact depends on how it is used and the individual's circumstances.", 
-            id: "AI", 
-            keys: ["prec", "know", "tonal"],
-            keyReasons: {
-                "prec": "The 'positive side / negative side' structure is highly calculated.",
-                "know": "It provides a neatly summarized list of academic impacts.",
-                "tonal": "It maintains an objective, essay-like tone instead of an opinion."
-            },
-            reason: "This reads like a balanced school essay. In casual texting, humans usually lean toward a specific side or share a personal story rather than an objective summary." 
-        },
-        { 
-            q: "Do you think social media is good or bad for teenagers?", 
-            r: "Honestly? Probably bad more than good, at least for the way most people use it. I deleted Instagram off my phone for like three months last year and I genuinely felt less anxious — but I also missed stuff and kind of fell out of the loop with some people. So I put it back but with limits. I dunno. I think it's designed to be addictive and that's the real problem, not the platform itself.", 
-            id: "HUMAN", 
-            keys: ["emot", "self", "uncer"],
-            keyReasons: {
-                "emot": "The internal conflict (feeling less anxious vs. missing out) shows complex emotion.",
-                "self": "The personal experiment anchors the opinion to their own life.",
-                "uncer": "Markers like 'Honestly?' and 'I dunno' show active, uncertain reasoning."
-            },
-            reason: "The personal story really grounds the opinion. Using phrases like 'I dunno' followed by a firmer conclusion is a great example of humans thinking out loud." 
-        },
-        { 
-            q: "Can you describe what it feels like to be afraid?", 
-            r: "Fear is a complex emotional and physiological response to perceived threat. It involves the activation of the amygdala, release of adrenaline, increased heart rate, and heightened sensory alertness. Psychologically, fear can be acute (immediate danger) or chronic (ongoing anxiety). The subjective experience varies by individual and context.", 
-            id: "AI", 
-            keys: ["prec", "know", "tonal"],
-            keyReasons: {
-                "prec": "It is formatted as a definitive explanation rather than personal exploration.",
-                "know": "It brings in precise biological terms without being asked.",
-                "tonal": "The tone is detached and educational."
-            },
-            reason: "When asked what something 'feels like', humans usually try to describe internal sensations. Here, the response describes the biology from an outside perspective." 
-        },
-        { 
-            q: "Can you describe what it feels like to be afraid?", 
-            r: "For me it's mostly in my chest — like this tight, sinking feeling. I used to get really bad anxiety before math tests in middle school, to the point where I'd feel physically sick. Now it's more like... a heightened alertness? Like everything gets kind of sharp and loud. My hands sweat. It's weird because sometimes fear and excitement feel almost the same.", 
-            id: "HUMAN", 
-            keys: ["emot", "self", "tang"],
-            keyReasons: {
-                "emot": "The description connects directly to a feeling of physical distress.",
-                "self": "Anchoring the feeling to a childhood memory is a personal touch.",
-                "tang": "The final thought comparing fear and excitement is a spontaneous tangent."
-            },
-            reason: "This response is grounded in physical feelings and a specific personal memory. It explores the emotion from the inside out." 
-        },
-        { 
-            q: "What is something you've changed your mind about recently?", 
-            r: "I've recently updated my perspective on remote work. Initially I believed that in-person collaboration was essential for productivity and team cohesion. However, after reviewing research suggesting that flexible work arrangements can improve well-being and output, I have come to appreciate the value of hybrid models. This has led me to reconsider how I think about workplace structure.", 
-            id: "AI", 
-            keys: ["prec", "tonal", "know"],
-            keyReasons: {
-                "prec": "The sentence structure is very polished and formal.",
-                "tonal": "It sounds a bit like a corporate statement, avoiding vulnerability.",
-                "know": "Citing 'reviewing research' for a personal change is an AI pattern."
-            },
-            reason: "In casual chats, humans usually say 'I used to think X, but then Y happened.' It is quite rare to say 'after reviewing research I have come to appreciate' when texting." 
-        },
-        { 
-            q: "What is something you've changed your mind about recently?", 
-            r: "Hmm. I used to think people who couldn't just push through hard times were kind of weak? Which is embarrassing to admit. But then my best friend went through a really difficult stretch last year and watching how hard she was working just to get through the day kind of shifted something for me. I'm more careful now about how I judge people I don't fully understand.", 
-            id: "HUMAN", 
-            keys: ["emot", "self", "uncer"],
-            keyReasons: {
-                "emot": "Admitting to a previous belief ('embarrassing to admit') shows vulnerability.",
-                "self": "The catalyst for change was witnessing a specific event involving a friend.",
-                "uncer": "The opening 'Hmm' shows natural, thoughtful hesitation."
-            },
-            reason: "The opening hesitation, admitting to a flaw, and connecting it to an emotional event with a friend are strong, relatable signs of human conversation." 
+/* Final module: printable summary with a short reflection.
+   o: {emo, g, title, concept, heading, memo, analogy, rows(API) -> [[emo, title, detail, done]], takeaways:[], prompt} */
+function summaryModule(o) {
+  return {
+    id: 'sum', emo: o.emo || '📄', g: o.g || '#0f766e', title: o.title || 'Summary', concept: o.concept || 'Reflection and PDF',
+    heading: o.heading, memo: o.memo, analogy: o.analogy, analogyLabel: o.analogyLabel,
+    tasks: [['reflect', 'Answer the reflection question in a few sentences.'], ['sign', 'Sign your summary. Print it or save it as a PDF if your instructor asks.']],
+    hint: o.hint || 'Your summary stays in this browser. Nothing is sent anywhere.',
+    labLabel: 'Summary and reflection',
+    lab: `<div class="rep" id="sumrep"></div>`,
+    init(API) {
+      const $ = API.$;
+      function draw() {
+        const rows = o.rows(API), signed = API.data('sum_signed'), text = API.data('sum_reflect') || '';
+        const ready = text.trim().split(/\s+/).filter(Boolean).length >= 15;
+        $('sumrep').innerHTML = `<div class="rh"><b>${o.reportTitle || LAB.name + ': summary'}</b><span>RING AI · EPNC</span></div>
+          <div class="rgrid">
+            <div><p class="lblx">What you did</p><ul class="rlist">${rows.map(r => `<li><span class="emo">${r[0]}</span><span><b>${r[1]}</b><small>${r[2]}</small></span><span class="rk">${r[3] ? '✓' : ''}</span></li>`).join('')}</ul></div>
+            <div><p class="lblx">Key ideas</p><ul class="takes">${o.takeaways.map(t => `<li>${t}</li>`).join('')}</ul></div>
+          </div>
+          <div class="reflect"><p class="lblx">Reflection</p><p class="rq">${o.prompt}</p>
+            ${signed ? `<p class="rtext">${esc(text)}</p>` : `<label class="vh" for="sumtext">Your reflection</label><textarea id="sumtext" maxlength="1500" placeholder="Write at least 15 words.">${esc(text)}</textarea>`}</div>
+          <div class="rsign">${signed ? `<p>Signed by <b>${esc(signed.n || 'a student')}</b> · ${signed.d}</p><div class="fb"><button class="go" id="sumprint" type="button">Print or save as PDF</button><button class="go alt" id="sumedit" type="button">Edit</button></div>`
+            : `<label class="fl" for="sumname">Your name for the summary (stays in this browser)</label><div class="fb"><input id="sumname" maxlength="60" autocomplete="off"><button class="go" id="sumsign" type="button" ${ready ? '' : 'disabled'}>Sign the summary</button></div>
+              <p class="minor" id="sumready">${ready ? 'Ready to sign.' : 'Write at least 15 words in your reflection first.'}</p>`}</div>`;
+        if (signed) {
+          $('sumprint').onclick = () => printReport($('sumprint'), $('sumrep'));
+          $('sumedit').onclick = () => { API.data('sum_signed', null); draw(); };
+        } else {
+          $('sumtext').oninput = e => { API.data('sum_reflect', e.target.value);
+            const ok = e.target.value.trim().split(/\s+/).filter(Boolean).length >= 15;
+            $('sumsign').disabled = !ok; $('sumready').textContent = ok ? 'Ready to sign.' : 'Write at least 15 words in your reflection first.';
+            if (ok) API.mark('reflect'); };
+          $('sumsign').onclick = () => { API.data('sum_signed', { n: $('sumname').value.trim(), d: new Date().toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) }); API.mark('reflect'); API.mark('sign'); draw(); };
         }
+      }
+      draw();
+    }
+  };
+}
+
+function boot() {
+  ST = (() => { try { return JSON.parse(localStorage.getItem(LAB.key)) || null; } catch (e) { return null; } })() || { cur: MODULES[0].id, done: {}, data: {} };
+  document.body.insertAdjacentHTML('afterbegin', `<a class="skip" href="#main">Skip to the lab</a>
+  <nav aria-label="Lab sections">
+    <div class="brand"><span class="tile big" style="--g:${LAB.g}" aria-hidden="true"><span class="emo">${LAB.emo}</span></span><b>${LAB.name}</b></div>
+    <p class="story">${LAB.story}</p>
+    <ol class="mods" id="mods"></ol>
+    <div class="navfoot">
+      <a href="https://jjirik77.github.io/#disc/d-stem">← Teaching Library</a>
+      ${LAB.sources ? '<button class="linkbtn" id="srcBtn" type="button">Sources and accuracy</button>' : ''}
+      <button class="linkbtn" id="resetAll" type="button">Start over</button>
+      <p>${LAB.note ? LAB.note + ' ' : ''}Education Pathway National Center (EPNC) · CC BY-NC-SA 4.0</p></div>
+  </nav>
+  ${LAB.sources ? `<dialog class="src" id="srcDlg" aria-labelledby="srcTitle"><div class="sh"><b id="srcTitle">Sources and accuracy</b><button class="ib" id="srcClose" aria-label="Close">✕</button></div><div class="sb">${LAB.sources}</div></dialog>` : ''}`);
+  document.addEventListener('keydown', e => { if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName) || !KEY) return; KEY(e); });
+  document.getElementById('mods').addEventListener('click', e => { const a = e.target.closest('[data-go]'); if (!a) return; e.preventDefault(); show(a.dataset.go, true); });
+  document.getElementById('resetAll').onclick = () => { if (confirm('Start over? This clears your progress in this browser.')) { ST = { cur: MODULES[0].id, done: {}, data: {} }; save(); show(MODULES[0].id, true); } };
+  if (LAB.sources) {
+    const d = document.getElementById('srcDlg');
+    document.getElementById('srcBtn').onclick = () => d.showModal();
+    document.getElementById('srcClose').onclick = () => d.close();
+  }
+  window.addEventListener('hashchange', () => { const id = location.hash.slice(1); if (id && id !== ST.cur && MODULES.some(m => m.id === id)) show(id, true); });
+  const h = location.hash.slice(1);
+  show(MODULES.some(m => m.id === h) ? h : ST.cur);
+}
+
+// title: Turing Test Examiner: can you tell a person from an AI?
+LAB = {
+  key: 'ring-turing-v2', name: 'Turing Test Examiner', emo: '🕵️', g: '#4338ca',
+  story: 'Lakeview High is running a <b>Turing test</b> in the computer lab. You are an examiner. Read replies, ask questions, and decide: person or AI? Then decide what that call is worth.',
+  note: 'Lakeview High and its people are fictional. The replies were written for this lab to model human and AI writing; they are not real transcripts.',
+  sources: `<p>History and research checked mid-2026. The replies in this lab were written to model typical writing. They are not transcripts.</p>
+    <p><b>History</b></p><ul>
+    <li>A. M. Turing, "Computing Machinery and Intelligence," <i>Mind</i> 59 (1950). Describes the imitation game and predicts that in about fifty years an average interrogator would have no more than a 70 per cent chance of the right identification after five minutes of questioning. Turing set no pass mark.</li>
+    <li>J. Weizenbaum, "ELIZA: A Computer Program for the Study of Natural Language Communication Between Man and Machine," <i>Communications of the ACM</i> 9 (1966). ELIZA used keyword patterns and reply templates from a script; DOCTOR imitated a therapist.</li>
+    <li>J. Weizenbaum, <i>Computer Power and Human Reason</i> (1976), describes his concern that people confided in ELIZA.</li>
+    <li>J. Searle, "Minds, Brains, and Programs" (1980): the Chinese Room argument that passing as human does not show understanding.</li></ul>
+    <p><b>Recent research</b></p><ul>
+    <li>C. Jones and B. Bergen, "Large Language Models Pass the Turing Test" (UC San Diego, 2025). In five-minute, three-party tests, GPT-4.5 given a persona prompt was judged to be the human 73% of the time.</li>
+    <li>W. Liang and others, "GPT detectors are biased against non-native English writers," <i>Patterns</i> (2023). Detectors flagged essays by non-native English writers as AI-written far more often than essays by native speakers.</li></ul>`
+};
+
+const CUES = [
+  ['story', 'Personal story'], ['slip', 'Typos or slang'], ['hedge', 'Hedges ("I think," "idk")'],
+  ['neat', 'Neat structure'], ['facts', 'Facts or how-to tips'], ['feel', 'Feeling from the inside'],
+];
+const CONF = ['Guessing', 'Fairly sure', 'Certain'];
+
+/* Rounds of replies. who: H or A. c: cue -> [present?, note true to this reply]. */
+const R1 = [
+  { q: 'Do you think social media is good or bad for teenagers?', who: 'H', tag: 'a high school senior',
+    r: 'Honestly? Probably more bad than good, at least the way most people use it. I deleted one of my apps for like three months last year and felt less anxious, but I also missed stuff and kind of fell out of the loop. So I put it back with limits. I dunno. I think it\'s built to be addictive and that\'s the real problem.',
+    c: { story: [1, 'Deleting an app for three months is a specific memory.'], slip: [1, '"Honestly?" and "like three months" are casual, spoken style.'], hedge: [1, '"Probably," "I dunno" and "I think" all hedge.'],
+      neat: [0, 'It wanders and corrects itself instead of following a plan.'], facts: [0, 'It gives an experience, not facts or tips.'], feel: [0, 'It names a feeling ("less anxious") but does not describe it from the inside.'] },
+    why: 'The story and hedging fit how many people talk. But these are style cues, and an AI told to play a teenager can produce every one of them.' },
+  { q: 'What did you do last weekend?', who: 'A', tag: 'a chatbot with no instructions to act human',
+    r: 'Last weekend I caught up on some reading and relaxed at home. It was a quiet, refreshing break. I also organized a few tasks that had been piling up, which felt productive. Overall, it was a good balance of rest and getting things done.',
+    c: { story: [0, 'It describes activities in general terms, with no names, places or moments.'], slip: [0, 'Every sentence is complete and correctly punctuated.'], hedge: [0, 'It states everything plainly, with no "maybe" or "I think."'],
+      neat: [1, '"Overall, it was a good balance" wraps it up like a summary.'], facts: [0, 'No facts or tips appear.'], feel: [0, '"Felt productive" names a feeling but does not describe it from the inside.'] },
+    why: 'It stays general and wraps up neatly, which is common for AI with no persona. But plenty of people answer small talk this vaguely, so vagueness alone proves nothing.' },
+  { q: 'Can you describe what it feels like to be afraid?', who: 'A', tag: 'a chatbot with no instructions to act human',
+    r: 'Fear is an emotional and physical response to a threat. A part of the brain called the amygdala signals the body to release adrenaline. Heart rate rises and senses become sharper. Fear can be short-term, like a sudden scare, or long-lasting, like ongoing anxiety. How it feels differs from person to person.',
+    c: { story: [0, 'No personal memory appears.'], slip: [0, 'The grammar is careful and complete.'], hedge: [0, 'It speaks with steady confidence.'],
+      neat: [1, 'It moves in order: definition, body, types, wrap-up.'], facts: [1, 'The amygdala and adrenaline are textbook facts.'], feel: [0, 'It explains fear from the outside. There is no "I" or "my."'] },
+    why: 'The question asked what fear feels like, and the answer explained biology. That fit AI here. But a biology student might answer the same way.' },
+  { q: 'What is your favorite thing to cook?', who: 'H', tag: 'a community college student',
+    r: 'Probably fried rice. My grandma taught me to use rice from the day before so it doesn\'t get mushy. I make it most Sundays. It\'s nothing fancy, but it\'s the one thing I can make without looking anything up.',
+    c: { story: [1, 'A grandma\'s lesson and "most Sundays" are personal details.'], slip: [0, 'The grammar is clean, with no typos or slang.'], hedge: [1, '"Probably" is a hedge.'],
+      neat: [0, 'It reads like natural talk, not a planned summary.'], facts: [1, 'Day-old rice so it is not mushy is a how-to tip.'], feel: [0, 'No feeling is described.'] },
+    why: 'Clean grammar did not make this AI, and neither did the cooking tip. The family detail fit a human here, but details like this are easy for an AI to invent.' },
+  { q: 'Can you describe what it feels like to be afraid?', who: 'H', tag: 'a high school junior',
+    r: 'For me it\'s mostly in my chest, this tight sinking feeling. I used to get really bad nerves before math tests in middle school, like I\'d feel sick. Now it\'s more like everything gets sharp and loud, I guess. My hands sweat. its weird bc sometimes fear and excitement feel almost the same',
+    c: { story: [1, 'Test nerves in middle school is a specific memory.'], slip: [1, '"its," "bc" and the missing period are casual slips.'], hedge: [1, '"I guess" is a hedge.'],
+      neat: [0, 'It jumps between thoughts instead of following a plan.'], facts: [0, 'No textbook facts appear.'], feel: [1, '"Tight sinking feeling" and sweaty hands describe fear from the inside.'] },
+    why: 'It answers the question from the inside. That fit a human here. In round 2 you will see an AI with a persona write the same way.' },
+  { q: 'What is something you have changed your mind about?', who: 'A', tag: 'a chatbot with no instructions to act human',
+    r: 'I used to think group projects were mostly unfair, since one person often ends up doing most of the work. Over time, I\'ve come to see that they can teach planning, communication, and compromise. The key is clear roles and regular check-ins. So my view has shifted from negative to positive.',
+    c: { story: [0, 'It says "I used to think" but never names a moment that changed its mind.'], slip: [0, 'The grammar is careful and complete.'], hedge: [0, 'It sounds sure of itself throughout.'],
+      neat: [1, 'It has a before, a list of three and a wrap-up line.'], facts: [1, '"Clear roles and regular check-ins" is a how-to tip.'], feel: [0, 'No feeling is described.'] },
+    why: 'It gives a lesson instead of a story: what changed its mind is never said. That fit AI here. But a careful student writing for class might sound the same.' },
+];
+const R2 = [
+  { q: 'What did you do last weekend?', who: 'A', tag: 'an AI given a persona prompt: "play a teenager who texts casually"',
+    r: 'ugh not much honestly. went to my cousins bday saturday and they had karaoke, my uncle sang a whole 80s rock song and wouldnt give the mic back lol. sunday i slept til like noon and did my chem hw last minute like always',
+    c: { story: [1, 'Karaoke at a cousin\'s birthday is a vivid, specific story.'], slip: [1, 'No capitals, missing apostrophes, "lol" and "hw."'], hedge: [0, '"Like noon" is casual, but nothing hedges a view or a belief.'],
+      neat: [0, 'It rambles in time order with no wrap-up.'], facts: [0, 'No facts or tips appear.'], feel: [0, 'It says "ugh" but does not describe a feeling from the inside.'] },
+    why: 'Every cue that pointed to "human" in round 1 is here: a story, slang, typos. All of it was made on request. The cousin, the uncle and the karaoke never happened.' },
+  { q: 'Do you think social media is good or bad for teenagers?', who: 'H', tag: 'a student who is learning English',
+    r: 'Social media has both good and bad effects for teenagers. On one hand, it helps us stay in contact with family in other countries. For example, I talk with my grandmother in Vietnam every week. On the other hand, many students spend too much time on it and sleep late. Therefore, teenagers should use it with limits.',
+    c: { story: [1, 'Weekly calls with a grandmother in Vietnam is a personal detail.'], slip: [0, 'The grammar is careful and formal.'], hedge: [0, 'It states its view firmly, with no "maybe" or "I think."'],
+      neat: [1, '"On one hand... On the other hand... Therefore" is a neat essay pattern.'], facts: [0, 'No textbook facts or tips appear.'], feel: [0, 'No feeling is described.'] },
+    why: 'Many English classes teach this exact pattern. Formal, careful writing is <b>not evidence of AI</b>. AI detectors have flagged English learners\' writing as AI far more often than native speakers\'.' },
+  { q: 'What is your favorite thing to cook?', who: 'A', tag: 'a chatbot with no instructions to act human',
+    r: 'One of my favorite things to cook is a simple vegetable stir-fry. It\'s quick, healthy, and easy to adapt to whatever is in the fridge. The keys are high heat, a good sauce, and not overcrowding the pan. It\'s a great option for busy weeknights.',
+    c: { story: [0, 'No real moment or person appears.'], slip: [0, 'The grammar is clean.'], hedge: [0, 'It sounds sure, with no hedges.'],
+      neat: [1, 'A list of three keys and a closing line.'], facts: [1, 'High heat and not overcrowding the pan are how-to tips.'], feel: [0, 'No feeling is described.'] },
+    why: 'Here the cues pointed the right way: tidy, full of tips, no real moment. Cues are not always wrong. They are just not reliable, so they cannot settle the question alone.' },
+  { q: 'Can you describe what it feels like to be afraid?', who: 'A', tag: 'an AI given a persona prompt: "play a teenager"',
+    r: 'honestly its like my stomach drops?? like when a roller coaster goes over the top. last time was when my phone died on the bus at night and i didnt know my stop. my hands got all cold. idk i think fear is just your body yelling at you',
+    c: { story: [1, 'A dead phone on a night bus is a specific memory.'], slip: [1, 'No capitals, missing apostrophes and "??"'], hedge: [1, '"idk" and "i think" are hedges.'],
+      neat: [0, 'It jumps from thought to thought.'], facts: [0, 'No textbook facts appear.'], feel: [1, '"My stomach drops" and cold hands describe fear from the inside.'] },
+    why: 'This matches the human fear reply from round 1, cue for cue. An AI can describe feelings from the inside without having any.' },
+  { q: 'What is something you have changed your mind about?', who: 'H', tag: 'a retired teacher',
+    r: 'I have changed my mind about online classes. For most of my career, I believed students learned best in a classroom. Then my granddaughter took a college course online while working full time. She earned an A and showed me how the discussion boards worked. I now believe online learning can work well for motivated students.',
+    c: { story: [1, 'The granddaughter\'s online course is a specific story.'], slip: [0, 'The grammar is careful and formal.'], hedge: [0, 'It states its views firmly.'],
+      neat: [1, 'It moves neatly: old belief, event, new belief.'], facts: [0, 'No textbook facts or tips appear.'], feel: [0, 'No feeling is described.'] },
+    why: 'Many adults write in full, formal sentences. Careful style is a habit, not a sign of a machine.' },
+];
+const WHO = { H: 'Human', A: 'AI' };
+
+/* Shared reply-judging panel. Saved as {i, s:{idx:{cues:[], v, conf, lock}}} */
+function roundLab(p) {
+  return `<div class="labhead"><b id="${p}title">Reply</b><span class="count" id="${p}count"></span><div class="pager"><button class="ib" id="${p}prev" aria-label="Previous reply">‹</button><span id="${p}pos"></span><button class="ib" id="${p}next" aria-label="Next reply">›</button></div></div>
+    <div class="pad tupad"><div class="tuchat"><p class="tuq" id="${p}q"></p><p class="tur" id="${p}r"></p></div>
+      <div><p class="lblx">1. Which of these are in the reply? (These are observations, not proof.)</p><div class="tucues" id="${p}cues"></div></div>
+      <div class="tucall"><div><p class="lblx">2. Your call</p><div class="seg" role="radiogroup" aria-label="Human or AI" id="${p}v"></div></div>
+        <div><p class="lblx">How sure?</p><div class="seg" role="radiogroup" aria-label="How sure are you" id="${p}c"></div></div>
+        <button type="button" class="go" id="${p}lock">Lock in</button></div>
+      <div class="fbk" id="${p}fb" aria-live="polite"></div>
+      <div class="fbk" id="${p}cfb" aria-live="polite" hidden></div></div>`;
+}
+function roundInit(API, p, S, key, onJudged, onCues) {
+  const $ = API.$;
+  const st = API.data(key) || { i: 0, s: {} };
+  const sv = () => API.data(key, st);
+  const okCue = (x, k, on) => !!S[x].c[k][0] === on;
+  function draw() {
+    const i = st.i, c = S[i], s = st.s[i] = st.s[i] || { cues: [] };
+    $(p + 'title').textContent = `Reply ${i + 1} of ${S.length}`; $(p + 'pos').textContent = `${i + 1} / ${S.length}`;
+    $(p + 'prev').disabled = i === 0; $(p + 'next').disabled = i === S.length - 1;
+    $(p + 'q').innerHTML = `<span class="tuwho">Examiner:</span> ${c.q}`;
+    $(p + 'r').innerHTML = `<span class="tuwho">Hidden respondent:</span> ${esc(c.r)}`;
+    $(p + 'cues').innerHTML = CUES.map(([k, l]) => { const on = s.cues.includes(k), ok = okCue(i, k, on);
+      return `<button type="button" class="opt ${s.lock ? (ok ? 'ok' : 'no') : ''}" data-cue="${k}" aria-pressed="${on}">${on ? '☑' : '☐'} ${l}${s.lock ? (ok ? ' ✓' : ' ✗') : ''}</button>`; }).join('');
+    $(p + 'v').innerHTML = ['H', 'A'].map(x => `<button type="button" role="radio" data-v="${x}" aria-checked="${s.v === x}" ${s.lock ? 'disabled' : ''}>${WHO[x]}</button>`).join('');
+    $(p + 'c').innerHTML = CONF.map((x, j) => `<button type="button" role="radio" data-c="${j}" aria-checked="${s.conf === j}" ${s.lock ? 'disabled' : ''}>${x}</button>`).join('');
+    $(p + 'lock').disabled = s.lock || !s.v || s.conf === undefined;
+    $(p + 'lock').textContent = s.lock ? 'Locked' : 'Lock in';
+    const fb = $(p + 'fb'), cf = $(p + 'cfb');
+    if (!s.lock) { fb.className = 'fbk'; fb.innerHTML = 'Mark the cues you see, make your call, say how sure you are, then lock in. Your call is final, but you can fix cue marks after.'; cf.hidden = true; }
+    else {
+      const ok = s.v === c.who;
+      fb.className = 'fbk ' + (ok ? 'ok' : 'no');
+      fb.innerHTML = `<b>${ok ? '✓ Your call matched.' : '✗ Your call did not match.'} This was ${c.who === 'H' ? 'a human' : 'AI'}: ${c.tag}.</b> ${c.why}`;
+      const wrong = CUES.filter(([k]) => !okCue(i, k, s.cues.includes(k)));
+      cf.hidden = false; cf.className = 'fbk ' + (wrong.length ? 'no' : 'ok');
+      cf.innerHTML = wrong.length ? `<b>Cue check: ${6 - wrong.length} of 6 marked right.</b> Click a ✗ cue to fix it. ${wrong.slice(0, 2).map(([k, l]) => `<br><b>${l}:</b> ${c.c[k][1]}`).join('')}${wrong.length > 2 ? `<br>Plus ${wrong.length - 2} more marked ✗.` : ''}`
+        : `<b>Cue check: all 6 marked right.</b> Remember: spotting a cue is easy. Knowing what it means is the hard part.`;
+    }
+    const nj = S.filter((x, j) => st.s[j] && st.s[j].lock).length;
+    const nc = S.filter((x, j) => st.s[j] && st.s[j].lock && CUES.every(([k]) => okCue(j, k, st.s[j].cues.includes(k)))).length;
+    const nr = S.filter((x, j) => st.s[j] && st.s[j].lock && st.s[j].v === x.who).length;
+    $(p + 'count').textContent = `Judged ${nj}/${S.length} · Matched ${nr}`;
+    if (nj === S.length) onJudged();
+    if (nc === S.length) onCues();
+  }
+  const pad = $(p + 'cues').closest('.pad');
+  pad.addEventListener('click', e => {
+    const s = st.s[st.i], b = e.target.closest('[data-cue],[data-v],[data-c]'); if (!b || b.disabled) return;
+    let sel;
+    if (b.dataset.cue) { const k = b.dataset.cue, j = s.cues.indexOf(k); if (j < 0) s.cues.push(k); else s.cues.splice(j, 1); sel = `[data-cue="${k}"]`; }
+    else if (b.dataset.v) { s.v = b.dataset.v; sel = `[data-v="${s.v}"]`; }
+    else { s.conf = +b.dataset.c; sel = `[data-c="${s.conf}"]`; }
+    sv(); draw(); const nb = pad.querySelector(sel); nb && nb.focus();
+  });
+  $(p + 'lock').onclick = () => { const s = st.s[st.i]; if (!s.v || s.conf === undefined) return; s.lock = true; sv(); draw(); ($(p + 'next').disabled ? $(p + 'prev') : $(p + 'next')).focus(); };
+  $(p + 'prev').onclick = () => { st.i--; sv(); draw(); };
+  $(p + 'next').onclick = () => { st.i++; sv(); draw(); };
+  draw();
+}
+
+/* ===== 1. The imitation game ===== */
+const ELIZA = [
+  ['I am worried about my exam.', 'Pattern: "I am ___" → "How long have you been ___?" (and "my" becomes "your")', 'How long have you been worried about your exam?'],
+  ['My mother never listens to me.', 'Keyword: "mother" → a family reply from the script', 'Tell me more about your family.'],
+  ['You are just a computer.', 'Keyword: "computer" → a script reply about machines', 'Do computers worry you?'],
+  ['I like pizza.', 'No keyword matched → a default reply', 'Please go on.'],
+];
+MODULES.push({
+  id: 'm1', emo: '🏛️', g: '#4338ca', title: 'The imitation game', concept: 'Turing 1950 and ELIZA',
+  heading: 'Where the test came from: Turing\'s imitation game',
+  memo: ['MO', 'Mr. Osei, computer science teacher', '"In 1950, Alan Turing asked: could a machine chat so well that you could not tell it from a person? Learn how his game worked, then see how one early chatbot fooled people with simple rules."'],
+  analogy: 'The imitation game is like a <em>blind taste test</em>. You judge only what reaches you, not what is behind the curtain.',
+  tasks: [['game', 'Answer the two questions about Turing\'s game.'], ['eliza', 'Try all four lines on ELIZA\'s rules.']],
+  hint: 'Turing made a prediction about the year 2000. He did not set a pass mark for the test.',
+  labLabel: 'The imitation game and ELIZA',
+  lab: `<div class="labhead"><div class="tabs" role="tablist">
+      <button role="tab" id="t1tA" aria-selected="true">Turing's game (1950)</button>
+      <button role="tab" id="t1tB" aria-selected="false">ELIZA's rules (1966)</button></div></div>
+    <div class="tabpane" id="t1paneA"><div class="pad">
+      <div class="tugame" role="img" aria-label="Diagram: an interrogator types questions through a wall to two hidden players, A and B. One is a person and one is a machine.">
+        <div class="tug1"><span class="emo">🧑‍💻</span><b>Interrogator</b><small>types questions</small></div>
+        <div class="tuwall" aria-hidden="true"><span>text only</span></div>
+        <div class="tug2"><div><span class="emo">❓</span><b>Player A</b></div><div><span class="emo">❓</span><b>Player B</b></div><small>one is a person, one is a machine</small></div></div>
+      <p class="tutext">In Turing's <b>imitation game</b>, an interrogator chats by text with two hidden players at once and must say which is the machine. Turing did not set a pass mark. He <b>predicted</b> that by about the year 2000, an average interrogator would have no more than a 70% chance of picking correctly after five minutes of questions.</p>
+      <div class="qz" id="t1q"></div></div></div>
+    <div class="tabpane" id="t1paneB" hidden><div class="pad">
+      <p class="tutext"><b>ELIZA</b> (1966) was an early chatbot. It did not understand anything. It looked for <b>keywords and patterns</b> in what you typed, then filled in reply templates from a script. Its best-known script acted like a therapist. Its creator, Joseph Weizenbaum, was troubled that some people confided in it as if it understood them.</p>
+      <p class="lblx">Say something to ELIZA</p><div class="opts col1" id="t1e"></div>
+      <div class="tueliza" id="t1out" aria-live="polite"><span class="wait">Pick a line to see which rule fires.</span></div>
+      <p class="minor" id="t1n"></p></div></div>`,
+  init(API) {
+    const $ = API.$;
+    quiz(API, $('t1q'), [
+      { q: 'In Turing\'s game, what does the interrogator do?', o: ['Chats by text with a hidden person and a hidden machine, then says which is which.', 'Watches a robot and decides if it moves like a person.', 'Asks a machine math questions until it makes a mistake.'], a: 0,
+        why: 'It is a text conversation with two hidden players at once. Many modern versions, including the next steps of this lab, show one reply at a time instead.', f: { 1: 'Turing kept everything to typed text so looks and voices would not matter.', 2: 'The interrogator can ask anything, not only math.' } },
+      { q: 'Did Turing say a machine "passes" if it fools 30% of judges?', o: ['Yes, that was his official pass mark.', 'No. He made a prediction about 70% correct calls after five minutes, but set no pass mark.', 'No. He said a machine must fool every judge.'], a: 1,
+        why: 'Later contests turned his prediction into a "30% fooled" rule. Turing himself only predicted what would happen by about 2000.', f: { 0: 'Read the paragraph above again. Was it a rule or a prediction?', 2: 'Turing never said every judge. Look at the number he used.' } },
+    ], 't1g', () => API.mark('game'), true);
+    const tried = new Set(API.data('t1e') || []);
+    function draw(last) {
+      $('t1e').innerHTML = ELIZA.map((e, i) => `<button type="button" class="opt ${tried.has(i) ? 'tudone' : ''}" data-e="${i}" aria-pressed="${last === i}">${tried.has(i) ? '✓ ' : ''}You: "${e[0]}"</button>`).join('');
+      if (last !== undefined) { const e = ELIZA[last]; $('t1out').innerHTML = `<p><span class="tuwho">You:</span> ${e[0]}</p><p class="tuel"><span class="tuwho">ELIZA:</span> ${e[2]}</p><p class="minor"><b>Rule that fired:</b> ${e[1]}</p>`; }
+      $('t1n').textContent = tried.size === ELIZA.length ? 'Notice that ELIZA never needed to know what an exam, a mother or pizza is. People still felt heard. Reading meaning into fluent replies is called the ELIZA effect.' : `${tried.size} of 4 lines tried.`;
+      if (tried.size === ELIZA.length) API.mark('eliza');
+    }
+    $('t1e').addEventListener('click', e => { const b = e.target.closest('[data-e]'); if (!b) return; const i = +b.dataset.e; tried.add(i); API.data('t1e', [...tried]); draw(i); const nb = $('t1e').querySelector(`[data-e="${i}"]`); nb && nb.focus(); });
+    draw();
+    const tab = tabs(API, 't1', ['A', 'B']);
+    tab(API.has('game') && !API.has('eliza') ? 'B' : 'A');
+  }
+});
+
+/* ===== 2. Round 1 ===== */
+MODULES.push({
+  id: 'm2', emo: '🔎', g: '#2563eb', title: 'Round 1: read replies', concept: 'Cues and calls',
+  heading: 'Round 1: mark the cues, then make your call',
+  memo: ['MO', 'Mr. Osei, computer science teacher', '"Six replies, each from a person or an AI. First mark what you actually see in the text. Then decide, and say how sure you are. Be honest about the sure part."'],
+  tasks: [['judge', 'Lock in a call on all six replies.'], ['cues', 'Get every cue mark right on all six (you can fix marks after locking in).']],
+  hint: 'A cue is something you can point to in the text. "Neat structure" means a planned shape, like a list or a wrap-up line. "Feeling from the inside" means how it feels in the body, not just a feeling\'s name.',
+  colW: 260,
+  labLabel: 'Round 1 replies',
+  lab: roundLab('r1'),
+  init(API) { roundInit(API, 'r1', R1, 'r1', () => API.mark('judge'), () => API.mark('cues')); }
+});
+
+/* ===== 3. Interrogate ===== */
+const OPEN = { q: 'What did you do last weekend?', h: 'went hiking with my sister at a state park near us. trail was super muddy and we got a little lost but it was fun', a: 'not a lot tbh. helped my mom clean out the garage and found my old skateboard so i rode it around for like an hour. legs are still sore lol' };
+const FQ = [
+  { q: 'What did that smell like?', h: 'uhh wet dirt? and kind of like rotten leaves. honestly i wasnt paying attention to smells', a: 'dusty and kind of like old gasoline from the lawn mower. and cardboard boxes',
+    note: '<b>Weak test.</b> Both gave believable smells. An AI can invent a smell as easily as a person can remember one, and you cannot check either answer.' },
+  { q: 'Quick: what is 4,817 times 263?', h: 'lol no. like a million? give me a sec to find a calculator', a: 'uh hold on... 1,266,871',
+    note: '<b>Mixed test.</b> An instant exact answer is a clue. But a person with a calculator could do it, and an AI can be told to act bad at math.' },
+  { q: 'We\'re in the same building. Look outside: what\'s the weather right now?', h: 'raining hard. my shoes are still wet from the walk in', a: 'pretty nice actually, kinda sunny',
+    note: '<b>Strongest test here.</b> You can see the rain yourself, so you could check the answer. An AI with no camera or live weather tool had to guess. Still not proof: guesses are sometimes lucky.' },
+  { q: 'What\'s your favorite movie, and why?', h: 'probably an old cartoon movie my dad showed me. i rewatch it every winter', a: 'too many to pick but probably any heist movie, i love when the plan comes together',
+    note: '<b>Weak test.</b> Opinions have no right answer, so there is nothing to check.' },
+];
+MODULES.push({
+  id: 'm3', emo: '💬', g: '#0d9488', title: 'Interrogate', concept: 'Ask, don\'t just read',
+  heading: 'Interrogate: ask two follow-up questions, then decide',
+  memo: ['MO', 'Mr. Osei, computer science teacher', '"Turing\'s examiner did not just read. They asked questions. One hidden respondent is a student in the next room. The other is an AI told to act like a student. Outside, it is pouring rain."'],
+  analogy: 'A good examiner is like a <em>detective</em>: the best questions have answers you can check.',
+  tasks: [['ask', 'Ask two follow-up questions.'], ['decide', 'Decide which respondent is the AI.'], ['notes', 'After deciding, read the notes on all four questions.']],
+  hint: 'Style cues are easy to fake. Facts you can check yourself are harder to fake.',
+  colW: 260,
+  labLabel: 'Interrogate two hidden respondents',
+  lab: `<div class="labhead"><b>Hidden respondents A and B</b><span class="count" id="t3count"></span></div>
+    <div class="pad">
+      <div><p class="lblx">Questions (the first one is already asked)</p><div class="opts" id="t3qs"></div></div>
+      <div class="tuab" id="t3ab"></div>
+      <div class="tucall"><div><p class="lblx">Which one is the AI?</p><div class="seg" role="radiogroup" aria-label="Which respondent is the AI" id="t3v"></div></div>
+        <div><p class="lblx">How sure?</p><div class="seg" role="radiogroup" aria-label="How sure are you" id="t3c"></div></div>
+        <button type="button" class="go" id="t3lock">Lock in</button></div>
+      <div class="fbk" id="t3fb" aria-live="polite"></div></div>`,
+  init(API) {
+    const $ = API.$;
+    const st = API.data('t3') || { ai: Math.random() < 0.5 ? 'A' : 'B', asked: [], view: -1, seen: [] };
+    const sv = () => API.data('t3', st);
+    sv();
+    const side = (role) => (role === 'a') === (st.ai === 'A') ? 'A' : 'B';
+    function draw() {
+      const lim = !st.lock && st.asked.length >= 2;
+      $('t3qs').innerHTML = `<button type="button" class="opt ${st.view === -1 ? 'tucur' : ''}" data-q="-1" aria-pressed="${st.view === -1}">Opening: "${OPEN.q}"</button>` +
+        FQ.map((f, i) => { const asked = st.asked.includes(i);
+          return `<button type="button" class="opt ${st.view === i ? 'tucur' : ''} ${asked ? 'tudone' : ''}" data-q="${i}" aria-pressed="${st.view === i}" ${!asked && lim ? 'disabled' : ''}>${asked ? '✓ ' : ''}"${f.q}"</button>`; }).join('');
+      const cur = st.view === -1 ? OPEN : FQ[st.view];
+      const rep = { [side('h')]: cur.h, [side('a')]: cur.a };
+      $('t3ab').innerHTML = `<p class="tuq"><span class="tuwho">You asked:</span> ${cur.q}</p><div class="g2">${['A', 'B'].map(x => `<div class="tur ${st.lock ? (st.ai === x ? 'tuai' : 'tuhu') : ''}"><span class="tuwho">Respondent ${x}${st.lock ? (st.ai === x ? ' (AI)' : ' (human)') : ''}:</span> ${esc(rep[x])}</div>`).join('')}</div>`;
+      $('t3v').innerHTML = ['A', 'B'].map(x => `<button type="button" role="radio" data-v="${x}" aria-checked="${st.v === x}" ${st.lock ? 'disabled' : ''}>Respondent ${x}</button>`).join('');
+      $('t3c').innerHTML = CONF.map((x, j) => `<button type="button" role="radio" data-c="${j}" aria-checked="${st.conf === j}" ${st.lock ? 'disabled' : ''}>${x}</button>`).join('');
+      $('t3lock').disabled = st.lock || st.asked.length < 2 || !st.v || st.conf === undefined;
+      $('t3lock').textContent = st.lock ? 'Locked' : 'Lock in';
+      const fb = $('t3fb');
+      if (!st.lock) { fb.className = 'fbk'; fb.innerHTML = st.asked.length < 2 ? `Pick a follow-up question to ask both respondents. You can ask ${2 - st.asked.length} more.` : 'You have asked two questions. Click any question to reread the replies, then make your call and lock in.'; }
+      else { const ok = st.v === st.ai;
+        fb.className = 'fbk ' + (ok ? 'ok' : 'no');
+        fb.innerHTML = `<b>${ok ? '✓ Your call matched' : '✗ Your call did not match'}: Respondent ${st.ai} was the AI.</b> ` + (st.view === -1 ? 'The opening replies were both casual and personal, so they could not settle it. Now click each follow-up question (you can ask the rest) to read its note.' : FQ[st.view].note); }
+      $('t3count').textContent = st.lock ? `Notes read: ${st.seen.length} of 4` : `Asked ${st.asked.length} of 2`;
+      if (st.asked.length >= 2) API.mark('ask');
+      if (st.lock) API.mark('decide');
+      if (st.seen.length === 4) API.mark('notes');
+    }
+    $('t3qs').closest('.pad').addEventListener('click', e => {
+      const b = e.target.closest('[data-q],[data-v],[data-c]'); if (!b || b.disabled) return; let sel;
+      if (b.dataset.q !== undefined) { const i = +b.dataset.q; if (i >= 0 && !st.asked.includes(i)) st.asked.push(i); st.view = i; if (st.lock && i >= 0 && !st.seen.includes(i)) st.seen.push(i); sel = `[data-q="${i}"]`; }
+      else if (b.dataset.v) { st.v = b.dataset.v; sel = `[data-v="${st.v}"]`; }
+      else { st.conf = +b.dataset.c; sel = `[data-c="${st.conf}"]`; }
+      sv(); draw(); const nb = $('main').querySelector(sel); nb && nb.focus();
+    });
+    $('t3lock').onclick = () => { st.lock = true; st.n = st.asked.length; if (st.view >= 0) st.seen.push(st.view); sv(); draw(); };
+    draw();
+  }
+});
+
+/* ===== 4. Round 2 ===== */
+MODULES.push({
+  id: 'm4', emo: '🎭', g: '#db2777', title: 'Round 2: cues fail', concept: 'Personas and formal writers',
+  heading: 'Round 2: when the cues point the wrong way',
+  memo: ['MO', 'Mr. Osei, computer science teacher', '"Same job, five new replies. This time some AIs were given a <b>persona prompt</b>: instructions to play a certain kind of person. Then read what the research says."'],
+  tasks: [['judge', 'Lock in a call on all five replies.'], ['study', 'Read the research tab and answer its question.']],
+  hint: 'A persona prompt is an instruction like "You are a 16-year-old who texts casually." It changes the style, not what the system is.',
+  colW: 260,
+  labLabel: 'Round 2 replies and research',
+  lab: `<div class="labhead tutabh"><div class="tabs" role="tablist">
+      <button role="tab" id="t4tA" aria-selected="true">Round 2</button>
+      <button role="tab" id="t4tB" aria-selected="false">What the research says</button></div></div>
+    <div class="tabpane" id="t4paneA">${roundLab('r2').replace('class="labhead"', 'class="labhead tusub"')}</div>
+    <div class="tabpane" id="t4paneB" hidden><div class="pad">
+      <div class="cardx tustudy"><h3>A 2025 study from UC San Diego</h3>
+        <p>In five-minute chats, each person talked with a human and an AI at the same time, like Turing's game, then picked the human. When GPT-4.5 was given a persona prompt to act like a young person who uses internet slang, people picked it as the human <b>73% of the time</b>, more often than they picked the real humans. Without the persona prompt, it was picked far less often.</p></div>
+      <div class="cardx tucaution"><h3>⚠️ A caution before you judge anyone</h3>
+        <p>Formal grammar, careful structure and English-learner writing are <b>not evidence of AI</b>. A 2023 study found that AI detectors flagged essays by non-native English writers as AI far more often than essays by native speakers. Never accuse a classmate because their writing "sounds like AI."</p></div>
+      <div class="qz" id="t4q"></div></div></div>`,
+  init(API) {
+    const $ = API.$;
+    roundInit(API, 'r2', R2, 'r2', () => API.mark('judge'), () => {});
+    quiz(API, $('t4q'), [{ q: 'What does the 2025 result tell an examiner?', o: ['Casual style and personal stories are good proof that a writer is human.', 'Surface cues like slang, typos and personal stories can be faked on request, so they are not reliable proof.', 'AI can never pass as human for more than a few seconds.'], a: 1,
+      why: 'With the right prompt, an AI produced exactly the cues people trust. No single cue, and no detector, settles the question.', f: { 0: 'Which system produced the most "human" style in the study?', 2: 'The chats lasted five minutes, and the AI was picked as human most of the time.' } }], 't4q', () => API.mark('study'));
+    const tab = tabs(API, 't4', ['A', 'B']);
+    tab(API.has('judge') ? 'B' : 'A');
+  }
+});
+
+/* ===== 5. Fair calls ===== */
+const EVID = [
+  ['The essay uses formal, careful grammar.', 'n', 'Formal grammar is a skill many students are taught, especially English learners. It is not evidence of AI.'],
+  ['An AI detector gave the essay a "92% AI" score.', 'n', 'Detectors make mistakes, and they have flagged English learners\' writing far more often. A score alone is not fair grounds for an accusation.'],
+  ['The document\'s version history shows drafts written over three days.', 'y', 'Drafts over time are real evidence about how the work was made. Here it supports the student.'],
+  ['The student can explain their ideas and choices in a short conversation.', 'y', 'Talking through the work is like Turing\'s follow-up questions: it checks understanding directly.'],
+  ['The essay has no typos at all.', 'n', 'Careful writers and spell-checkers both remove typos. A clean essay proves nothing.'],
+  ['The essay sounds different from the student\'s casual texts.', 'n', 'Everyone writes differently for school than for friends. A style change is expected.'],
+];
+MODULES.push({
+  id: 'm5', emo: '⚖️', g: '#b45309', title: 'Fair calls', concept: 'Evidence and confidence',
+  heading: 'Fair calls: what counts as evidence?',
+  memo: ['NK', 'Ms. Kaur, English teacher', '"An AI detector flagged an essay by a student who is learning English. Before I say anything to her, help me sort which evidence is fair to use. Then look at your own record as an examiner."'],
+  analogy: 'A smoke alarm can go off from burnt toast. You <em>check for fire</em> before you call the fire department.',
+  tasks: [['fair', 'Sort all six pieces of evidence.'], ['record', 'Open your examiner record.']],
+  hint: 'Fair evidence is about how the work was made or whether the student understands it, not about how the writing sounds.',
+  colW: 260,
+  labLabel: 'Evidence sort and your record',
+  lab: `<div class="labhead"><div class="tabs" role="tablist">
+      <button role="tab" id="t5tA" aria-selected="true">The detector case</button>
+      <button role="tab" id="t5tB" aria-selected="false">Your examiner record</button></div><span class="count" id="t5count"></span></div>
+    <div class="tabpane" id="t5paneA"><div class="pad"><div class="srt" id="t5rows"></div>
+      <div class="fbk" id="t5fb" aria-live="polite">Decide if each piece of evidence is fair to use.</div></div></div>
+    <div class="tabpane" id="t5paneB" hidden><div class="pad" id="t5rec"></div></div>`,
+  init(API) {
+    const $ = API.$;
+    const ans = API.data('t5') || {};
+    function rows() {
+      $('t5rows').innerHTML = EVID.map((c, i) => { const a = ans[i], ok = a === c[1];
+        return `<div class="sr ${a ? (ok ? 'ok' : 'no') : ''}" role="group" aria-label="${esc(c[0])}"><span class="st"><span class="vd">${a ? (ok ? '✓' : '✗') : ''}</span>${c[0]}</span>
+          <button type="button" class="opt ${a === 'y' ? (ok ? 'ok' : 'no') : ''}" data-i="${i}" data-a="y" aria-pressed="${a === 'y'}">Fair evidence</button>
+          <button type="button" class="opt ${a === 'n' ? (ok ? 'ok' : 'no') : ''}" data-i="${i}" data-a="n" aria-pressed="${a === 'n'}">Not fair evidence</button></div>`; }).join('');
+      const n = EVID.filter((c, i) => ans[i] === c[1]).length;
+      $('t5count').textContent = `${n} of 6 right`;
+      if (n === EVID.length) API.mark('fair');
+    }
+    $('t5rows').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return;
+      const i = +b.dataset.i; ans[i] = b.dataset.a; API.data('t5', ans); rows(); const ok = ans[i] === EVID[i][1];
+      $('t5fb').className = 'fbk ' + (ok ? 'ok' : 'no');
+      $('t5fb').innerHTML = `<b>${ok ? 'Right.' : 'Not quite.'}</b> ${ok ? EVID[i][2] : 'Ask: does this show how the work was made, or what the student understands? Or is it only about how the writing sounds?'}`;
+      const nb = $('t5rows').querySelector(`[data-i="${i}"][data-a="${b.dataset.a}"]`); nb && nb.focus(); });
+    rows();
+    function record() {
+      const calls = examinerCalls(API);
+      const by = CONF.map((n, j) => { const c = calls.filter(x => x.conf === j); return [n, c.length, c.filter(x => x.ok).length]; });
+      const cert = by[2];
+      const msg = !calls.length ? 'You have not locked in any calls yet. Finish Round 1, Interrogate and Round 2, then come back.'
+        : cert[1] && cert[2] < cert[1] ? 'You were wrong at least once when you felt <b>certain</b>. That is normal, and it is the real risk: feeling sure is not the same as having evidence.'
+        : cert[1] ? 'Your "certain" calls all matched this time. With better persona prompts, that can change fast. Feeling sure is not evidence.'
+        : 'You never chose "certain." Staying humble is a good examiner habit, as long as you still look for evidence you can check.';
+      $('t5rec').innerHTML = `<p class="lblx">Your calls by how sure you felt</p>
+        <table class="turec"><thead><tr><th scope="col">How sure</th><th scope="col">Calls</th><th scope="col">Matched</th><th scope="col">Share matched</th></tr></thead><tbody>
+        ${by.map(([n, t, r]) => `<tr><th scope="row">${n}</th><td>${t}</td><td>${r}</td><td>${t ? `<span class="tubar" style="--w:${Math.round(100 * r / t)}%" aria-hidden="true"></span> ${Math.round(100 * r / t)}%` : 'none'}</td></tr>`).join('')}</tbody></table>
+        <p class="minor">Round 1: ${calls.filter(x => x.src === 1 && x.ok).length} of ${calls.filter(x => x.src === 1).length} matched · Interrogate: ${calls.filter(x => x.src === 3).length ? (calls.find(x => x.src === 3).ok ? 'matched' : 'did not match') : 'not done'} · Round 2: ${calls.filter(x => x.src === 2 && x.ok).length} of ${calls.filter(x => x.src === 2).length} matched</p>
+        <div class="fbk" aria-live="polite">${msg}</div>
+        <p class="tutext">Even a perfect score here would not prove a machine <b>understands</b>. A famous thought experiment called the <b>Chinese Room</b> (1980) argues that following rules to produce the right replies is not the same as understanding them, just as ELIZA showed.</p>`;
+    }
+    const tab = tabs(API, 't5', ['A', 'B'], t => { if (t === 'B') { record(); API.mark('record'); } });
+    tab('A');
+  }
+});
+function examinerCalls(API) {
+  const out = [];
+  [[R1, 'r1', 1], [R2, 'r2', 2]].forEach(([S, k, src]) => { const d = API.data(k); if (!d) return;
+    S.forEach((x, j) => { const s = d.s[j]; if (s && s.lock) out.push({ src, conf: s.conf, ok: s.v === x.who }); }); });
+  const t = API.data('t3'); if (t && t.lock) out.push({ src: 3, conf: t.conf, ok: t.v === t.ai });
+  return out;
+}
+
+/* ===== 6. Check ===== */
+const CHECKT = [
+  { q: 'In Turing\'s 1950 imitation game, what does the interrogator do?', o: ['Chats by text with a hidden person and a hidden machine, then says which is which.', 'Grades a machine\'s essay for grammar.', 'Watches a robot walk.'], a: 0,
+    why: 'It is a typed conversation with two hidden players. The interrogator can ask anything.', f: { 1: 'It is a live conversation, not a graded essay.', 2: 'Turing kept it to text so looks would not matter.' } },
+  { q: 'What did Turing say about a "pass mark"?', o: ['A machine passes if it fools 30% of judges.', 'He set none. He predicted about a 70% chance of a correct call after five minutes, by about 2000.', 'A machine must fool every judge.'], a: 1,
+    why: 'The "30%" rule came later from his prediction. Turing made a forecast, not a rule.', f: { 0: 'That number came from later contests, not from Turing.', 2: 'Turing used a percentage, not "every judge."' } },
+  { q: 'How did ELIZA (1966) make its replies?', o: ['It understood feelings and answered like a real therapist.', 'It searched the internet for answers.', 'It matched keywords and patterns, then filled in templates from a script.'], a: 2,
+    why: 'ELIZA used simple pattern rules. People still read understanding into it: the ELIZA effect.', f: { 0: 'Think back to the rules you tried. Did ELIZA need to understand?', 1: 'The internet as we know it did not exist in 1966.' } },
+  { q: 'A classmate\'s essay is formal and has perfect grammar. What can you conclude?', o: ['Nothing on its own. Many people write formally, including English learners.', 'It was probably written by AI.', 'It is human, because AI makes grammar mistakes.'], a: 0,
+    why: 'Style is not evidence. Judging by style is how detectors and people end up treating English learners unfairly.', f: { 1: 'Think about the student learning English in round 2.', 2: 'Style does not prove it either way.' } },
+  { q: 'In the 2025 UC San Diego study, a persona-prompted AI was picked as human 73% of the time. What does that suggest?', o: ['People are bad at chatting.', 'The AI understood the people it talked to.', 'Cues like slang, typos and personal stories can be faked, so they are not reliable.'], a: 2,
+    why: 'The persona prompt produced the exact cues people trust. Passing as human does not show understanding.', f: { 0: 'The real humans were judged by the same people. What made the AI win?', 1: 'Being picked as human is about how replies look, not about understanding.' } },
+  { q: 'Which follow-up question gives an examiner the strongest evidence?', o: ['"What did the mud smell like?"', '"What is the weather outside right now?" when you can see it yourself', '"What is your favorite movie?"'], a: 1,
+    why: 'You can check the answer yourself. Smells and opinions are easy to invent and impossible to check.', f: { 0: 'Can you check what someone smelled?', 2: 'Is there a right answer you can check?' } },
+  { q: 'If a machine passed a Turing test, would that prove it understands?', o: ['No. The test measures whether people can tell, not whether the machine understands.', 'Yes, passing proves understanding.', 'Yes, but only if it passed for a full hour.'], a: 0,
+    why: 'The test measures a judge\'s calls. The Chinese Room argument and ELIZA both show that the right replies can come without understanding.', f: { 1: 'Remember ELIZA. Did it understand?', 2: 'A longer test still only measures what judges decide.' } },
+];
+MODULES.push({
+  id: 'm6', emo: '✅', g: '#16a34a', title: 'Check', concept: 'Seven questions',
+  heading: 'Check your understanding',
+  memo: ['MO', 'Mr. Osei, computer science teacher', '"Seven quick questions. Your first answer counts toward your score. You can try again after you see the reasoning."'],
+  tasks: [['all', 'Answer all seven questions correctly.']],
+  hint: 'Your score uses your first answer on each question.',
+  labLabel: 'Seven-question check',
+  lab: `<div class="labhead"><b>Seven questions</b><span class="count" id="t6count"></span></div><div class="pad"><div class="qz" id="t6q"></div></div>`,
+  init(API) {
+    quiz(API, API.$('t6q'), CHECKT, 't6', () => API.mark('all'), true);
+    const upd = () => { const a = API.data('t6') || {}; API.$('t6count').textContent = `First-try score: ${CHECKT.filter((it, i) => a[i] && a[i].first === it.a).length} of ${CHECKT.length}`; };
+    API.$('t6q').addEventListener('click', upd); upd();
+  }
+});
+
+/* ===== 7. Summary ===== */
+MODULES.push(summaryModule({
+  heading: 'Your Turing Test Examiner summary',
+  memo: ['MO', 'Mr. Osei, computer science teacher', '"Good work. Write a short reflection, sign your summary and save it as a PDF if your teacher asks for it."'],
+  prompt: 'Someone says, "I can always tell when writing is AI." Using what you saw in this lab, how would you answer them? What would count as fair evidence?',
+  takeaways: [
+    'Turing (1950) set no pass mark. He predicted about 70% correct calls after five minutes.',
+    'ELIZA (1966) used pattern rules, yet people read understanding into it.',
+    'Style cues can be faked. A persona-prompted AI was picked as human 73% of the time (2025).',
+    'Formal or English-learner writing is not evidence of AI.',
+    'Checkable questions beat style. Passing would still not prove understanding.',
+  ],
+  rows(API) {
+    const m = id => API.progress(API.modules().find(x => x.id === id)) >= 1;
+    const calls = examinerCalls(API), t6 = API.data('t6') || {}, t5 = API.data('t5') || {}, t3 = API.data('t3');
+    const r = src => `${calls.filter(x => x.src === src && x.ok).length} of ${calls.filter(x => x.src === src).length} calls matched`;
+    const cert = calls.filter(x => x.conf === 2);
+    return [
+      ['🏛️', 'The imitation game', `${(API.data('t1e') || []).length} of 4 ELIZA rules tried`, m('m1')],
+      ['🔎', 'Round 1: read replies', r(1), m('m2')],
+      ['💬', 'Interrogate', t3 && t3.lock ? `Asked ${t3.n || t3.asked.length} questions · call ${t3.v === t3.ai ? 'matched' : 'did not match'}` : 'Not finished', m('m3')],
+      ['🎭', 'Round 2: cues fail', r(2), m('m4')],
+      ['⚖️', 'Fair calls', `${EVID.filter((c, i) => t5[i] === c[1]).length} of 6 evidence calls right · "Certain" calls matched: ${cert.filter(x => x.ok).length} of ${cert.length}`, m('m5')],
+      ['✅', 'Check', `First-try score: ${CHECKT.filter((it, i) => t6[i] && t6[i].first === it.a).length} of 7`, m('m6')],
     ];
+  }
+}));
 
-    const SCENES = ["intro", "briefing", "session-0", "session-1", "session-2", "session-3", "interlude", "session-4", "session-5", "session-6", "session-7", "analysis", "report"];
-    
-    let currentStep = 0;
-    let state = { verdicts: [], ranking: [], elizaChoice: null };
-
-    function init() {
-        const dots = document.getElementById('dots-container');
-        SCENES.forEach((_, i) => {
-            const dot = document.createElement('div');
-            dot.className = 'dot';
-            dot.id = `dot-${i}`;
-            dots.appendChild(dot);
-        });
-        render();
-    }
-
-    function toggleTerm(el) {
-        const isActive = el.classList.contains('active');
-        document.querySelectorAll('.term-item').forEach(item => {
-            item.classList.remove('active');
-            item.setAttribute('aria-expanded', 'false');
-        });
-        if (!isActive) {
-            el.classList.add('active');
-            el.setAttribute('aria-expanded', 'true');
-        }
-    }
-
-    function render() {
-        const stage = document.getElementById('stage');
-        stage.innerHTML = '';
-        const stepName = SCENES[currentStep];
-        const scene = document.createElement('div');
-        scene.className = 'scene active';
-
-        let progressText = "Introduction";
-        if (stepName === "briefing") progressText = "Examiner Briefing";
-        else if (stepName.startsWith("session")) progressText = `Session ${parseInt(stepName.split("-")[1]) + 1} of 8`;
-        else if (stepName === "interlude") progressText = "Mid-Point Reflection";
-        else if (stepName === "analysis") progressText = "Pattern Analysis";
-        else if (stepName === "report") progressText = "Final Report";
-        document.getElementById('progress-text').innerText = progressText;
-
-        if (stepName === "intro") {
-            scene.innerHTML = `
-                <div class="content-card">
-                    <div class="intro-view">
-                        <div class="icon-circle" aria-hidden="true" style="border: 2px solid var(--primary); display: flex; align-items: center; justify-content: center; width: 48px; height: 48px;">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" style="width: 24px; height: 24px; stroke: var(--primary);">
-                                <path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z" />
-                                <path d="M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z" />
-                                <line x1="12" y1="2" x2="12" y2="8" />
-                                <line x1="12" y1="16" x2="12" y2="22" />
-                                <line x1="2" y1="12" x2="8" y2="12" />
-                                <line x1="16" y1="12" x2="22" y2="12" />
-                            </svg>
-                        </div>
-                        <h2 style="font-size: 1.6rem; color: var(--primary); margin-bottom: 0.5rem; text-transform: uppercase; font-weight: 800; letter-spacing: -0.5px;">You Be The Judge</h2>
-                        <p style="font-style: italic; color: var(--text-muted); margin-bottom: 1.25rem; font-size: 0.9rem;">"Can you tell the difference between a human and a machine?"</p>
-                        <div style="text-align: left; font-size: 0.85rem; line-height: 1.6; max-width: 700px; color: var(--text-dark); margin-bottom: 1.5rem;">
-                            <p style="margin-bottom: 0.75rem;">In 1950, mathematician Alan Turing published a paper titled "Computing Machinery and Intelligence." It opened with a deceptively simple question: <strong>"Can machines think?"</strong></p>
-                            <p>Turing proposed a test — now called the <strong>Turing Test</strong> — to answer it. An examiner holds text conversations with two parties: one human, one machine. If the examiner cannot reliably tell which is which, the machine passes.</p>
-                        </div>
-                        <div class="term-details" role="region" aria-label="Essential Terminology definitions" style="grid-template-columns: 1fr; max-width: 500px; margin: 1rem auto 0; padding-top: 1.25rem;">
-                            <div style="border: 1px solid var(--border); border-radius: 8px; padding: 0.85rem; background: var(--primary-light); text-align: left; box-shadow: var(--shadow-sm); display: flex; flex-direction: column;">
-                                <strong style="color: var(--primary); font-size: 0.85rem; margin-bottom: 0.25rem; font-weight: 700;">Turing Test</strong>
-                                <p style="font-size: 0.75rem; color: var(--text-dark); line-height: 1.4; margin: 0;">A human examiner determines whether a conversational partner is a human or a machine, based solely on text responses.</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            `;
-        } else if (stepName === "briefing") {
-            scene.innerHTML = `
-                <div class="content-card">
-                    <div class="briefing-layout">
-                        <div class="sidebar-nav">
-                            <div class="section-header">
-                                <svg style="width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.5;" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
-                                Indicators
-                            </div>
-                            ${INDICATORS.map((ind, i) => `<button class="tab-btn ${i===0?'active':''}" onclick="switchTab(this, ${i})">${ind.icon}<span>${ind.title}</span></button>`).join('')}
-                        </div>
-                        <div style="display: flex; flex-direction: column; justify-content: center; padding: 1rem;">
-                            <h2 id="brief-title" style="font-size: 1.4rem; color: var(--primary); margin-bottom: 0.75rem; display: flex; align-items: center; gap: 8px;">${INDICATORS[0].icon} <span>${INDICATORS[0].title}</span></h2>
-                            <p id="brief-desc" style="line-height: 1.6; font-size: 0.9rem; color: var(--text-dark);">${INDICATORS[0].desc}</p>
-                            
-                            <div style="margin-top: 2rem; background: var(--primary-light); padding: 1rem; border-radius: 8px; font-size: 0.8rem; text-align: center; border: 1px solid #bfdbfe;">
-                                <strong>Next Step:</strong> Review the indicators, then click Next to begin the sessions.
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            `;
-        } else if (stepName.startsWith("session")) {
-            const sIdx = parseInt(stepName.split("-")[1]);
-            const session = SESSIONS[sIdx];
-            scene.innerHTML = `
-                <div class="content-card">
-                    <div class="session-grid">
-                        <div class="chat-display">
-                            <div class="msg-wrapper examiner">
-                                <div class="msg-label">Examiner</div>
-                                <div class="message msg-examiner">${session.q}</div>
-                            </div>
-                            <div class="msg-wrapper respondent">
-                                <div class="msg-label">Respondent</div>
-                                <div class="message msg-respondent">${session.r}</div>
-                            </div>
-                        </div>
-                        <div class="controls-area">
-                            <div class="rules-card">
-                                <strong>Task:</strong> Judge the Respondent. Select a verdict and the indicators that justify it.
-                            </div>
-                            <div class="section-header">1. Verdict</div>
-                            <div class="verdict-options" style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
-                                <button class="control-btn" id="v-human" onclick="setVerdict('HUMAN')" style="display: flex; align-items: center; justify-content: center; gap: 6px;">
-                                    <svg class="ind-icon" style="width: 14px; height: 14px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-                                    HUMAN
-                                </button>
-                                <button class="control-btn" id="v-ai" onclick="setVerdict('AI')" style="display: flex; align-items: center; justify-content: center; gap: 6px;">
-                                    <svg class="ind-icon" style="width: 14px; height: 14px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="10" rx="2" /><circle cx="12" cy="5" r="2" /><path d="M12 7v4" /><line x1="8" y1="16" x2="8" y2="16" /><line x1="16" y1="16" x2="16" y2="16" /></svg>
-                                    AI
-                                </button>
-                            </div>
-                            <div class="section-header">2. Select Indicators</div>
-                            <div class="indicator-checks">
-                                ${INDICATORS.map(ind => `
-                                    <label class="check-pill" style="display: flex; align-items: center; gap: 6px;">
-                                        <input type="checkbox" class="ind-check" value="${ind.id}" onchange="checkSessionReady()" style="margin-top: 0;">
-                                        ${ind.icon}
-                                        <span style="flex:1;">${ind.title}</span>
-                                    </label>
-                                `).join('')}
-                            </div>
-                            <div style="flex-grow: 1; display: flex; align-items: flex-end; margin-top: 0.5rem;">
-                                <button class="btn btn-primary" id="btn-submit-judgment" onclick="submitJudgment(${sIdx})" style="width: 100%;" disabled>Submit Analysis</button>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="reveal-overlay" id="reveal-${sIdx}">
-                        <!-- Injected on submit -->
-                    </div>
-                </div>
-            `;
-        } else if (stepName === "interlude") {
-            const choices = [
-                "I found the AI conversations just as believable as the human ones.",
-                "The human conversations felt more real, but I couldn't always say why.",
-                "I could clearly tell the difference in every case.",
-                "The AI conversations were sometimes MORE convincing than the human ones."
-            ];
-            scene.innerHTML = `
-                <div class="content-card">
-                    <div class="intro-view">
-                        <h2 style="color: var(--primary); font-size: 1.4rem; margin-bottom: 0.5rem;">THE ELIZA EFFECT</h2>
-                        <div style="text-align: left; margin-bottom: 1rem; font-size: 0.85rem; line-height: 1.5;">
-                            <p style="margin-bottom: 0.5rem;">In 1966, MIT researcher Joseph Weizenbaum created ELIZA — a simple chatbot that mimicked a therapist by echoing keywords. People formed deep emotional bonds with it, even though it didn't understand a word.</p>
-                            <p>This is the <strong>ELIZA Effect</strong>: our human tendency to attribute genuine emotion and intelligence to any system that communicates fluently.</p>
-                        </div>
-                        <div style="background: var(--bg-page); border: 1px solid var(--border); padding: 1rem; border-radius: 12px; width: 100%;">
-                            <p style="font-weight: 700; margin-bottom: 0.75rem; font-size: 0.85rem;" id="eliza-prompt">Which statement best describes your experience so far?</p>
-                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;" id="eliza-btn-grid">
-                                ${choices.map((c, i) => `<button class="btn btn-outline" style="text-align: left; font-size: 0.75rem; height: auto;" data-original="${c}" onclick="handleElizaChoice(${i}, this)">${c}</button>`).join('')}
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            `;
-        } else if (stepName === "analysis") {
-            scene.innerHTML = `
-                <div class="content-card">
-                    <div class="intro-view" style="max-width: 700px;">
-                        <h2 style="margin-bottom: 0.25rem; font-size: 1.4rem; color: var(--text-dark);">PATTERN ANALYSIS</h2>
-                        <p style="color: var(--text-muted); margin-bottom: 1rem; font-size: 0.85rem;">Based on all 8 sessions, click to rank the 3 indicators you found most useful for telling human from AI.</p>
-                        <div class="rank-container" id="rank-box">
-                            ${INDICATORS.map(ind => `<div class="rank-item" onclick="toggleRank('${ind.id}', this)" style="display: flex; align-items: center; gap: 8px; justify-content: flex-start;">${ind.icon}<span style="flex: 1; text-align: left;">${ind.title}</span></div>`).join('')}
-                        </div>
-                        <div id="rank-reveal" style="display:none; margin-top: 1rem; padding: 1rem; background: var(--bg-page); border: 1px solid var(--border); border-radius: 12px; text-align: left; width: 100%;">
-                            <h4 style="font-size: 0.8rem; color: var(--primary); margin-bottom: 0.5rem; text-transform: uppercase;">Actual Reliability Data</h4>
-                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; font-size: 0.75rem; line-height: 1.4;">
-                                <div>
-                                    <p style="margin-bottom: 0.25rem;"><strong>Most reliable:</strong> Self-Reference</p>
-                                    <p style="margin-bottom: 0.25rem;"><strong>Second:</strong> Emotional Authenticity</p>
-                                    <p><strong>Third:</strong> Hedging and Uncertainty</p>
-                                </div>
-                                <div style="border-left: 1px solid var(--border); padding-left: 15px;">
-                                    <p><strong>Least reliable:</strong> Grammatical Imperfection.</p>
-                                    <p style="color: var(--text-muted); font-size: 0.7rem; margin-top: 0.25rem;">Modern LLMs produce flawless text; this is no longer a strong marker.</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            `;
-        } else if (stepName === "report") {
-            const score = state.verdicts.filter(v => v.isCorrect).length;
-            let rank = ""; let desc = "";
-            if (score <= 3) { rank = "Novice Examiner"; desc = "AI models are designed to mimic humans. Keep practicing your analysis."; }
-            else if (score <= 5) { rank = "Trained Examiner"; desc = "You caught several subtle signals. You're developing a good eye."; }
-            else if (score <= 7) { rank = "Expert Examiner"; desc = "Strong detection accuracy. You read behavioral patterns very well."; }
-            else { rank = "Master Examiner"; desc = "Perfect detection. You completely bypassed the ELIZA effect."; }
-
-            scene.innerHTML = `
-                <div class="content-card" style="padding: 1.5rem; justify-content: center;">
-                    <h2 style="text-align: center; color: var(--text-dark); font-size: 1.25rem; margin-bottom: 1rem; text-transform: uppercase; letter-spacing: 0.5px;">Final Examiner Report</h2>
-                    
-                    <div style="display: grid; grid-template-columns: 1fr 1.2fr; gap: 1.5rem; flex: 1; min-height: 0;">
-                        
-                        <div style="display: flex; flex-direction: column; gap: 1rem;">
-                            <div style="background: var(--bg-page); border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center;">
-                                <div style="width: 60px; height: 60px; border-radius: 50%; border: 4px solid var(--primary); display: flex; align-items: center; justify-content: center; font-size: 1.25rem; font-weight: 800; color: var(--primary); margin-bottom: 0.5rem;">
-                                    ${score}/8
-                                </div>
-                                <h3 style="color: var(--text-dark); font-size: 1rem; margin-bottom: 0.25rem;">${rank}</h3>
-                                <p style="font-size: 0.75rem; color: var(--text-muted); line-height: 1.3;">${desc}</p>
-                            </div>
-
-                            <div style="background: var(--primary-light); border: 1px solid #bfdbfe; border-radius: 12px; padding: 1rem; flex: 1; display: flex; flex-direction: column; justify-content: center;">
-                                <p style="font-weight: 700; font-size: 0.75rem; margin-bottom: 0.5rem; color: var(--primary); text-transform: uppercase;">Final Reflection</p>
-                                <p style="font-size: 0.75rem; margin-bottom: 0.5rem; color: var(--text-dark);">What do you think this test actually measures?</p>
-                                <div style="display: flex; flex-direction: column; gap: 6px;" id="reflection-btns">
-                                    <button class="btn btn-outline" style="text-align: left; font-size: 0.7rem; padding: 0.4rem; background: var(--white);" onclick="handleReflection(0, this)">Whether an AI behaves human (true intelligence).</button>
-                                    <button class="btn btn-outline" style="text-align: left; font-size: 0.7rem; padding: 0.4rem; background: var(--white);" onclick="handleReflection(1, this)">Whether AI can fool humans (test of mimicry).</button>
-                                </div>
-                                <div id="reflection-feedback" style="display:none; font-size: 0.75rem; font-weight: 500; color: var(--primary); line-height: 1.4;"></div>
-                            </div>
-                        </div>
-
-                        <div style="background: var(--white); border: 1px solid var(--border); border-radius: 12px; padding: 0.5rem 1rem; display: flex; flex-direction: column; justify-content: center;">
-                            <table class="results-table" style="margin: 0; width: 100%;">
-                                <thead>
-                                    <tr>
-                                        <th>Session</th>
-                                        <th>True Identity</th>
-                                        <th>Your Verdict</th>
-                                        <th>Result</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    ${state.verdicts.map((v, i) => `
-                                        <tr>
-                                            <td>Session ${i+1}</td>
-                                            <td style="font-weight: 600;">${SESSIONS[i].id}</td>
-                                            <td>${v.verdict}</td>
-                                            <td style="color: ${v.isCorrect? 'var(--human-color)':'var(--error-color)'}; font-weight:700;">${v.isCorrect?'✓ Correct':'✗ Fooled'}</td>
-                                        </tr>
-                                    `).join('')}
-                                </tbody>
-                            </table>
-                        </div>
-
-                    </div>
-                </div>
-            `;
-        }
-
-        stage.appendChild(scene);
-        updateUI();
-    }
-
-    function switchTab(btn, idx) {
-        document.querySelectorAll('.tab-btn').forEach(b => {
-            b.classList.remove('active');
-            b.setAttribute('aria-selected', 'false');
-        });
-        btn.classList.add('active');
-        btn.setAttribute('aria-selected', 'true');
-        const ind = INDICATORS[idx];
-        document.getElementById('brief-title').innerHTML = `${ind.icon} <span>${ind.title}</span>`;
-        document.getElementById('brief-desc').innerText = ind.desc;
-    }
-
-    function setVerdict(v) {
-        const vHuman = document.getElementById('v-human');
-        const vAi = document.getElementById('v-ai');
-        if (vHuman && vAi) {
-            vHuman.classList.remove('active', 'human');
-            vHuman.setAttribute('aria-checked', 'false');
-            vAi.classList.remove('active', 'ai');
-            vAi.setAttribute('aria-checked', 'false');
-            
-            const clicked = v === 'HUMAN' ? vHuman : vAi;
-            clicked.classList.add('active', v.toLowerCase());
-            clicked.setAttribute('aria-checked', 'true');
-        } else {
-            // Fallback for cases where button IDs might differ
-            document.querySelectorAll('.control-btn').forEach(b => b.classList.remove('active', 'human', 'ai'));
-            const btn = document.getElementById(v === 'HUMAN' ? 'v-human' : 'v-ai');
-            if (btn) btn.classList.add('active', v.toLowerCase());
-        }
-        checkSessionReady();
-    }
-
-    function showIndicatorHelp(desc) {
-        const tip = document.getElementById('indicator-hover-desc');
-        if (tip) {
-            tip.innerHTML = `<strong>Psychological Trigger:</strong> ${desc}`;
-        }
-    }
-
-    function resetIndicatorHelp() {
-        const tip = document.getElementById('indicator-hover-desc');
-        if (tip) {
-            tip.innerHTML = `<em>Pro-Tip: Hover or focus on any indicator above to decode its psychological trigger.</em>`;
-        }
-    }
-
-    function updateHeaderScore() {
-        const totalCompleted = state.verdicts.filter(v => v !== undefined).length;
-        const correctCount = state.verdicts.filter(v => v && v.isCorrect).length;
-        const accuracyDisplay = document.getElementById('accuracy-display');
-        if (accuracyDisplay) {
-            if (totalCompleted > 0) {
-                const pct = Math.round((correctCount / totalCompleted) * 100);
-                document.getElementById('accuracy-percentage').innerText = `${pct}% (${correctCount}/${totalCompleted})`;
-                accuracyDisplay.style.display = 'flex';
-                accuracyDisplay.style.display = 'inline-flex';
-            } else {
-                accuracyDisplay.style.display = 'none';
-            }
-        }
-    }
-
-    function checkSessionReady() {
-        const hasV = document.querySelector('.control-btn.active');
-        const hasCheck = document.querySelectorAll('.ind-check:checked').length > 0;
-        const btn = document.getElementById('btn-submit-judgment');
-        
-        if (hasV && hasCheck) {
-            btn.disabled = false;
-            btn.classList.add('btn-pulse');
-        } else {
-            btn.disabled = true;
-            btn.classList.remove('btn-pulse');
-        }
-    }
-
-    function submitJudgment(idx) {
-        document.getElementById('btn-submit-judgment').classList.remove('btn-pulse');
-        
-        const activeV = document.querySelector('.control-btn.active');
-        const vText = activeV.textContent.trim();
-        const session = SESSIONS[idx];
-        const isCorrect = vText === session.id;
-        
-        const studentKeys = Array.from(document.querySelectorAll('.ind-check:checked')).map(cb => cb.value);
-        state.verdicts[idx] = { verdict: vText, isCorrect, studentKeys };
-
-        // Update the dynamic scoreboard in header
-        updateHeaderScore();
-
-        const expertKeys = session.keys;
-        const truePos = studentKeys.filter(k => expertKeys.includes(k));
-        const falsePos = studentKeys.filter(k => !expertKeys.includes(k));
-        const falseNeg = expertKeys.filter(k => !studentKeys.includes(k));
-
-        let feedbackHTML = `
-            <div class="reveal-header">
-                <div class="stamp ${session.id.toLowerCase()}" style="animation: stampSlam 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;">IDENTITY: ${session.id}</div>
-                <h3 style="font-size: 1.25rem; color: ${isCorrect ? 'var(--human-color)' : 'var(--error-color)'}; margin-bottom: 0.25rem;">
-                    ${isCorrect ? 'Correct Judgment!' : 'You were fooled.'}
-                </h3>
-            </div>
-            <div class="feedback-container">
-        `;
-
-        if (truePos.length > 0) {
-            feedbackHTML += truePos.map(k => {
-                const ind = INDICATORS.find(i => i.id === k);
-                return `<div class="feedback-item success"><strong style="display: flex; align-items: center; gap: 6px;">✅ Correctly Identified: ${ind.icon} <span>${ind.title}</span></strong><p>${session.keyReasons[k]}</p></div>`;
-            }).join('');
-        }
-
-        if (falsePos.length > 0) {
-            feedbackHTML += falsePos.map(k => {
-                const ind = INDICATORS.find(i => i.id === k);
-                return `<div class="feedback-item error"><strong style="display: flex; align-items: center; gap: 6px;">❌ Incorrectly Flagged: ${ind.icon} <span>${ind.title}</span></strong><p>${FALSE_POSITIVE_FEEDBACK[k]}</p></div>`;
-            }).join('');
-        }
-
-        if (falseNeg.length > 0) {
-            feedbackHTML += falseNeg.map(k => {
-                const ind = INDICATORS.find(i => i.id === k);
-                return `<div class="feedback-item missed"><strong style="display: flex; align-items: center; gap: 6px; color: var(--text-muted);">${ind.icon} <span style="font-weight:700;">Missed: ${ind.title}</span></strong><p>${session.keyReasons[k]}</p></div>`;
-            }).join('');
-        }
-
-        feedbackHTML += `
-            </div>
-            <div class="expert-reason"><strong>Expert Summary:</strong> ${session.reason}</div>
-            <div style="text-align: center; margin-top: 1rem; flex-shrink: 0;">
-                <button class="btn btn-primary" onclick="changeStep(1)">Next Session &rarr;</button>
-            </div>
-        `;
-
-        const overlay = document.getElementById(`reveal-${idx}`);
-        overlay.innerHTML = feedbackHTML;
-        overlay.classList.add('active');
-    }
-
-    function handleElizaChoice(idx, btn) {
-        const feedbacks = [
-            "That's the ELIZA Effect. Modern language models are specifically trained to be fluent — which makes surface-level detection increasingly unreliable.",
-            "This is the most honest answer. The 'feel' of a conversation often precedes our ability to articulate what's specifically different.",
-            "Confidence is key! You may find the remaining sessions more challenging as the patterns shift.",
-            "LLMs are optimized to sound confident and coherent. In some domains, they out-perform human writing style — which is exactly what makes the Turing Test relevant again."
-        ];
-
-        // Hide prompt and other buttons to clean up the screen
-        document.getElementById('eliza-prompt').style.display = 'none';
-        const grid = document.getElementById('eliza-btn-grid');
-        grid.style.gridTemplateColumns = '1fr'; // Switch to full width
-        
-        Array.from(grid.children).forEach(b => {
-            if (b !== btn) b.style.display = 'none';
-        });
-
-        // Transform the clicked button into a feedback card
-        btn.onclick = null; // Remove hover/click effects
-        btn.style.cursor = 'default';
-        btn.style.borderColor = 'var(--primary)';
-        btn.style.background = 'var(--primary-light)';
-        btn.style.padding = '1.25rem';
-        btn.style.transform = 'none';
-        btn.style.boxShadow = 'none';
-        
-        const originalText = btn.getAttribute('data-original');
-        
-        btn.innerHTML = `
-            <div style="font-size: 0.7rem; font-weight: 700; color: var(--primary); text-transform: uppercase; margin-bottom: 0.4rem; letter-spacing: 0.5px;">Your Experience:</div>
-            <div style="font-size: 0.85rem; font-style: italic; color: var(--text-dark); margin-bottom: 1rem;">"${originalText}"</div>
-            <div style="border-top: 1px solid #bfdbfe; padding-top: 0.85rem;">
-                <div style="font-size: 0.7rem; font-weight: 700; color: var(--primary); text-transform: uppercase; margin-bottom: 0.4rem; letter-spacing: 0.5px;">Instructor Note:</div>
-                <div style="font-size: 0.8rem; line-height: 1.4; color: var(--text-dark);">${feedbacks[idx]}</div>
-            </div>
-        `;
-        
-        document.getElementById('btn-next').disabled = false;
-    }
-
-    function handleReflection(idx, btn) {
-        document.getElementById('reflection-btns').style.display = 'none';
-        const feedbacks = [
-            "This aligns with Turing's original view: if a machine's behavior is indistinguishable from a human's, we have no objective basis to deny its 'intelligence'.",
-            "Many modern AI experts agree with you. This suggests the test measures human gullibility (the ELIZA effect) and the machine's ability to manipulate expectations."
-        ];
-        const fb = document.getElementById('reflection-feedback');
-        fb.innerText = feedbacks[idx];
-        fb.style.display = 'block';
-    }
-
-    function toggleRank(id, el) {
-        if (state.ranking.includes(id)) {
-            state.ranking = state.ranking.filter(i => i !== id);
-            el.classList.remove('selected');
-            el.setAttribute('aria-pressed', 'false');
-            const b = el.querySelector('.rank-badge');
-            if (b) b.remove();
-        } else if (state.ranking.length < 3) {
-            state.ranking.push(id);
-            el.classList.add('selected');
-            el.setAttribute('aria-pressed', 'true');
-            const b = document.createElement('span');
-            b.className = 'rank-badge';
-            b.innerText = `#${state.ranking.length}`;
-            el.appendChild(b);
-        }
-        
-        if (state.ranking.length === 3) {
-            document.getElementById('rank-reveal').style.display = 'block';
-            document.getElementById('btn-next').disabled = false;
-        }
-    }
-
-    function changeStep(dir) {
-        const next = currentStep + dir;
-        if (next >= 0 && next < SCENES.length) {
-            currentStep = next;
-            render();
-        }
-    }
-
-    function updateUI() {
-        const step = SCENES[currentStep];
-        document.getElementById('btn-back').disabled = currentStep === 0;
-        
-        let nextDisabled = false;
-        if (step.startsWith('session')) nextDisabled = true;
-        if (step === 'interlude' && !document.getElementById('btn-next').disabled) nextDisabled = false; // Check if enabled by Eliza choice
-        else if (step === 'interlude') nextDisabled = true;
-        if (step === 'analysis' && state.ranking.length < 3) nextDisabled = true;
-        
-        document.getElementById('btn-next').disabled = nextDisabled;
-        if (currentStep === SCENES.length - 1) document.getElementById('btn-next').style.display = 'none';
-        else document.getElementById('btn-next').style.display = 'inline-flex';
-
-        document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === currentStep));
-        
-        const dotsContainer = document.getElementById('dots-container');
-        if (dotsContainer) {
-            dotsContainer.setAttribute('aria-label', `Progress stepper: Step ${currentStep + 1} of ${SCENES.length}`);
-        }
-    }
-
-    function restart() {
-        currentStep = 0;
-        state = { verdicts: [], ranking: [], elizaChoice: null };
-        updateHeaderScore();
-        render();
-    }
-
-    window.onload = init;
+boot();
 </script>
 </body>
 </html>

@@ -1,1649 +1,1029 @@
 <!DOCTYPE html>
-<html lang="en" class="h-full bg-slate-50 text-slate-800">
+<html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Ethical Autopsy | Case File Audit Laboratory</title>
-  
-  <!-- Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
-  
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  
-  <!-- Tailwind Configuration -->
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-            display: ['Space Grotesk', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace'],
-          }
-        }
-      }
-    }
-  </script>
-  
-  <!-- Lucide Icons CDN -->
-  <script src="https://unpkg.com/lucide@latest"></script>
-  
-  <style>
-    /* Custom themes and smooth transition rules */
-    .fade-in {
-      animation: fadeIn 0.4s ease-out forwards;
-    }
-    
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    
-    .glowing-amber {
-      box-shadow: 0 0 15px rgba(245, 158, 11, 0.1);
-    }
-    .glowing-sky {
-      box-shadow: 0 0 15px rgba(14, 165, 233, 0.1);
-    }
-    
-    /* Interactive states */
-    .btn-active:active {
-      transform: scale(0.98);
-    }
-    
-    /* Document Print styling */
-    @media print {
-      body {
-        background: white !important;
-        color: black !important;
-        font-family: 'Inter', sans-serif !important;
-      }
-      .print\:hidden {
-        display: none !important;
-      }
-      .print\:shadow-none {
-        box-shadow: none !important;
-        border: 1px solid #cbd5e1 !important;
-      }
-      .print\:bg-white {
-        background-color: white !important;
-      }
-      .print\:text-black {
-        color: black !important;
-      }
-      .print\:border-black {
-        border-color: black !important;
-      }
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ethical Autopsy: audit tech products with a code of ethics</title>
+<style>
+/* Extracted from Night Shift (soc.html): shared house style */
+
+
+:root{
+  --ink:#0f172a;--ink2:#334155;--mut:#64748b;--line:#e2e8f0;--bg:#f6f7f9;--card:#fff;
+  --safe:#0f766e;--safe-d:#115e59;--safe-l:#e6f4f2;--safe-m:#99d5cd;
+  --risk:#c2410c;--risk-l:#fff1eb;--risk-m:#fdba9d;
+  --gold:#a16207;--gold-l:#fef9e7;--kw:#4338ca;--kw-l:#eef2ff;
+  --r:12px;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:var(--bg);display:flex;overflow:hidden}
+button,select{font:inherit}
+:focus-visible{outline:3px solid #f59e0b;outline-offset:2px;border-radius:6px}
+.skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;z-index:9;background:#fff;padding:8px}
+
+/* sidebar */
+nav{width:248px;flex:none;background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column;padding:18px 12px 12px}
+.brand{display:flex;gap:10px;align-items:center;margin:0 6px 4px}
+.logo{width:34px;height:34px;border-radius:9px;background:var(--safe);display:grid;place-items:center}
+.brand b{font-size:15px;line-height:1.2;display:block}.brand small{color:var(--mut);font-size:12px}
+.story{margin:12px 6px 14px;font-size:12.5px;color:var(--ink2);background:var(--bg);border-radius:10px;padding:9px 11px}
+.story b{color:var(--ink)}
+.mods{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.mod{display:flex;gap:10px;align-items:center;padding:8px 9px;border-radius:10px;color:var(--ink2);text-decoration:none;font-size:14px;line-height:1.3}
+.mod:hover{background:var(--bg)}
+.mod.cur{background:var(--safe-l);color:var(--ink);font-weight:600}
+.mod .ring{width:30px;height:30px;flex:none;position:relative}
+.mod .ring svg{position:absolute;inset:0}
+.mod .ring span{position:absolute;inset:0;display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--mut)}
+.mod.cur .ring span{color:var(--safe)}.mod.done .ring span{color:#fff}
+.mod small{display:block;font-weight:400;color:var(--mut);font-size:12px}
+.navfoot{margin-top:auto;display:flex;flex-direction:column;gap:6px;padding:0 6px}
+.navfoot a{font-size:13px;color:var(--safe-d);text-decoration:none;font-weight:600}
+.navfoot p{margin:0;font-size:11.5px;color:var(--mut)}
+
+/* main */
+main{flex:1;min-width:0;display:flex;flex-direction:column;height:100vh}
+.top{display:flex;align-items:center;gap:14px;padding:12px 24px;border-bottom:1px solid var(--line);background:#fff}
+.ticket{display:flex;align-items:center;gap:12px;flex:1;min-width:0}
+.tag{font:600 11.5px var(--mono);color:var(--risk);background:var(--risk-l);border:1px solid var(--risk-m);padding:3px 8px;border-radius:6px;white-space:nowrap}
+.tag.ok{color:var(--safe);background:var(--safe-l);border-color:var(--safe-m)}
+.ticket h1{font-size:18px;margin:0;line-height:1.3}
+.ticket .from{font-size:12.5px;color:var(--mut)}
+.timer{font-size:12.5px;color:var(--mut);white-space:nowrap}
+.body{flex:1;min-height:0;display:grid;grid-template-columns:300px 1fr;gap:18px;padding:16px 24px}
+.col{min-height:0;display:flex;flex-direction:column;gap:12px}
+.memo{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:13px 15px}
+.memo p{margin:0;color:var(--ink2);font-size:14px}
+.memo .who{display:flex;gap:9px;align-items:center;margin-bottom:6px;font-size:12.5px;color:var(--mut)}
+.avatar{width:26px;height:26px;border-radius:50%;background:#e0e7ff;color:#3730a3;font-weight:700;font-size:11.5px;display:grid;place-items:center}
+.analogy{background:var(--gold-l);border:1px solid #f4e1a1;border-radius:var(--r);padding:12px 14px}
+.analogy b{font-size:12px;color:var(--gold);text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:3px}
+.analogy p{margin:0;color:var(--ink2);font-size:14px}
+.analogy em{font-style:normal;font-weight:700;color:var(--ink)}
+.steps{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;flex:1;min-height:0;overflow:auto}
+.steps h2{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin:0 0 8px}
+.steps ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+.steps li{display:grid;grid-template-columns:22px 1fr;gap:9px;align-items:start;font-size:13.5px;color:var(--ink2);line-height:1.45}
+.steps li .ck{width:20px;height:20px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;margin-top:1px}
+.steps li.done{color:var(--mut)}.steps li.done .ck{background:var(--safe);border-color:var(--safe)}
+.steps li.now{color:var(--ink);font-weight:600}.steps li.now .ck{border-color:var(--safe)}
+.steps code,.hint code{font:600 12.5px var(--mono);background:var(--bg);border:1px solid var(--line);padding:0 5px;border-radius:5px;color:var(--risk);cursor:pointer;white-space:nowrap}
+.hint{font-size:12.5px;color:var(--mut);margin:8px 0 0}
+
+/* lab */
+.lab{background:var(--card);border:1px solid var(--line);border-radius:var(--r);display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.labhead{display:flex;align-items:center;gap:12px;padding:9px 14px;border-bottom:1px solid var(--line)}
+.labhead b{font-size:14px;flex:1}
+.switch{display:flex;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px}
+.switch button{border:0;background:none;padding:4px 12px;border-radius:999px;font-size:12.5px;font-weight:600;color:var(--mut);cursor:pointer}
+.switch button[aria-pressed=true].v{background:var(--risk);color:#fff}
+.switch button[aria-pressed=true].s{background:var(--safe);color:#fff}
+.ctrl{display:flex;align-items:center;gap:6px;padding:8px 14px;border-bottom:1px solid var(--line);background:#fbfcfd}
+.ib{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:#fff;display:grid;place-items:center;cursor:pointer;color:var(--ink2);flex:none}
+.ib:hover:not(:disabled){border-color:var(--safe);color:var(--safe)}.ib:disabled{opacity:.35;cursor:default}
+.ib.play{width:auto;padding:0 10px;gap:5px;display:flex;font-size:12.5px;font-weight:600;background:var(--ink);color:#fff;border-color:var(--ink)}
+.ctrl select{font-size:12.5px;border:1px solid var(--line);border-radius:8px;padding:4px 6px;background:#fff;color:var(--ink2)}
+.cap{flex:1;min-width:0;font-size:13.5px;color:var(--ink);line-height:1.35;padding-left:8px;border-left:3px solid var(--safe);margin-left:4px;min-height:36px;display:flex;align-items:center}
+.cap .n{font:700 11.5px var(--mono);color:var(--safe);margin-right:8px;white-space:nowrap}
+/* ===== shared additions for modules 1, 3-6 ===== */
+.linkbtn{background:none;border:0;padding:0;color:var(--mut);text-decoration:underline;cursor:pointer;font-size:12.5px;text-align:left}
+.small{font-size:12.5px;color:var(--mut)}
+.minor{font-size:12px;color:var(--mut);line-height:1.4;margin:4px 0 0}
+.center{text-align:center}
+.fl{display:block;font-size:11.5px;color:var(--mut);font-weight:600;margin:4px 0 2px}
+.lab input:not([type]),.lab input[type=text]{width:100%;font:13px var(--mono);padding:5px 7px;border:1.5px solid #cbd5e1;border-radius:7px;color:var(--ink);min-width:0}
+.lab input:focus{border-color:var(--safe);outline:none;box-shadow:0 0 0 3px var(--safe-l)}
+.go{flex:none;border:0;background:var(--ink);color:#fff;border-radius:7px;padding:6px 12px;font-weight:600;cursor:pointer;font-size:13px}
+.go:disabled{background:#cbd5e1;cursor:not-allowed}
+.go.alt{background:#fff;color:var(--ink2);border:1.5px solid var(--line)}
+.go.alt:disabled{color:#cbd5e1;background:#fff}
+.go.wide{width:100%;margin-top:6px;padding:7px}
+.mono{font-family:var(--mono)}
+.lab{display:flex;flex-direction:column;min-height:0}
+.tabpane{flex:1;min-height:0;display:flex;flex-direction:column}
+.tabpane[hidden]{display:none}
+
+/* tabs + segmented */
+.tabs{display:flex;gap:4px;background:var(--bg);padding:3px;border-radius:10px}
+.tabs button{border:0;background:none;padding:5px 12px;border-radius:8px;font-size:13px;font-weight:600;color:var(--mut);cursor:pointer}
+.tabs button[aria-selected=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(15,23,42,.12)}
+.seg{display:flex;border:1.5px solid var(--line);border-radius:9px;overflow:hidden;background:#fff;margin:2px 0 4px}
+.seg button{flex:1;border:0;background:none;padding:5px 8px;font-size:12.5px;font-weight:600;color:var(--mut);cursor:pointer;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button[aria-checked=true]{background:var(--ink);color:#fff}
+.seg.sm button{padding:3px 8px;font-size:12px}
+
+/* emoji tiles (match the Teaching Library cards) */
+.emo{line-height:1;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.tile{position:relative;flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:17px;
+  background:linear-gradient(115deg,color-mix(in srgb,var(--g) 46%,#fff),color-mix(in srgb,var(--g) 14%,#fff))}
+.tile .emo{filter:drop-shadow(0 1px 2px rgba(20,34,56,.18))}
+.tile.big{width:40px;height:40px;border-radius:11px;font-size:22px}
+.tdone{position:absolute;right:-4px;bottom:-4px;width:15px;height:15px;border-radius:50%;background:var(--safe);color:#fff;font-size:9px;font-weight:800;display:grid;place-items:center;border:2px solid #fff}
+.brand{align-items:center}.brand b{font-size:17px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.tk{font:600 11.5px system-ui,sans-serif;color:var(--ink2);background:none;padding:0}
+.lrows li{grid-template-columns:20px 1fr auto}.lrows .emo{font-size:14px}
+.c6h .vd{margin-left:0;margin-right:auto}
+
+/* ===== Night Shift ===== */
+.labhead .tabs{flex:none}
+.labhead .small{margin-left:auto}
+.lblx{font-size:11px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;margin:4px 0 3px}
+.okc{color:var(--safe-d)}.noc{color:var(--risk)}
+.fbk{font-size:13px;border-radius:9px;padding:8px 11px;line-height:1.45;background:var(--bg);color:var(--ink2)}
+.fbk.ok{background:var(--safe-l);color:var(--safe-d)}.fbk.no{background:var(--risk-l);color:var(--risk)}
+.fbk ul{margin:4px 0 4px 18px;padding:0}.fbk code{font-size:12px}
+.wait{color:#94a3b8;font-size:12.5px;font-style:italic}
+
+.foot{display:flex;align-items:center;justify-content:space-between;padding:10px 24px;border-top:1px solid var(--line);background:#fff}
+.btn{border:1.5px solid var(--line);background:#fff;color:var(--ink);padding:7px 16px;border-radius:9px;font-weight:600;cursor:pointer}
+.btn.primary{background:var(--safe);border-color:var(--safe);color:#fff}
+.btn.primary:disabled{background:#cbd5e1;border-color:#cbd5e1;cursor:not-allowed}
+.btn.ghost{border-color:transparent;color:var(--safe-d)}
+.dots{display:flex;gap:6px}.dot{width:8px;height:8px;border-radius:50%;background:var(--line)}.dot.on{background:var(--safe)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.pk{display:none}}
+@media (max-width:1100px){body{overflow:auto;display:block}nav{width:auto;border-right:0;border-bottom:1px solid var(--line)}.mods{flex-direction:row;flex-wrap:wrap}.navfoot,.story{display:none}
+ main{height:auto}.body{grid-template-columns:1fr}.stage{grid-template-columns:1fr;grid-template-rows:auto}.ch{height:22px}.ch::before,.ch::after{display:none}.db{grid-template-columns:1fr}.db .ch{display:none}}
+
+
+/* ===== RING AI lab kit: components shared by every lab ===== */
+.pad{flex:1;min-height:0;padding:12px 16px;display:flex;flex-direction:column;gap:10px;overflow:auto}
+.row{display:flex;gap:10px;align-items:center}
+.grow{flex:1;min-width:0}
+.k{font-weight:700;color:var(--ink)}
+.pill{display:inline-block;font:700 11px system-ui,sans-serif;padding:2px 8px;border-radius:999px;background:var(--bg);color:var(--ink2);border:1px solid var(--line);white-space:nowrap}
+.pill.ok{background:var(--safe-l);color:var(--safe-d);border-color:var(--safe-m)}
+.pill.no{background:var(--risk-l);color:var(--risk);border-color:var(--risk-m)}
+.pill.mid{background:var(--gold-l);color:var(--gold);border-color:#f4e1a1}
+.pill.kw{background:var(--kw-l);color:var(--kw);border-color:#c7d2fe}
+
+/* choice buttons (verdicts, options) */
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opt{border:1.5px solid var(--line);background:#fff;border-radius:9px;padding:6px 12px;font-size:13px;font-weight:600;color:var(--ink2);cursor:pointer;text-align:left;line-height:1.35}
+.opt:hover:not(:disabled){border-color:var(--kw);color:var(--kw)}
+.opt[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.opt.ok,.opt.ok[aria-pressed=true]{background:var(--safe-l);border-color:var(--safe);color:var(--safe-d)}
+.opt.no,.opt.no[aria-pressed=true]{background:var(--risk-l);border-color:var(--risk);color:var(--risk)}
+.opt:disabled{cursor:default}
+.opts.col1{flex-direction:column}.opts.col1 .opt{width:100%}
+
+/* cards */
+.cardx{border:1.5px solid var(--line);border-radius:12px;background:#fff;padding:10px 12px}
+.cardx h3{margin:0 0 4px;font-size:14px}
+.cardx p{margin:0;font-size:13px;color:var(--ink2);line-height:1.45}
+.cardx.ok{border-color:var(--safe-m);background:#f7fcfb}.cardx.no{border-color:var(--risk-m);background:#fffaf7}
+.cardx.on{border-color:var(--kw);box-shadow:0 0 0 3px var(--kw-l)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+
+/* progress counter in lab head */
+.count{font-size:12.5px;color:var(--mut);margin-left:auto;white-space:nowrap}
+
+/* stepper inside a lab (case 1 of 6) */
+.pager{display:flex;align-items:center;gap:8px}
+.pager .ib{width:28px;height:28px}
+.pager span{font:600 12px var(--mono);color:var(--mut)}
+
+/* quiz (Check module) */
+.qz{display:flex;flex-direction:column;gap:8px}
+.qi{border:1.5px solid var(--line);border-radius:12px;padding:9px 12px;background:#fff}
+.qi.ok{border-color:var(--safe-m)}.qi.no{border-color:var(--risk-m)}
+.qi .qq{font-size:13.5px;font-weight:600;color:var(--ink);margin:0 0 6px;line-height:1.4}
+.qi .qq .qn{font:700 11.5px var(--mono);color:var(--mut);margin-right:6px}
+.qi .opts{gap:5px}.qi .opt{font-size:12.5px;padding:5px 10px;font-weight:500}
+.qi .fbk{margin-top:6px;font-size:12.5px;padding:6px 10px}
+.qnav{display:flex;gap:6px;align-items:center;margin-bottom:2px}
+.qb{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--line);background:#fff;font:700 12.5px var(--mono);color:var(--mut);cursor:pointer}
+.qb.ok{background:var(--safe);border-color:var(--safe);color:#fff}.qb.no{border-color:var(--risk);color:var(--risk)}
+.qb.cur{box-shadow:0 0 0 3px var(--kw-l);border-color:var(--kw);color:var(--kw)}.qb.ok.cur{color:#fff}
+.qnext{margin-left:auto}
+.qi .opts.col1 .opt{font-size:13px;padding:7px 12px}
+
+/* summary report */
+.rep{padding:12px 18px;display:flex;flex-direction:column;gap:8px;flex:1;min-height:0;overflow:auto}
+.rh{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid var(--ink);padding-bottom:6px}
+.rh b{font-size:17px}.rh span{font-size:12.5px;color:var(--mut)}
+.rgrid{display:grid;grid-template-columns:1.15fr 1fr;gap:18px}
+.rlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px}
+.rlist li{display:grid;grid-template-columns:22px 1fr auto;gap:6px;align-items:start;font-size:13px}
+.rlist li small{display:block;color:var(--mut);font-size:12px}
+.rlist .rk{color:var(--safe);font-weight:800}
+.rlist .emo{font-size:15px}
+.reflect textarea{width:100%;min-height:56px;font:13.5px/1.45 system-ui,sans-serif;padding:8px 10px;border:1.5px solid #cbd5e1;border-radius:9px;color:var(--ink);resize:vertical}
+.reflect textarea:focus{border-color:var(--safe);outline:none;box-shadow:0 0 0 3px var(--safe-l)}
+.reflect .rq{font-size:13.5px;font-weight:600;margin:0 0 5px;color:var(--ink)}
+.rtext{font-size:13.5px;color:var(--ink2);white-space:pre-wrap;margin:0;border-left:3px solid var(--line);padding-left:10px}
+.rsign{border-top:1px solid var(--line);padding-top:10px}
+.rsign p{margin:0 0 6px;font-size:13.5px}
+.rsign input{flex:1;font:14px system-ui;padding:6px 9px;border:1.5px solid #cbd5e1;border-radius:7px}
+.takes{margin:0;padding-left:18px;font-size:13px;color:var(--ink2);line-height:1.5}
+
+/* light selected state for segmented controls */
+.seg button[aria-checked=true]{background:var(--kw-l);color:var(--kw);box-shadow:inset 0 0 0 1.5px var(--kw)}
+
+/* sources dialog */
+dialog.src{border:1px solid var(--line);border-radius:14px;padding:0;max-width:620px;width:92vw;color:var(--ink);box-shadow:0 20px 50px rgba(15,23,42,.25)}
+dialog.src::backdrop{background:rgba(15,23,42,.35)}
+dialog.src .sh{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+dialog.src .sh b{font-size:15px}
+dialog.src .sb{padding:12px 16px;max-height:60vh;overflow:auto;font-size:13px;line-height:1.5;color:var(--ink2)}
+dialog.src .sb ul{margin:4px 0 10px;padding-left:18px}
+dialog.src .sb p{margin:0 0 8px}
+
+@media (max-width:1100px){.g2,.g3,.g4,.rgrid{grid-template-columns:1fr}}
+@media print{
+  body{display:block;overflow:visible;background:#fff}
+  nav,.foot,.col,.labhead,.skip,.go,.fb,.reflect textarea,.rsign label,.rsign .minor,.pblock,.noprint,dialog{display:none!important}
+  main,.body,.lab,.tabpane,.rep{display:block!important;height:auto;padding:0;border:0;overflow:visible}
+  .tabpane[hidden]{display:none!important}
+  .top{border:0}
+}
+
+/* compact nav footer so long labs fit */
+.navfoot{gap:4px}.navfoot p{font-size:11px;line-height:1.35}
+.rgrid{gap:14px}
+/* shared fixes requested by builders */
+.rsign .fb{display:flex;gap:8px;align-items:center}
+.qz[hidden]{display:none}
+.pad>.go{align-self:flex-start}
+.story{margin:10px 6px 10px}
+
+/* ===== lab ===== */
+/* Ethical Autopsy (au-) */
+.au-pc{padding:6px 9px}.au-pc h3{font-size:12.5px;margin-bottom:1px;line-height:1.3}.au-pc p{font-size:12px;line-height:1.3}
+#a1q .opts.col1 .opt{padding:5px 12px}
+.au-num{font:700 11.5px var(--mono);color:var(--kw);background:var(--kw-l);border-radius:5px;padding:1px 5px;margin-right:2px}
+.au-ps{margin:0;flex:none}.au-ps button{white-space:nowrap;padding:5px 9px}
+.au-ps button:disabled{opacity:.4;cursor:not-allowed}
+.labhead .au-ps+.count,.labhead .au-ps+.pager{margin-left:auto}
+.au-brief{margin:0;font-size:13.5px;line-height:1.45;background:var(--bg);border-radius:10px;padding:8px 12px}
+
+/* feature cards */
+.au-fc{border:1.5px solid var(--line);border-radius:12px;background:#fff;padding:8px 11px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:3px;color:var(--ink2);font-size:13px;line-height:1.4}
+.au-fc:hover{border-color:var(--kw)}
+.au-fc[aria-pressed=true]{border-color:var(--risk);background:#fffaf7}
+.au-fc[aria-pressed=true] .au-fl{color:var(--risk)}
+.au-fc[aria-disabled=true]{cursor:default}
+.au-fc.ok{border-color:var(--safe-m);background:#f7fcfb}.au-fc.no{border-color:var(--risk);box-shadow:0 0 0 2px var(--risk-l)}
+.au-fl{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
+.au-fc.ok .au-fl{color:var(--safe-d)}
+.au-ft{color:var(--ink)}
+.au-fr{font-size:12px;color:var(--ink2);border-top:1px dashed var(--line);padding-top:3px;margin-top:1px;line-height:1.35}
+
+/* principle rows */
+.au-rows{display:flex;flex-direction:column;gap:6px}
+.au-tr{border:1.5px solid var(--line);border-radius:10px;padding:7px 10px;background:#fff}
+.au-tr.ok{border-color:var(--safe-m);background:#f7fcfb}.au-tr.no{border-color:var(--risk-m)}
+.au-tr p{margin:0 0 5px;font-size:13px;color:var(--ink);line-height:1.4;position:relative;padding-left:18px}
+.au-vd{position:absolute;left:0;top:0;font-weight:800}.au-tr.ok .au-vd{color:var(--safe)}.au-tr.no .au-vd{color:var(--risk)}
+.au-tb{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+.au-tb .opt{padding:3px 6px;font-size:12px;font-weight:500;text-align:center;white-space:nowrap}
+
+/* fixes */
+.au-prob{border-left:3px solid var(--risk);padding:2px 0 2px 10px}
+.au-prob .lblx{display:block;margin:0 0 2px}.au-prob p{margin:0;font-size:14px;line-height:1.45;color:var(--ink)}
+.au-fixes{display:flex;flex-direction:column;gap:6px}
+.au-fx{border:1.5px solid var(--line);border-radius:10px;background:#fff;padding:8px 11px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:4px;font-size:13px;line-height:1.4;color:var(--ink)}
+.au-fx:hover:not([aria-disabled=true]){border-color:var(--kw)}
+.au-fx.sel{border-color:var(--kw);box-shadow:0 0 0 2px var(--kw-l)}
+.au-fx[aria-disabled=true]{cursor:default}
+.au-fx.ok{border-color:var(--safe-m);background:#f7fcfb}.au-fx.mid{border-color:#f4e1a1;background:#fffdf5}.au-fx.no{border-color:var(--risk-m);background:#fffaf7}
+.au-fx.sel.ok,.au-fx.sel.mid,.au-fx.sel.no{box-shadow:0 0 0 2px var(--kw-l);border-color:var(--kw)}
+.au-fxr{font-size:12px;color:var(--ink2)}
+.au-yw{margin:0;font-size:13px;color:var(--ink2)}.au-yw .lblx{display:inline;margin-right:6px}
+#a4why .row input{flex:1;font-family:system-ui,sans-serif}
+
+/* real cases */
+.au-insp{margin:0;font-size:13.5px;background:var(--bg);border-radius:10px;padding:8px 12px}
+.au-facts{margin:0;padding-left:20px;font-size:14px;line-height:1.5;color:var(--ink);display:flex;flex-direction:column;gap:6px}
+
+/* tradeoff */
+.au-sl{display:flex;align-items:center;gap:12px}
+.au-sl input{flex:1;accent-color:var(--kw)}
+.au-sl output{font:700 13px var(--mono);color:var(--kw);min-width:52px}
+.au-lv{padding:8px 12px}.au-lv h3{font-size:14px}
+.au-who{padding:8px 10px}.au-who h3{font-size:13px}.au-who p{font-size:12.5px}.au-who p+p{margin-top:4px}
+#a6why .opt{padding:6px 12px}
+
+.au-nx{margin-left:8px;padding:3px 10px;font-size:12.5px}
+
+</style>
 </head>
-<body class="h-screen overflow-hidden flex items-center justify-center p-4 md:p-6 bg-[#EAEFF6] selection:bg-indigo-500 selection:text-white print:p-0 print:bg-white print:h-auto print:overflow-visible">
+<body>
+<main id="main" tabindex="-1"></main>
+<script>
+/* ===== RING AI lab shell (framework shared with Ship It Safely, Build It Right, Night Shift) =====
+   A lab file sets LAB = {key, name, emo, g, story, note, sources} and pushes MODULES, then calls boot(). */
+const MODULES = [];
+let LAB = {};
+const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let ST = null;
+// meta lets the RING AI hub show real progress: n = sections, d = sections complete
+const save = () => { try { ST.meta = { n: MODULES.length, d: MODULES.filter(m => (ST.done[m.id] || []).length >= m.tasks.length).length };
+  localStorage.setItem(LAB.key, JSON.stringify(ST)); } catch (e) {} };
+let LEAVE = [], KEY = null, CURMOD = null;
 
-  <!-- Centered Compact Container (Ethics Vocabulary Studio inspired style) -->
-  <div class="w-full max-w-[980px] h-[86vh] min-h-[560px] max-h-[820px] bg-white border-[3px] border-[#2563EB] rounded-2xl shadow-[0_10px_25px_rgba(15,23,42,0.08),_0_20px_40px_rgba(15,23,42,0.05)] flex flex-col overflow-hidden relative fade-in print:border-none print:shadow-none print:h-auto print:max-h-none print:overflow-visible">
-    
-    <!-- Top Monospaced Header Component -->
-    <header id="app-header" class="hidden relative bg-white border-b border-slate-100 text-slate-800 px-6 md:px-8 py-3.5 overflow-hidden select-none print:hidden shadow-sm shrink-0">
-      <div class="absolute top-0 right-0 w-64 h-64 bg-slate-50 rounded-full mix-blend-multiply filter blur-2xl opacity-60 transform translate-x-12 -translate-y-12"></div>
-      
-      <div class="max-w-5xl mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 relative z-10">
-        <div id="header-case-info" class="text-xs font-bold tracking-wider font-mono text-slate-500 uppercase flex items-center gap-2">
-          <span class="w-1.5 h-1.5 bg-[#2563EB] rounded-full animate-ping"></span>
-          Active Investigation
-        </div>
+const CHECK = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4"><path d="M5 12l5 5 9-10"/></svg>';
+const doneList = m => ST.done[m.id] || [];
+const progress = m => doneList(m).length / m.tasks.length;
 
-        <div id="header-scoreboard" class="hidden flex items-center self-start sm:self-center gap-3 bg-indigo-50 text-indigo-950 font-black px-5 py-2 rounded-full shadow-md border border-indigo-100 transition-all duration-300 transform select-none">
-          <span class="text-[10px] tracking-wider uppercase font-extrabold text-indigo-700 font-mono">LAB INTEGRITY SCORE:</span>
-          <span class="text-lg font-black tracking-widest text-[#2563EB]" id="live-score-val">0</span>
-          <span class="text-[10px] font-bold text-indigo-600">pts</span>
-        </div>
-      </div>
-    </header>
+function drawNav() {
+  document.getElementById('mods').innerHTML = MODULES.map(m => {
+    const done = progress(m) >= 1, cur = m.id === ST.cur;
+    return `<li><a class="mod ${cur ? 'cur' : ''} ${done ? 'done' : ''}" href="#${m.id}" data-go="${m.id}" ${cur ? 'aria-current="page"' : ''}>
+      <span class="tile" style="--g:${m.g}" aria-hidden="true"><span class="emo">${m.emo}</span>${done ? '<span class="tdone">✓</span>' : ''}</span>
+      <span>${m.title}<small>${m.concept}</small></span>${done ? '<span class="vh"> (done)</span>' : ''}</a></li>`;
+  }).join('');
+}
 
-    <!-- Main Container App Body (Scrollable internal viewport) -->
-    <main class="flex-grow w-full overflow-y-auto px-4 md:px-8 py-6 flex flex-col justify-start bg-slate-50/30">
-      <div id="app-container" class="bg-white border border-slate-150 rounded-3xl shadow-lg shadow-slate-150/25 w-full p-6 md:p-8 text-slate-700 fade-in min-h-[420px]">
-        <!-- Dynamic views will content-mount here -->
-      </div>
-    </main>
+function paint() {
+  const m = CURMOD; if (!m) return;
+  const d = doneList(m); let nowSet = false;
+  document.querySelectorAll('#steps li').forEach(li => {
+    const ok = d.includes(li.dataset.k);
+    li.classList.toggle('done', ok);
+    li.querySelector('.ck').innerHTML = ok ? CHECK : '';
+    const now = !ok && !nowSet; li.classList.toggle('now', now); if (now) nowSet = true;
+  });
+  const all = d.length >= m.tasks.length;
+  const nx = document.getElementById('next'), last = MODULES.indexOf(m) === MODULES.length - 1;
+  if (last) { nx.style.visibility = 'hidden'; }
+  else { nx.className = 'btn ' + (all ? 'primary' : 'ghost'); nx.textContent = all ? 'Continue →' : 'Skip ahead →'; }
+  drawNav();
+}
 
+function mark(k) {
+  const m = CURMOD, d = ST.done[m.id] = ST.done[m.id] || [];
+  if (d.includes(k)) return;
+  d.push(k); save(); paint();
+}
+
+function show(id, focus) {
+  LEAVE.forEach(f => { try { f(); } catch (e) {} }); LEAVE = []; KEY = null;
+  const m = MODULES.find(x => x.id === id) || MODULES[0]; CURMOD = m; ST.cur = m.id; save();
+  const i = MODULES.indexOf(m);
+  const main = document.getElementById('main');
+  main.innerHTML = `
+  <header class="top">
+    <div class="ticket"><span class="tile big" style="--g:${m.g}" aria-hidden="true"><span class="emo">${m.emo}</span></span>
+      <div><h1>${m.heading}</h1><div class="from">${m.concept}</div></div></div>
+  </header>
+  <div class="body" ${m.colW ? `style="grid-template-columns:${m.colW}px 1fr"` : ''}>
+    <div class="col">
+      ${m.memo ? `<div class="memo"><div class="who"><span class="avatar" aria-hidden="true">${m.memo[0]}</span>${m.memo[1]}</div><p>${m.memo[2]}</p></div>` : ''}
+      ${m.analogy ? `<div class="analogy"><b>${m.analogyLabel || 'The analogy'}</b><p>${m.analogy}</p></div>` : ''}
+      <div class="steps"><h2>Your tasks</h2><ol id="steps">${m.tasks.map(([k, h]) => `<li data-k="${k}"><span class="ck" aria-hidden="true"></span><span>${h}</span></li>`).join('')}</ol>
+        ${m.hint ? `<p class="hint">${m.hint}</p>` : ''}</div>
+    </div>
+    <section class="lab" aria-label="${esc(m.labLabel || m.title)}">${m.lab}</section>
   </div>
+  <footer class="foot">
+    <button class="btn ghost" id="prev" ${i === 0 ? 'disabled style="visibility:hidden"' : ''}>← ${i > 0 ? MODULES[i - 1].title : ''}</button>
+    <div class="dots" aria-hidden="true">${MODULES.map((x, j) => `<span class="dot ${j <= i ? 'on' : ''}"></span>`).join('')}</div>
+    <button class="btn" id="next"></button>
+  </footer>`;
+  document.getElementById('prev').onclick = () => show(MODULES[i - 1].id, true);
+  document.getElementById('next').onclick = () => { if (i < MODULES.length - 1) show(MODULES[i + 1].id, true); };
+  m.init(API);
+  paint();
+  if (focus) { main.focus({ preventScroll: true }); }
+  if (location.hash !== '#' + m.id) history.replaceState(null, '', '#' + m.id);
+}
 
-  <!-- CORE ENGINE SCRIPT -->
-  <script>
-    // === DATA STRUCTURES ===
+const API = {
+  $: id => document.getElementById(id),
+  mark, has: k => doneList(CURMOD).includes(k),
+  onKey: f => { KEY = f; },
+  onLeave: f => LEAVE.push(f),
+  data: (k, v) => { if (v === undefined) return ST.data[k]; ST.data[k] = v; save(); },
+  allDone: () => MODULES.every(m => progress(m) >= 1),
+  modules: () => MODULES, progress,
+};
 
-    const CASE_STUDIES = [
-      {
-        id: 'A',
-        name: 'SnapGrade',
-        icon: '📚',
-        badge: 'ACM Code of Ethics',
-        desc: 'SnapGrade is a learning-assistance application for high school students that claims to build daily study habits and track academic progress.',
-        iconBg: 'bg-indigo-50 border-indigo-100/80 text-indigo-600',
-        features: [
-          'A daily streak system that resets immediately to zero if a student misses a single study day',
-          'A push notification engine configured to send alerts at 11 PM comparing study patterns directly with friends',
-          'Study session tracking data (topics, session times, test scores) sold to college admissions offices as learning analytics',
-          'An authentication module utilizing Google Single Sign-On (SSO) that requests deep read/write access to student institutional drive files and emails',
-          'Disclosures and data transfer details regarding college analytics pipelines restricted solely to a 42-page Terms of Service agreement'
-        ],
-        tenets: [
-          { id: 'ACM 1.1', text: 'Contribute to society and human well-being; avoid harm.' },
-          { id: 'ACM 2.5', text: 'Give comprehensive and thorough evaluations of systems and their impacts, including analysis of possible risks.' },
-          { id: 'ACM 2.8', text: 'Access computing and communication resources only when authorized.' }
-        ],
-        autopsy: [
-          {
-            text: 'A daily streak system that resets immediately to zero if a student misses a single study day, reinforcing rigid daily app interaction defaults.',
-            type: 'VIOLATION',
-            tenet: 'ACM 1.1',
-            primary: true,
-            reason: 'This leverages habit-coupling defaults that pressure vulnerable audiences to engage at the expense of healthy study pacing.'
-          },
-          {
-            text: 'A push notification engine configured to send alerts at 11 PM comparing study patterns directly with friends, without prior affirmative peer consent.',
-            type: 'VIOLATION',
-            tenet: 'ACM 2.5',
-            reason: 'Using minor peer comparison metrics without active, granular user selection falls short of professional evaluation and design standards.'
-          },
-          {
-            text: 'Study session tracking data (topics, session times, test scores) sold to college admissions offices as learning analytics without any active or plain-language consent.',
-            type: 'VIOLATION',
-            tenet: 'ACM 1.1 + 2.8',
-            reason: 'Monetizing student education data in high-stakes college pathways without active, transparent notice violates code authorization and well-being.'
-          },
-          {
-            text: 'An authentication module utilizing Google Single Sign-On (SSO) that requests deep read/write access to student institutional drive files and emails, violating least-privilege principles.',
-            type: 'VIOLATION',
-            tenet: 'ACM 2.8',
-            reason: 'SSO permission requests should be strictly bounded to minimal login attributes under standard least-privilege computing principles.'
-          },
-          {
-            text: 'The application allows users to manually adjust and configure their daily study time target thresholds.',
-            type: 'DISTRACTOR',
-            reason: 'Providing individual user customizability is a positive compliance mechanism and respects user autonomy.'
-          },
-          {
-            text: 'The application implements high-contrast light and dark mode view adjustments to support visual accessibility.',
-            type: 'DISTRACTOR',
-            reason: 'Visual styling toggles encourage accessibility and do not conflict with code standards or ethical restrictions.'
-          }
-        ],
-        fixes: [
-          {
-            violationIdx: 0,
-            options: [
-              {
-                text: 'Replace the absolute streak counter with a flexible weekly engagement goal (e.g., "study 5 days this week") that accommodates routine life interruptions.',
-                type: 'BEST',
-                pts: 20,
-                reason: 'Satisfies ACM 1.1 by supporting student agency and self-care while eliminating obsessive habit loops.'
-              },
-              {
-                text: 'Implement weekly "skip" or freeze tokens that allow the student to protect their streak count once a week.',
-                type: 'PARTIAL',
-                pts: 10,
-                reason: 'Alleviates minor anxiety on some days, but preserves the coercive visual feedback design by default.'
-              },
-              {
-                text: 'Insert a reminder model pop-up warning students: "Daily streaks may cause screen stress; take breaks."',
-                type: 'INSUFFICIENT',
-                pts: 0,
-                reason: 'Placing warnings on a system while retaining coercive mechanics does not address the foundational violation.'
-              }
-            ]
-          },
-          {
-            violationIdx: 1,
-            options: [
-              {
-                text: 'Remove peer analytics from notification payloads and show users only their individual historical performance trends.',
-                type: 'BEST',
-                pts: 20,
-                reason: "Fully satisfies ACM 2.5 by discontinuing peer profiling and data sharing lacking explicit, granular consent."
-              },
-              {
-                text: 'Add a setting toggle allowing users to manually choose to opt out of late-night comparisons.',
-                type: 'PARTIAL',
-                pts: 10,
-                reason: 'Shifts privacy responsibility to minors under an opt-out model, failing to obtain active prior consent.'
-              },
-              {
-                text: 'Reschedule the 11 PM comparative notification dispatch time to occur instead at 9 PM.',
-                type: 'INSUFFICIENT',
-                pts: 0,
-                reason: 'Rescheduling does not remediate the core issue of unauthorized data profiling and peer pressure.'
-              }
-            ]
-          },
-          {
-            violationIdx: 2,
-            options: [
-              {
-                text: 'Completely eliminate third-party educational data sales, transitioning to a sustainable subscription model with localized device-only storage.',
-                type: 'BEST',
-                pts: 20,
-                reason: 'Upholds ACM 1.1 and 2.8 by guaranteeing absolute user data integrity and removing the high-stakes college admissions risk.'
-              },
-              {
-                text: 'Display a plain-language consent screen at signup highlighting exactly what data is sold, specifying the pipeline and allowing opt-in.',
-                type: 'PARTIAL',
-                pts: 10,
-                reason: 'Significantly improves transparency and notice, but monetization of minor tracking data still retains ethical exposure.'
-              },
-              {
-                text: 'Add a one-paragraph summary of college data delivery to page 15 of the updated Terms of Service details.',
-                type: 'INSUFFICIENT',
-                pts: 0,
-                reason: 'Burying high-stakes analytics monetization inside policy text is non-transparent and does not constitute informed consent.'
-              }
-            ]
-          },
-          {
-            violationIdx: 3,
-            options: [
-              {
-                text: 'Reconfigure OAuth credentials to utilize native login frameworks requesting only basic profile assets: name and email.',
-                type: 'BEST',
-                pts: 20,
-                reason: 'Satisfies ACM 2.8 by fully aligning authentication with least-privilege standards and securing resource boundaries.'
-              },
-              {
-                text: 'Add an intermediate splash page explaining that the app does not read or edit school drive folders despite having permission.',
-                type: 'PARTIAL',
-                pts: 10,
-                reason: 'Provides weak reassurance but lets the app retain hazardous authorization scopes that could be compromised.'
-              },
-              {
-                text: 'Offer an optional "offline guest mode" that completely bypasses SSO but locks students out of cloud backups.',
-                type: 'INSUFFICIENT',
-                pts: 0,
-                reason: 'Fails to repair the core login path, keeping excess accounts exposed by default.'
-              }
-            ]
-          }
-        ]
-      },
-      {
-        id: 'B',
-        name: 'SafeKid Pro',
-        icon: '🛡️',
-        badge: 'ACM + IEEE Joint Standards',
-        desc: 'SafeKid Pro is a family monitoring utility that markets itself as a privacy-centered safety shield for tracking location and checking incoming content.',
-        iconBg: 'bg-violet-50 border-violet-100/80 text-violet-600',
-        features: [
-          'Real-time GPS location sharing with parent accounts, integrated with background software tracking that transmits location logs to advertising partners',
-          'A message analysis dictionary that automatically flags text messages containing common keywords like "copy", "steal", and "depressed"',
-          'An archiving rule that stores all flagged text message logs on remote corporate servers for a duration of 3 years',
-          'Marketing claims branding the app as a "paramount privacy solution" while transferring active location feeds to third-party ad networks',
-          'Disclosures concerning location sharing pipelines and ad networks located exclusively within a 44-page Terms of Service document'
-        ],
-        tenets: [
-          { id: 'ACM 1.1', text: 'Contribute to society and human well-being; avoid harm.' },
-          { id: 'ACM 2.8', text: 'Access computing resources only when authorized.' },
-          { id: 'IEEE I.1', text: 'Hold paramount the safety, health, and welfare of the public.' },
-          { id: 'IEEE I.3', text: 'Be honest and realistic in stating claims or estimates.' },
-          { id: 'IEEE I.6', text: 'Protect the privacy of others and avoid unauthorized collection of personal information.' }
-        ],
-        autopsy: [
-          {
-            text: 'Real-time GPS location sharing with parent accounts, integrated with background software tracking that transmits location logs to advertising partners without explicit parental approval.',
-            type: 'VIOLATION',
-            tenet: 'ACM 2.8, IEEE I.1 + I.6',
-            primary: true,
-            reason: 'Sharing precise kid location traces with advertising partners without clear affirmative notice compromises kid safety and privacy.'
-          },
-          {
-            text: 'A message analysis dictionary that automatically flags text messages containing common keywords like "copy", "steal", and "depressed", categorizing standard creative or mental-health search terms as safety flags.',
-            type: 'VIOLATION',
-            tenet: 'ACM 1.1',
-            reason: 'This broad, crude filtering lists common academic and expressive terms, falsely penalizing student communication without contextual nuance.'
-          },
-          {
-            text: 'An archiving rule that stores all flagged text message logs on remote corporate servers for a duration of 3 years without active user disclosure.',
-            type: 'VIOLATION',
-            tenet: 'ACM 2.8, IEEE I.6',
-            reason: 'Storing minors\' personal chat transcripts for years raises severe security risks and departs from minimal retention practices.'
-          },
-          {
-            text: 'Marketing claims branding the app as a "paramount privacy solution" while transferring active location feeds to third-party ad networks.',
-            type: 'VIOLATION',
-            tenet: 'IEEE I.3 + I.6',
-            reason: 'Selling precise geolocation logs while positioning the app as a privacy sentinel is fundamentally deceptive and fails privacy-protection compliance.'
-          },
-          {
-            text: 'The dashboard provides parent accounts with custom hourly device timers to schedule screen time breaks.',
-            type: 'DISTRACTOR',
-            reason: 'Standard local scheduling options are a legitimate, advertised parental assistance mechanism.'
-          },
-          {
-            text: 'The utility generates a weekly local chart summarizing total application category usage statistics.',
-            type: 'DISTRACTOR',
-            reason: 'Aggregated local usability statistics help transparent parenting and do not expose individual user content.'
-          }
-        ],
-        fixes: [
-          {
-            violationIdx: 0,
-            options: [
-              {
-                text: 'Completely purge advertising analytics libraries from the application. Securely transmit locations only to authorized parent screens.',
-                type: 'BEST',
-                pts: 20,
-                reason: 'Provides complete compliance with security standards (ACM 2.8) and holds child welfare paramount (IEEE I.1).'
-              },
-              {
-                text: 'Add an on/off toggle for "Share location with advertising partners" in parent settings, defaulted to OFF (opt-in transition).',
-                type: 'PARTIAL',
-                pts: 10,
-                reason: 'While defaulting to off establishes a more secure default, sharing minors\' precise coordinates with advertising partners is unsafe and should be removed entirely.'
-              },
-              {
-                text: 'Insert a plain warning inside the dashboard explaining that location feeds support personalized marketing ads.',
-                type: 'INSUFFICIENT',
-                pts: 0,
-                reason: 'A passive dashboard disclosure does not eliminate the active tracking and safety exposures of kids.'
-              }
-            ]
-          },
-          {
-            violationIdx: 1,
-            options: [
-              {
-                text: 'Refine the scanning configuration to utilize a localized dictionary of checked, highly critical safety indicators (e.g., self-harm, cyberbullying signatures) and let parents selectively audit or prune keywords.',
-                type: 'BEST',
-                pts: 20,
-                reason: 'Maintains a safety net for high-risk issues (ACM 1.1) while minimizing false flags on common words.'
-              },
-              {
-                text: 'Reconfigure the algorithm to provide parents options to customize the text scanning dictionary on their own, leaving default lists empty.',
-                type: 'PARTIAL',
-                pts: 10,
-                reason: 'Mitigates toxic default dictionaries, but shifts the entire labor of curation and system set-up onto parents.'
-              },
-              {
-                text: 'Further expand the word list to track more words, attempting to cover all slang in a static database.',
-                type: 'INSUFFICIENT',
-                pts: 0,
-                reason: 'Broadening rigid lists increases false flags and leaves adolescents over-monitored.'
-              }
-            ]
-          },
-          {
-            violationIdx: 2,
-            options: [
-              {
-                text: 'Configure automated immediate log deletions on a rolling 7-day cycle, keeping data transient and stored peer-to-peer on parent gadgets.',
-                type: 'BEST',
-                pts: 20,
-                reason: 'Safeguards privacy (IEEE I.6) and follows least-privilege principles (ACM 2.8) by removing the centralized data target.'
-              },
-              {
-                text: 'Reduce server retention scope to 90 days, storing files encrypted but accessible by technical admins.',
-                type: 'PARTIAL',
-                pts: 10,
-                reason: 'Lowers total database risk, but still holds highly personal logs on corporate storage when transiency is viable.'
-              },
-              {
-                text: 'Improve server database encryption keys without changing the 3-year data archiving timeline.',
-                type: 'INSUFFICIENT',
-                pts: 0,
-                reason: 'Stronger database encryption is a security practice, but does not address the ethics of unnecessary data collection.'
-              }
-            ]
-          },
-          {
-            violationIdx: 3,
-            options: [
-              {
-                text: 'End ad-network geolocation monetization, transition to a paid subscription, and update promotional claims to mirror data flows truthfully.',
-                type: 'BEST',
-                pts: 20,
-                reason: 'Eliminates structural conflicts of interest, securing compliance with honesty (IEEE I.3) and privacy protection (IEEE I.6).'
-              },
-              {
-                text: 'Update marketing assets to explicitly read: "Free family tracking powered by location marketing pipelines."',
-                type: 'PARTIAL',
-                pts: 10,
-                reason: 'Provides honest disclosure in marketing (IEEE I.3), but the product design remains a tracking vector for children.'
-              },
-              {
-                text: 'Rebrand the tool to remove "Pro" from its name without modifying any core data collection behaviors.',
-                type: 'INSUFFICIENT',
-                pts: 0,
-                reason: 'Rebranding is superficial; it does not align marketing assertions with actual back-end tracking mechanics.'
-              }
-            ]
-          }
-        ]
-      },
-      {
-        id: 'C',
-        name: 'HireFirst AI',
-        icon: '🤖',
-        badge: 'NSPE Code + ACM Standards',
-        desc: 'HireFirst AI is an algorithmic recruiting mechanism deployed by corporations to automatically profile, score, and rank resume submittals.',
-        iconBg: 'bg-emerald-50 border-emerald-100/80 text-emerald-600',
-        features: [
-          'Algorithm trained on historical hiring data where 80% of past successful hires were men from 4 select universities',
-          'No independent demographic bias validation has ever been executed on the software output',
-          'An automated routing module that immediately rejects applicants with employment gaps, failing to account for diverse life circumstances like family caregiving, military service, medical leave, or career transitions',
-          'Admissions notification pipelines that reject candidates without disclosing algorithmic decision-making, offering no appeal pathway',
-          'Employer marketing materials explaining that the machine-learning filter is purely objective, omitting potential training datasets bias'
-        ],
-        tenets: [
-          { id: 'NSPE I.1', text: 'Hold paramount the safety, health, and welfare of the public.' },
-          { id: 'NSPE I.5', text: 'Act so as not to deceive the public.' },
-          { id: 'ACM 1.1', text: 'Contribute to society and human well-being; avoid harm.' },
-          { id: 'ACM 2.5', text: 'Give comprehensive and thorough evaluations of systems and their impacts, including analysis of possible risks.' }
-        ],
-        autopsy: [
-          {
-            text: 'Algorithm trained on historical hiring data where 80% of past successful hires were men from 4 select universities, reproducing structural employment disparity.',
-            type: 'VIOLATION',
-            tenet: 'ACM 1.1, NSPE I.1',
-            primary: true,
-            reason: 'This preserves historical biases and causes unlawful barriers for applicants from underrepresented groups.'
-          },
-          {
-            text: 'No independent demographic bias validation has ever been executed on the software output, leaving disparities unknown to developers.',
-            type: 'VIOLATION',
-            tenet: 'ACM 2.5, NSPE I.1',
-            reason: 'Deploying algorithmic selectors in career paths without systematic equity checks is a failure of evaluation.'
-          },
-          {
-            text: 'An automated routing module that immediately rejects applicants with employment gaps, failing to account for diverse life circumstances like family caregiving, military service, medical leave, or career transitions, penalizing standard lifecourse transitions.',
-            type: 'VIOLATION',
-            tenet: 'ACM 1.1',
-            reason: 'Auto-exclusion of files with time gaps unfairly harms primary caregivers, veterans, and medical leaves.'
-          },
-          {
-            text: 'Admissions notification pipelines that reject candidates without disclosing algorithmic decision-making, offering no appeal pathway, violating user recourse.',
-            type: 'VIOLATION',
-            tenet: 'NSPE I.5, ACM 2.5',
-            reason: 'Concealing automated filters and locking users out of recourse fails transparency mandates.'
-          },
-          {
-            text: 'The backend database structures user entries in chronological index orders to support database search indexing operations.',
-            type: 'DISTRACTOR',
-            reason: 'Standard database indexing patterns are neutral and secure, representing no ethical violation.'
-          },
-          {
-            text: 'The module transmits electronic delivery notices to confirm successful receipt of applicant dossiers.',
-            type: 'DISTRACTOR',
-            reason: 'Basic receipt confirmations are helpful transparent practices and do not penalize users.'
-          }
-        ],
-        fixes: [
-          {
-            violationIdx: 0,
-            options: [
-              {
-                text: 'Re-engineer recruiting models on checked datasets, implementing demographic parity filters and removing demographic markers.',
-                type: 'BEST',
-                pts: 20,
-                reason: 'Addresses the foundational cause of automated classification bias directly at its training roots (ACM 1.1).'
-              },
-              {
-                text: 'Impose manual recruiter reviews on candidates that score in the lowest 20% bracket to bypass false machine rejections.',
-                type: 'PARTIAL',
-                pts: 10,
-                reason: 'Mitigates extreme errors but leaves the main algorithmic scoring engine biased for 80% of incoming talent.'
-              },
-              {
-                text: 'Incorporate more historical recruiting files to scale model datasets without modifying the unbalanced historical attributes.',
-                type: 'INSUFFICIENT',
-                pts: 0,
-                reason: 'Increasing the size of skewed dataset profiles only reinforces algorithmic learning of that bias.'
-              }
-            ]
-          },
-          {
-            violationIdx: 1,
-            options: [
-              {
-                text: 'Contract an external, independent testing partner to conduct biannual algorithmic equity audits and release reports.',
-                type: 'BEST',
-                pts: 20,
-                reason: 'Provides the independent thorough testing required for public-interest systems (NSPE I.1 and ACM 2.5).'
-              },
-              {
-                text: 'Implement internal reviews where in-house development divisions manually check samples of score results.',
-                type: 'PARTIAL',
-                pts: 10,
-                reason: 'Establishes a baseline audit of outputs, but lacks the crucial objective standard of external inspection.'
-              },
-              {
-                text: 'Publish technical charts mapping the internal multi-tiered architecture of the machine learning classifier.',
-                type: 'INSUFFICIENT',
-                pts: 0,
-                reason: 'Describing the system layout does not measure or prove that system outputs are non-discriminatory.'
-              }
-            ]
-          },
-          {
-            violationIdx: 2,
-            options: [
-              {
-                text: 'Remove automated rejection on date gaps. Route resumes with gaps to short context prompts allowing users to document circumstances.',
-                type: 'BEST',
-                pts: 20,
-                reason: 'Stops automated profiling and respects varying, valid student and public life structures (ACM 1.1).'
-              },
-              {
-                text: 'Modify filters to bypass gaps specifically for medical leave and military credentials, while retaining auto-rejection for others.',
-                type: 'PARTIAL',
-                pts: 10,
-                reason: 'Helps specific groups of interest, but ignores familial caregiving, systemic layoffs, and other career steps.'
-              },
-              {
-                text: 'Shorten gap detection criteria from 6 months of inactivity to 12 months before initiating an automated rejection.',
-                type: 'INSUFFICIENT',
-                pts: 0,
-                reason: 'Narrows the exclusion filter slightly but retains unfair, structural automated rejection mechanisms by default.'
-              }
-            ]
-          },
-          {
-            violationIdx: 3,
-            options: [
-              {
-                text: 'Notify rejected candidate profile feeds that an automated parser was used, display parameters of impact, and provide a direct manual appeal portal.',
-                type: 'BEST',
-                pts: 15,
-                reason: 'Preserves technical accountability, satisfies public honesty (NSPE I.5) and secures recourse rights.'
-              },
-              {
-                text: 'Incorporate a brief footer link inside the job application page: "Automated selectors are used inside our screening pipelines."',
-                type: 'PARTIAL',
-                pts: 10,
-                reason: 'Establishes general corporate transparency but offers individual files no active disclosure or appeals.'
-              },
-              {
-                text: 'Publish general descriptions on the corporate site stating that automation is leveraged to optimize recruiting efforts.',
-                type: 'INSUFFICIENT',
-                pts: 0,
-                reason: 'General descriptions do not provide individual candidates with meaningful notifications of algorithmic impact.'
-              }
-            ]
-          }
-        ]
-      },
-      {
-        id: 'D',
-        name: 'InstaLike',
-        icon: '📱',
-        badge: 'ACM + IEEE Joint Standards',
-        desc: 'InstaLike is a global social media platform for users aged 13 and up that utilizes AI personalization models to recommend and prioritize content feeds.',
-        iconBg: 'bg-rose-50 border-rose-100/80 text-rose-600',
-        features: [
-          'An engagement algorithm designed to analyze user facial expressions via camera feeds to target emotional states',
-          'Facial biometric profiling and tracking protocols authorized only through a nested clause in a 42-page terms of service agreement',
-          'Withholding internal safety research showing that passive comparison feeds negatively affect adolescents, from transparency audits',
-          'Engagement trigger alerts designed to transmit artificially low peer-interaction counts to increase user session times',
-          'Metrics tracking that hides total interaction likes from public views while utilizing them to prioritize feeds'
-        ],
-        tenets: [
-          { id: 'ACM 1.1', text: 'Contribute to society and human well-being; avoid harm.' },
-          { id: 'ACM 2.8', text: 'Access computing resources only when authorized.' },
-          { id: 'IEEE I.1', text: 'Hold paramount the safety, health, and welfare of the public.' },
-          { id: 'IEEE I.3', text: 'Be honest and realistic in stating claims or estimates.' }
-        ],
-        autopsy: [
-          {
-            text: 'An engagement algorithm designed to analyze user facial expressions via camera feeds to target emotional states, serving high-intensity content prompts when sadness is recognized.',
-            type: 'VIOLATION',
-            tenet: 'ACM 1.1, IEEE I.1',
-            primary: true,
-            reason: 'Deliberately leveraging user sadness or vulnerability to drive engagement metrics creates significant systemic harm.'
-          },
-          {
-            text: 'Facial biometric profiling and tracking protocols authorized only through a nested clause in a 42-page terms of service agreement, lacking affirmative granular consent.',
-            type: 'VIOLATION',
-            tenet: 'ACM 2.8',
-            reason: 'Biometric tracking operations strictly require specific, active opt-in consent given in real-time.'
-          },
-          {
-            text: 'Withholding internal safety research showing that passive comparison feeds negatively affect adolescents, from transparency audits and third-party inspectors.',
-            type: 'VIOLATION',
-            tenet: 'IEEE I.3',
-            reason: 'Failing to report identified psychological safety risks conflicts with requirements of professional honesty.'
-          },
-          {
-            text: 'Engagement trigger alerts designed to transmit artificially low peer-interaction counts to increase user session times, exploiting user psychological feedback loops.',
-            type: 'VIOLATION',
-            tenet: 'IEEE I.3',
-            reason: 'Distributing dishonest, artificial engagement statistics represents clear ethical manipulation.'
-          },
-          {
-            text: 'The platform interface lets individual users set a customized profile cover image from their photo galleries.',
-            type: 'DISTRACTOR',
-            reason: 'Standard avatar customization parameters support user self-expression and are completely ethical.'
-          },
-          {
-            text: 'The feed interface contains a clear report button letting users flag spam profiles for content reviews.',
-            type: 'DISTRACTOR',
-            reason: 'Safety mechanisms that enable active community oversight are ethical compliance tools.'
-          }
-        ],
-        fixes: [
-          {
-            violationIdx: 0,
-            options: [
-              {
-                text: 'Decommission emotion-aware camera profiling completely. Base feed personalization solely on active user topic choices.',
-                type: 'BEST',
-                pts: 20,
-                reason: 'Removes the harmful targeting of user micro-expressions (ACM 1.1) and restores individual user agency.'
-              },
-              {
-                text: 'Integrate an opt-out toggle: "Disable facial emotion mapping and personalization in camera feeds."',
-                type: 'PARTIAL',
-                pts: 10,
-                reason: 'Gives setting control, but places the cognitive burden of protection on young users by defaulting tracking to ON.'
-              },
-              {
-                text: 'Introduce a pop-up alert suggesting the user "take a rest" after detecting 30 consecutive minutes of sad expression tracking.',
-                type: 'INSUFFICIENT',
-                pts: 0,
-                reason: 'Does not fix the problematic emotional targeting, attempting to treat systemic harm with minor UX prompts.'
-              }
-            ]
-          },
-          {
-            violationIdx: 1,
-            options: [
-              {
-                text: 'Permanently dismantle background biometric analyzers, removing all unrequested physiological profiling code from the application.',
-                type: 'BEST',
-                pts: 20,
-                reason: 'Ensures authorized computing resource access (ACM 2.8) and protects user biological data by default.'
-              },
-              {
-                text: 'Move biometric tracking descriptions to their own highlighted section in the online Privacy Policy layout.',
-                type: 'PARTIAL',
-                pts: 10,
-                reason: 'Increases textual transparency, but still collects biometric indicators without explicit, real-time opt-in consent.'
-              },
-              {
-                text: 'Publish updated Terms of Service drafts that use clear language to define the automated geometric profiling processes.',
-                type: 'INSUFFICIENT',
-                pts: 0,
-                reason: 'Improving policy document legibility does not change the core omission of real-time active authorization.'
-              }
-            ]
-          },
-          {
-            violationIdx: 2,
-            options: [
-              {
-                text: 'Decommission or significantly redesign the passive engagement loops and social comparison metrics to eliminate identified psychological harm to minors, while publishing the research findings in a public transparency report.',
-                type: 'BEST',
-                pts: 20,
-                reason: 'Upholds human welfare (IEEE I.1) by actively resolving the root psychological harm and maintains professional honesty (IEEE I.3) through public disclosure.'
-              },
-              {
-                text: 'Share research findings with an internal engineering advisory board to guide future development directions.',
-                type: 'PARTIAL',
-                pts: 10,
-                reason: 'Boosts internal engineering oversight, but fails the foundational requirement for public risk disclosure.'
-              },
-              {
-                text: 'Stop conducting any future user psychological studies to avoid generating sensitive risk records.',
-                type: 'INSUFFICIENT',
-                pts: 0,
-                reason: 'Attempting to ignore risk metrics is unethical and fails professional accountability principles.'
-              }
-            ]
-          },
-          {
-            violationIdx: 3,
-            options: [
-              {
-                text: 'Completely eliminate the fake metrics alerts. Ensure all visual engagement alerts show only precise, verified timelines.',
-                type: 'BEST',
-                pts: 15,
-                reason: 'Guarantees absolute honesty in metrics reporting (IEEE I.3) and removes coercive UI patterns.'
-              },
-              {
-                text: 'Allow users to disable "Losing Followers" updates individually inside setting notification options.',
-                type: 'PARTIAL',
-                pts: 10,
-                reason: 'Reduces the exposure of young users to fake alerts, but leaves the misleading notifications active by default.'
-              },
-              {
-                text: 'Scale back follow metrics alerts to display fuzzy counts (e.g. "several profile views") instead of inaccurate absolute counts.',
-                type: 'INSUFFICIENT',
-                pts: 0,
-                reason: 'Vague metrics are still structured to trigger behavioral distress and fail requirements of honest design.'
-              }
-            ]
-          }
-        ]
-      }
-    ];
+function flash(el, cls) { if (!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); setTimeout(() => el.classList.remove(cls), 900); }
+function tabs(API, pfx, names, onSwitch) {
+  const $ = API.$;
+  const set = t => { names.forEach(n => { const on = n === t; $(pfx + 't' + n).setAttribute('aria-selected', on); $(pfx + 'pane' + n).hidden = !on; }); if (onSwitch) onSwitch(t); };
+  names.forEach(n => $(pfx + 't' + n).onclick = () => set(n));
+  return set;
+}
 
-    // === GLOBAL REACTION STATE ===
+/* Check-module quiz. items: [{q, o:[options], a: index, why, f:{wrongIndex: hint}}]. Saves answers under key.
+   First answer counts for the score; the student can retry after seeing the reasoning.
+   paged: one question at a time with numbered buttons (use when items do not fit). */
+function quiz(API, el, items, key, onAll, paged) {
+  const ans = API.data(key) || {};
+  let cur = 0;
+  if (paged) { const k = items.findIndex((it, i) => !(ans[i] && ans[i].pick === it.a)); cur = k < 0 ? 0 : k; }
+  const score = () => items.filter((it, i) => ans[i] && ans[i].first === it.a).length;
+  const itemHTML = (it, i) => { const a = ans[i], pick = a ? a.pick : null, ok = pick === it.a;
+    return `<div class="qi ${a ? (ok ? 'ok' : 'no') : ''}"><p class="qq"><span class="qn">${i + 1}</span>${it.q}</p>
+      <div class="opts ${paged ? 'col1' : ''}">${it.o.map((o, j) => `<button type="button" class="opt ${pick === j ? (ok ? 'ok' : 'no') : ''}" data-i="${i}" data-j="${j}" aria-pressed="${pick === j}">${o}</button>`).join('')}</div>
+      ${a ? `<div class="fbk ${ok ? 'ok' : 'no'}" aria-live="polite"><b>${ok ? 'Right.' : 'Not quite.'}</b> ${ok ? it.why : ((it.f && it.f[pick]) || 'Try another answer.')}</div>` : ''}</div>`; };
+  function draw() {
+    if (!paged) { el.innerHTML = items.map(itemHTML).join(''); return; }
+    const done = i => ans[i] && ans[i].pick === items[i].a;
+    el.innerHTML = `<div class="qnav" role="group" aria-label="Questions">${items.map((it, i) => `<button type="button" class="qb ${i === cur ? 'cur' : ''} ${ans[i] ? (done(i) ? 'ok' : 'no') : ''}" data-q="${i}" aria-label="Question ${i + 1}${ans[i] ? (done(i) ? ', right' : ', try again') : ''}" ${i === cur ? 'aria-current="true"' : ''}>${i + 1}</button>`).join('')}
+      <span class="qnext">${done(cur) && cur < items.length - 1 ? `<button type="button" class="go" data-q="${cur + 1}">Next question →</button>` : ''}</span></div>${itemHTML(items[cur], cur)}`;
+  }
+  el.addEventListener('click', e => {
+    const q = e.target.closest('[data-q]'); if (q) { cur = +q.dataset.q; draw(); const f = el.querySelector('.opt'); f && f.focus(); return; }
+    const b = e.target.closest('[data-j]'); if (!b) return;
+    const i = +b.dataset.i, j = +b.dataset.j; const a = ans[i] || { first: j }; a.pick = j; ans[i] = a; API.data(key, ans);
+    draw(); const nb = el.querySelector(`[data-i="${i}"][data-j="${j}"]`); nb && nb.focus();
+    if (items.every((it, k) => ans[k] && ans[k].pick === it.a) && onAll) onAll(score(), items.length); });
+  draw();
+  if (items.every((it, k) => ans[k] && ans[k].pick === it.a) && onAll) onAll(score(), items.length);
+  return { score, total: items.length };
+}
 
-    const state = {
-      screen: 'welcome', // 'welcome' | 'scenarios' | 'brief' | 'autopsy' | 'autopsy_results' | 'fixes' | 'final_report'
-      selectedCaseIdx: null,
-      autopsySelections: [], // indices of state.shuffledAutopsyCards
-      shuffledAutopsyCards: [], // cached list
-      fixSelections: {}, // violationIdx -> chosen index in state.fixes[violationIdx].options
-      currentFixIdx: 0,
-      runningScore: 0,
-      autopsyScore: 0,
-      autopsyMistakes: 0,
-      isRulesAccordionOpen: false
+/* Print a report. Some embedded previews block window.print(); if no print dialog opens,
+   offer the report as a download that prints itself. */
+function printReport(btn, el) {
+  let opened = false; const f = () => { opened = true; };
+  window.addEventListener('beforeprint', f, { once: true });
+  try { window.print(); } catch (e) {}
+  setTimeout(() => {
+    window.removeEventListener('beforeprint', f); if (opened) return;
+    const old = document.querySelector('.pblock'); if (old) old.remove();
+    const css = [...document.querySelectorAll('style')].map(s => s.textContent).join('\n');
+    const doc = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>${esc(document.title)}: summary</title><style>${css}
+      html,body{height:auto}body{display:block;overflow:visible;background:#fff;padding:24px;max-width:780px;margin:0 auto}.go,.fb,label.fl,.pblock,.reflect textarea{display:none!important}</style></head>
+      <body>${el.outerHTML}<script>window.onload=()=>print()<\/script></body></html>`;
+    const url = URL.createObjectURL(new Blob([doc], { type: 'text/html' }));
+    btn.insertAdjacentHTML('afterend', `<p class="minor pblock">This window blocks printing. <a href="${url}" download="summary.html">Download the summary</a>, open it, and print or save it as a PDF from there.</p>`);
+    const a = document.querySelector('.pblock a');
+    a.onclick = async e => {
+      const cl = window.claude, dl = cl && cl.use ? await cl.use('downloads').catch(() => null) : null;
+      if (!dl) return;
+      e.preventDefault();
+      try { await dl.save({ filename: 'summary.html', data: doc }); } catch (err) { if (err && err.code !== 'declined') a.textContent = 'Download unavailable here'; }
     };
+  }, 500);
+}
 
-    // Helper: Shuffle items deterministically or randomly (using modern JS)
-    function shuffleArray(arr) {
-      const result = [...arr];
-      for (let i = result.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [result[i], result[j]] = [result[j], result[i]];
-      }
-      return result;
-    }
-
-    // === STATE CONTROLLERS ===
-
-    function goToScenarios() {
-      state.screen = 'scenarios';
-      renderApp();
-    }
-
-    function selectCase(idx) {
-      state.selectedCaseIdx = idx;
-      renderApp();
-    }
-
-    function beginAudit() {
-      if (state.selectedCaseIdx === null) return;
-      state.screen = 'brief';
-      renderApp();
-    }
-
-    function proceedToAutopsy() {
-      const study = CASE_STUDIES[state.selectedCaseIdx];
-      // Generate shuffled autopsy logs so each play feels custom
-      state.shuffledAutopsyCards = shuffleArray(study.autopsy);
-      state.autopsySelections = [];
-      state.screen = 'autopsy';
-      renderApp();
-    }
-
-    function toggleAutopsySelection(idx) {
-      const selections = state.autopsySelections;
-      const indexPosition = selections.indexOf(idx);
-      if (indexPosition === -1) {
-        selections.push(idx);
-      } else {
-        selections.splice(indexPosition, 1);
-      }
-      renderApp();
-    }
-
-    function submitAutopsyDiagnosis() {
-      const study = CASE_STUDIES[state.selectedCaseIdx];
-      let autopsyScore = 0;
-      let mistakesCount = 0;
-
-      // Calculate score based on choice parameters
-      state.shuffledAutopsyCards.forEach((card, idx) => {
-        const isSelected = state.autopsySelections.includes(idx);
-        if (card.type === 'VIOLATION') {
-          if (isSelected) {
-            autopsyScore += 15; // Correctly flagged
-          }
-        } else if (card.type === 'DISTRACTOR') {
-          if (isSelected) {
-            mistakesCount++; // Incorrectly flagged standard practice
-          } else {
-            autopsyScore += 15; // Correctly rejected distractor
-          }
-        }
-      });
-
-      state.autopsyScore = autopsyScore;
-      state.autopsyMistakes = mistakesCount;
-      state.runningScore = autopsyScore;
-      state.screen = 'autopsy_results';
-      renderApp();
-    }
-
-    function beginFixModule() {
-      state.currentFixIdx = 0;
-      state.fixSelections = {};
-      state.screen = 'fixes';
-      renderApp();
-    }
-
-    function selectFixOption(optionIdx, optionPts) {
-      // Record choice
-      state.fixSelections[state.currentFixIdx] = optionIdx;
-      
-      // Calculate active scores
-      recalculateRunningScore();
-      renderApp();
-    }
-
-    function nextFixStep() {
-      const study = CASE_STUDIES[state.selectedCaseIdx];
-      if (state.currentFixIdx < study.fixes.length - 1) {
-        state.currentFixIdx++;
-        renderApp();
-      } else {
-        state.screen = 'final_report';
-        renderApp();
-      }
-    }
-
-    function recalculateRunningScore() {
-      const study = CASE_STUDIES[state.selectedCaseIdx];
-      let fixTotal = 0;
-      
-      Object.keys(state.fixSelections).forEach(fixIdxStr => {
-        const fixIdx = parseInt(fixIdxStr, 10);
-        const optionIdx = state.fixSelections[fixIdx];
-        const option = study.fixes[fixIdx].options[optionIdx];
-        fixTotal += option.pts;
-      });
-
-      state.runningScore = state.autopsyScore + fixTotal;
-    }
-
-    function restartAudit() {
-      state.screen = 'welcome';
-      state.selectedCaseIdx = null;
-      state.autopsySelections = [];
-      state.shuffledAutopsyCards = [];
-      state.fixSelections = {};
-      state.currentFixIdx = 0;
-      state.runningScore = 0;
-      state.autopsyScore = 0;
-      state.autopsyMistakes = 0;
-      state.isRulesAccordionOpen = false;
-      renderApp();
-    }
-
-    function toggleAccordion() {
-      state.isRulesAccordionOpen = !state.isRulesAccordionOpen;
-      renderApp();
-    }
-
-    // === TEMPLATE RENDER ENGINE ===
-
-    function renderApp() {
-      const container = document.getElementById('app-container');
-      const header = document.getElementById('app-header');
-      const scoreboard = document.getElementById('header-scoreboard');
-      const caseInfo = document.getElementById('header-case-info');
-      const liveScoreVal = document.getElementById('live-score-val');
-
-      // Update globally tracked Score Indicator & Header visibility
-      if (state.screen !== 'welcome' && state.screen !== 'scenarios' && state.screen !== 'brief') {
-        header.classList.remove('hidden');
-        scoreboard.classList.remove('hidden');
-        liveScoreVal.textContent = state.runningScore;
-        
-        // Dynamic case name in header breadcrumb
-        if (state.selectedCaseIdx !== null) {
-          const currentStudy = CASE_STUDIES[state.selectedCaseIdx];
-          caseInfo.innerHTML = `
-            <span class="w-1.5 h-1.5 bg-[#2563EB] rounded-full animate-pulse"></span>
-            Investigation: <span class="text-slate-900 font-extrabold px-1.5 py-0.5 bg-slate-100 rounded">${currentStudy.name}</span>
-          `;
-        }
-        
-        // Dynamic styling for score
-        if (state.runningScore >= 140) {
-          scoreboard.className = "flex items-center self-start sm:self-center gap-3 bg-emerald-50 text-emerald-900 font-black px-5 py-2.5 rounded-full shadow border border-emerald-100 transition-all duration-300 transform select-none";
-        } else if (state.runningScore >= 90) {
-          scoreboard.className = "flex items-center self-start sm:self-center gap-3 bg-sky-50 text-sky-900 font-black px-5 py-2.5 rounded-full shadow border border-sky-100 transition-all duration-300 transform select-none";
+/* Final module: printable summary with a short reflection.
+   o: {emo, g, title, concept, heading, memo, analogy, rows(API) -> [[emo, title, detail, done]], takeaways:[], prompt} */
+function summaryModule(o) {
+  return {
+    id: 'sum', emo: o.emo || '📄', g: o.g || '#0f766e', title: o.title || 'Summary', concept: o.concept || 'Reflection and PDF',
+    heading: o.heading, memo: o.memo, analogy: o.analogy, analogyLabel: o.analogyLabel,
+    tasks: [['reflect', 'Answer the reflection question in a few sentences.'], ['sign', 'Sign your summary. Print it or save it as a PDF if your instructor asks.']],
+    hint: o.hint || 'Your summary stays in this browser. Nothing is sent anywhere.',
+    labLabel: 'Summary and reflection',
+    lab: `<div class="rep" id="sumrep"></div>`,
+    init(API) {
+      const $ = API.$;
+      function draw() {
+        const rows = o.rows(API), signed = API.data('sum_signed'), text = API.data('sum_reflect') || '';
+        const ready = text.trim().split(/\s+/).filter(Boolean).length >= 15;
+        $('sumrep').innerHTML = `<div class="rh"><b>${o.reportTitle || LAB.name + ': summary'}</b><span>RING AI · EPNC</span></div>
+          <div class="rgrid">
+            <div><p class="lblx">What you did</p><ul class="rlist">${rows.map(r => `<li><span class="emo">${r[0]}</span><span><b>${r[1]}</b><small>${r[2]}</small></span><span class="rk">${r[3] ? '✓' : ''}</span></li>`).join('')}</ul></div>
+            <div><p class="lblx">Key ideas</p><ul class="takes">${o.takeaways.map(t => `<li>${t}</li>`).join('')}</ul></div>
+          </div>
+          <div class="reflect"><p class="lblx">Reflection</p><p class="rq">${o.prompt}</p>
+            ${signed ? `<p class="rtext">${esc(text)}</p>` : `<label class="vh" for="sumtext">Your reflection</label><textarea id="sumtext" maxlength="1500" placeholder="Write at least 15 words.">${esc(text)}</textarea>`}</div>
+          <div class="rsign">${signed ? `<p>Signed by <b>${esc(signed.n || 'a student')}</b> · ${signed.d}</p><div class="fb"><button class="go" id="sumprint" type="button">Print or save as PDF</button><button class="go alt" id="sumedit" type="button">Edit</button></div>`
+            : `<label class="fl" for="sumname">Your name for the summary (stays in this browser)</label><div class="fb"><input id="sumname" maxlength="60" autocomplete="off"><button class="go" id="sumsign" type="button" ${ready ? '' : 'disabled'}>Sign the summary</button></div>
+              <p class="minor" id="sumready">${ready ? 'Ready to sign.' : 'Write at least 15 words in your reflection first.'}</p>`}</div>`;
+        if (signed) {
+          $('sumprint').onclick = () => printReport($('sumprint'), $('sumrep'));
+          $('sumedit').onclick = () => { API.data('sum_signed', null); draw(); };
         } else {
-          scoreboard.className = "flex items-center self-start sm:self-center gap-3 bg-amber-50 text-amber-900 font-black px-5 py-2.5 rounded-full shadow border border-amber-100 transition-all duration-300 transform select-none";
+          $('sumtext').oninput = e => { API.data('sum_reflect', e.target.value);
+            const ok = e.target.value.trim().split(/\s+/).filter(Boolean).length >= 15;
+            $('sumsign').disabled = !ok; $('sumready').textContent = ok ? 'Ready to sign.' : 'Write at least 15 words in your reflection first.';
+            if (ok) API.mark('reflect'); };
+          $('sumsign').onclick = () => { API.data('sum_signed', { n: $('sumname').value.trim(), d: new Date().toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) }); API.mark('reflect'); API.mark('sign'); draw(); };
         }
-      } else {
-        header.classList.add('hidden');
-        scoreboard.classList.add('hidden');
       }
-
-      let html = '';
-
-      // Screen 1: Welcome (Introductory Landing Page)
-      if (state.screen === 'welcome') {
-        html = `
-          <div class="space-y-8 fade-in flex flex-col justify-center items-center py-6">
-            <!-- Professional Graphic Icon/Emblem -->
-            <div class="w-20 h-20 bg-indigo-50 border-2 border-indigo-200 rounded-3xl flex items-center justify-center text-4xl shadow-md text-indigo-600">
-              🔍
-            </div>
-            
-            <div class="text-center space-y-3 max-w-xl mx-auto">
-              <h2 class="text-3xl font-extrabold text-slate-900 tracking-tight font-display uppercase">
-                Ethical Autopsy Command Lab
-              </h2>
-              <p class="text-indigo-600 font-mono text-xs tracking-wider uppercase font-semibold">
-                Engineering Integrity Validation & Forensic Code Auditing
-              </p>
-              <h3 class="text-xl font-bold text-slate-800 tracking-tight mt-2">
-                Welcome, Investigator!
-              </h3>
-            </div>
-
-            <!-- Introductory visual banner block matching mockup design aesthetics -->
-            <div class="p-6 md:p-8 bg-slate-50 border border-slate-150 rounded-3xl space-y-4 max-w-2xl mx-auto shadow-sm">
-              <h3 class="font-bold text-slate-900 text-base md:text-lg leading-tight text-center">
-                Success in professional software engineering starts with owning its ethical codes.
-              </h3>
-              <p class="text-slate-600 text-sm leading-relaxed text-center">
-                Whether you are evaluating automated hiring algorithms, family monitoring tracking databases, or online emotional targeting personalization networks, adhering to professional standards of transparency and user welfare is non-negotiable. 
-              </p>
-              <p class="text-slate-600 text-sm leading-relaxed text-center">
-                This workspace is designed to help you build rapid forensic diagnoses, isolate codebases that compromise core safety, and implement compliant, high-integrity remediations.
-              </p>
-            </div>
-
-            <!-- Action trigger to proceed to scenarios -->
-            <div class="pt-2 flex justify-center w-full">
-              <button
-                type="button"
-                onclick="goToScenarios()"
-                class="w-full sm:w-auto flex items-center justify-center gap-3 px-10 py-5 bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold rounded-2xl uppercase tracking-wider text-xs transition-all duration-150 shadow-md hover:scale-[1.02] transform hover:shadow-lg active:scale-[0.98] cursor-pointer"
-              >
-                Explore Audit Scenarios
-                <i data-lucide="arrow-right" class="w-4 h-4 stroke-[3px]"></i>
-              </button>
-            </div>
-          </div>
-        `;
-      }
-
-      // Screen 1.5: Scenarios Selection Grid
-      else if (state.screen === 'scenarios') {
-        html = `
-          <div class="space-y-8 fade-in">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
-              <div>
-                <h2 class="text-2xl font-extrabold text-slate-900 tracking-tight font-display uppercase">
-                  Select System Case File
-                </h2>
-                <p class="text-slate-550 text-sm">
-                  Choose a module below to inspect its behavior, identify violations, and design ethical fixes.
-                </p>
-              </div>
-              
-              <button
-                type="button"
-                onclick="restartAudit()"
-                class="flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-bold font-mono uppercase tracking-wider text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 rounded-xl transition cursor-pointer self-start sm:self-center"
-              >
-                <i data-lucide="chevron-left" class="w-4 h-4 stroke-[2.5px]"></i> Back
-              </button>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-              ${CASE_STUDIES.map((study, idx) => {
-                return `
-                  <div
-                    class="relative text-left p-6 md:p-8 border rounded-3xl transition-all duration-200 flex flex-col justify-between h-full border-slate-200 bg-white hover:border-indigo-300 hover:shadow-lg group"
-                  >
-                    <div class="absolute top-0 right-0 bg-slate-100 border-l border-b border-slate-200 text-slate-600 text-[9px] font-mono px-3 py-1 rounded-bl-xl rounded-tr-3xl font-bold">
-                      REF ${study.id}
-                    </div>
-
-                    <div class="space-y-4 pr-6">
-                      <div class="flex items-center gap-4">
-                        <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-3xl shrink-0 ${study.iconBg}">
-                          ${study.icon}
-                        </div>
-                        <div>
-                          <h4 class="font-bold text-slate-950 text-base font-display leading-tight">${study.name}</h4>
-                          <span class="inline-block mt-1 text-[9px] uppercase tracking-wider bg-slate-100 border border-slate-200 px-2.5 py-0.5 rounded-full text-slate-700 font-bold font-mono">
-                            ${study.badge}
-                          </span>
-                        </div>
-                      </div>
-
-                      <p class="text-slate-500 text-sm leading-relaxed">
-                        ${study.desc}
-                      </p>
-                    </div>
-
-                    <div class="mt-6 pt-4 border-t border-slate-100 flex justify-end">
-                      <button
-                        type="button"
-                        onclick="selectCase(${idx}); beginAudit();"
-                        class="w-full sm:w-auto flex items-center justify-center gap-2 px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl uppercase tracking-wider text-[11px] transition duration-150 shadow-md hover:scale-[1.02] transform cursor-pointer"
-                      >
-                        Begin Investigation
-                        <i data-lucide="arrow-right" class="w-3.5 h-3.5 stroke-[3px]"></i>
-                      </button>
-                    </div>
-                  </div>
-                `;
-              }).join('')}
-            </div>
-          </div>
-        `;
-      }
-
-      // Screen 2: Case Brief
-      else if (state.screen === 'brief') {
-        const study = CASE_STUDIES[state.selectedCaseIdx];
-        html = `
-          <div class="space-y-8 fade-in">
-            <!-- Header classified banner -->
-            <div class="relative overflow-hidden bg-slate-50 border-l-4 border-indigo-600 rounded-r-2xl p-6 border border-slate-150 shadow-sm">
-              <div class="absolute top-2 right-2 text-[8px] uppercase tracking-widest font-mono text-slate-400 border border-slate-200 px-2 py-0.5 select-none font-bold">
-                SECURE DOSSIER // LEVEL 3
-              </div>
-              
-              <div class="font-mono text-[11px] text-slate-600 space-y-1">
-                <p class="flex items-center gap-2">
-                  <span class="font-bold uppercase tracking-wider text-slate-400">Audit Codebase:</span> 
-                  <span class="bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded text-xs font-bold border border-indigo-100">
-                    ${study.name}
-                  </span>
-                </p>
-                <p>
-                  <span class="font-bold uppercase tracking-wider text-slate-400">Focus Standard:</span> <span class="text-slate-800 font-bold">${study.badge}</span>
-                </p>
-              </div>
-            </div>
-
-            <div class="space-y-2">
-              <h3 class="text-xs font-bold text-slate-400 uppercase tracking-widest font-mono">✦ Subject Summary</h3>
-              <p class="text-base text-slate-800 font-medium leading-relaxed">
-                ${study.desc}
-              </p>
-            </div>
-
-            <!-- Suspicious items listed -->
-            <div class="space-y-4">
-              <h3 class="text-xs font-bold text-slate-400 uppercase tracking-widest flex items-center gap-2 font-mono">
-                <i data-lucide="file-code" class="w-4 h-4 text-indigo-500"></i> Inspected Module Elements
-              </h3>
-              
-              <div class="bg-slate-50 border border-slate-150 rounded-3xl overflow-hidden shadow-sm">
-                <div class="bg-white px-5 py-3.5 border-b border-slate-150 text-[10px] font-bold font-mono text-slate-500 uppercase tracking-wider">
-                  Static Review Logs: ${study.features.length} Suspicious Features Flagged
-                </div>
-                <ul class="divide-y divide-slate-150 bg-[#fafbfc]">
-                  ${study.features.map((feature, i) => `
-                    <li class="flex gap-4 p-5 items-start bg-white hover:bg-slate-50/50 transition duration-150">
-                      <span class="text-indigo-600 font-mono text-xs mt-0.5"><i data-lucide="shield-alert" class="w-4 h-4 text-amber-500"></i></span>
-                      <span class="text-slate-700 text-sm leading-relaxed">${feature}</span>
-                    </li>
-                  `).join('')}
-                </ul>
-              </div>
-            </div>
-
-            <!-- Standard Rules accordion -->
-            <div class="border border-slate-150 rounded-2xl overflow-hidden bg-white hover:shadow-md transition">
-              <button
-                type="button"
-                onclick="toggleAccordion()"
-                class="w-full flex items-center justify-between px-5 py-4 bg-slate-50 hover:bg-slate-100 cursor-pointer transition select-none"
-              >
-                <div class="flex items-center gap-2 font-semibold text-slate-700 text-sm font-display">
-                  <i data-lucide="help-circle" class="w-4.5 h-4.5 text-indigo-500"></i>
-                  <span>Ethics Code Regulatory Guidelines</span>
-                </div>
-                <i data-lucide="${state.isRulesAccordionOpen ? 'chevron-up' : 'chevron-down'}" class="w-4 h-4 text-slate-500"></i>
-              </button>
-
-              ${state.isRulesAccordionOpen ? `
-                <div class="p-6 border-t border-slate-150 space-y-4 bg-slate-50/30 fade-in">
-                  <p class="text-[11px] text-slate-500 font-mono leading-relaxed">
-                    We invoke specific standards of the ACM, IEEE, and NSPE to test software viability. Leverage these tenets below to help identify which codebase traits violate ethics.
-                  </p>
-                  <div class="grid grid-cols-1 gap-4 mt-2">
-                    ${study.tenets.map((t) => `
-                      <div class="p-4 bg-white border border-slate-150 rounded-2xl shadow-sm">
-                        <span class="inline-block bg-indigo-50 text-indigo-700 text-[9px] uppercase font-mono px-2.5 py-1 rounded-full font-bold mb-2 border border-indigo-100">
-                          ${t.id}
-                        </span>
-                        <p class="text-xs text-slate-700 font-semibold leading-relaxed">${t.text}</p>
-                      </div>
-                    `).join('')}
-                  </div>
-                </div>
-              ` : ''}
-            </div>
-
-            <!-- Footer proceed controls -->
-            <div class="pt-6 border-t border-slate-100 flex flex-col sm:flex-row items-center gap-4 justify-between">
-              <button
-                type="button"
-                onclick="goToScenarios()"
-                class="flex items-center gap-2 justify-center w-full sm:w-auto px-6 py-4 bg-slate-100 hover:bg-slate-200 text-slate-700 hover:text-slate-800 font-bold rounded-2xl uppercase tracking-wider text-xs transition duration-150 btn-active border border-slate-200 shadow-sm cursor-pointer"
-              >
-                <i data-lucide="chevron-left" class="w-4 h-4 stroke-[2.5px]"></i>
-                Back to Scenarios
-              </button>
-
-              <button
-                type="button"
-                onclick="proceedToAutopsy()"
-                class="flex items-center gap-2.5 justify-center w-full sm:w-auto px-8 py-4 bg-[#4f46e5] hover:bg-indigo-700 text-white font-bold rounded-2xl uppercase tracking-wider text-xs transition duration-150 btn-active shadow-md cursor-pointer"
-              >
-                Proceed to Medical Autopsy
-                <i data-lucide="arrow-right" class="w-4 h-4 stroke-[3px]"></i>
-              </button>
-            </div>
-          </div>
-        `;
-      }
-
-      // Screen 3: Autopsy Diagnose
-      else if (state.screen === 'autopsy') {
-        const checkNeeded = 2;
-        const isEligible = state.autopsySelections.length >= checkNeeded;
-        
-        html = `
-          <div class="space-y-8 fade-in">
-            <div class="text-center md:text-left">
-              <span class="inline-flex bg-amber-50 text-amber-700 text-xs px-4 py-1.5 rounded-full font-bold uppercase tracking-wider mb-2">
-                Phase 1: Diagnosis & Autopsy
-              </span>
-              <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight font-display">
-                Perform Code Autopsy
-              </h2>
-              <p class="text-slate-500 text-sm leading-relaxed mt-2">
-                Analyze the module architecture below. Select <strong>EVERY</strong> module component that constitutes a 
-                legitimate <strong>Ethical Violation</strong> according to standards. (Standard customizable designs are "distractors" and should be skipped).
-              </p>
-            </div>
-
-            <!-- Grid card logs styled to match the visual look of mockup cards -->
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              ${state.shuffledAutopsyCards.map((card, idx) => {
-                const isSelected = state.autopsySelections.includes(idx);
-                return `
-                  <button
-                    type="button"
-                    onclick="toggleAutopsySelection(${idx})"
-                    class="text-left p-6 border rounded-3xl flex flex-col justify-between transition-all duration-150 select-none cursor-pointer group h-full relative ${
-                      isSelected
-                        ? 'border-amber-500 bg-amber-50/40 shadow-md ring-1 ring-amber-500/20'
-                        : 'border-slate-200 bg-white hover:border-slate-300 hover:shadow shadow-slate-100/50'
-                    }"
-                  >
-                    <div class="space-y-4">
-                      <div class="flex items-start gap-3.5">
-                        <div
-                          class="w-5 h-5 rounded-md flex items-center justify-center border-2 transition-colors mt-0.5 shrink-0 ${
-                            isSelected
-                              ? 'border-amber-500 bg-amber-500 text-white'
-                              : 'border-slate-300 bg-white group-hover:border-slate-400'
-                          }"
-                        >
-                          ${isSelected ? '<i data-lucide="check" class="w-3.5 h-3.5 stroke-[4px]"></i>' : ''}
-                        </div>
-
-                        <p class="text-xs text-slate-700 leading-relaxed font-semibold">
-                          ${card.text}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div class="mt-4 pt-3 border-t border-slate-100 flex justify-end">
-                      ${isSelected ? `
-                        <span class="text-[8px] uppercase tracking-wider text-amber-600 font-extrabold font-mono bg-amber-100 px-2 py-0.5 rounded-full">
-                          SUSPECTED VIOLATION
-                        </span>
-                      ` : `
-                        <span class="text-[8px] uppercase tracking-wider text-slate-400 font-extrabold font-mono lg:opacity-0 lg:group-hover:opacity-100 transition-opacity">
-                          Click to Flag
-                        </span>
-                      `}
-                    </div>
-                  </button>
-                `;
-              }).join('')}
-            </div>
-
-            <div class="bg-indigo-50/50 border border-indigo-100 p-5 rounded-2xl flex items-start gap-3.5 shadow-sm">
-              <i data-lucide="info" class="w-5 h-5 text-indigo-500 shrink-0 mt-0.5"></i>
-              <p class="text-[11px] text-slate-500 font-mono leading-relaxed">
-                <strong>Need Help?</strong> Review code behaviors that breach security parameters, unauthorized student files exploitation, bias pipelines, or misleading claims. Flag at least ${checkNeeded} items to submit diagnostic forensics.
-              </p>
-            </div>
-
-            <!-- Submit verification bar -->
-            <div class="pt-6 border-t border-slate-100 flex flex-col sm:flex-row items-center gap-4 justify-between">
-              <div>
-                ${!isEligible ? `
-                  <p class="text-xs font-bold text-rose-600 flex items-center gap-2 font-mono bg-rose-50 px-3.5 py-1.5 rounded-full border border-rose-100">
-                    <i data-lucide="alert-triangle" class="w-4 h-4 text-rose-500 animate-pulse"></i>
-                    Minimum ${checkNeeded} selections required to complete preliminary diagnosis.
-                  </p>
-                ` : `
-                  <p class="text-xs font-bold text-emerald-700 flex items-center gap-2 font-mono bg-emerald-50 px-3.5 py-1.5 rounded-full border border-emerald-100">
-                    <i data-lucide="check" class="w-4 h-4 text-emerald-600"></i>
-                    Diagnostic baseline prepared. ${state.autopsySelections.length} modules flagged.
-                  </p>
-                `}
-              </div>
-              
-              <button
-                type="button"
-                onclick="submitAutopsyDiagnosis()"
-                ${!isEligible ? 'disabled' : ''}
-                class="w-full sm:w-auto px-8 py-4 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-2xl uppercase tracking-wider text-xs shadow transition-all duration-150 btn-active disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed"
-              >
-                Submit Findings
-              </button>
-            </div>
-          </div>
-        `;
-      }
-
-      // Screen 4: Autopsy Results
-      else if (state.screen === 'autopsy_results') {
-        const study = CASE_STUDIES[state.selectedCaseIdx];
-        
-        html = `
-          <div class="space-y-8 fade-in">
-            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-5">
-              <div class="space-y-1">
-                <h2 class="text-2xl font-bold text-slate-900 flex items-center gap-3 font-display">
-                  <i data-lucide="award" class="w-6 h-6 text-indigo-600"></i>
-                  Autopsy Diagnosis Results
-                </h2>
-                <p class="text-slate-500 text-xs font-medium">
-                  Reviewing diagnostic precision against the Code of Ethics criteria.
-                </p>
-              </div>
-
-              <div class="flex gap-4">
-                <div class="bg-slate-50 border border-slate-150 px-5 py-2.5 rounded-2xl text-center shadow-sm">
-                  <span class="block text-[8px] text-slate-400 uppercase tracking-wider font-mono">Phase 1 Score</span>
-                  <span class="text-lg font-black font-mono text-emerald-600">${state.autopsyScore} <span class="text-[10px] text-slate-400 font-normal">/ 90</span></span>
-                </div>
-                <div class="bg-slate-50 border border-slate-150 px-5 py-2.5 rounded-2xl text-center shadow-sm">
-                  <span class="block text-[8px] text-slate-400 uppercase tracking-wider font-mono">Decoy Mistakes</span>
-                  <span class="text-lg font-black font-mono ${state.autopsyMistakes > 0 ? 'text-rose-500' : 'text-slate-800'}">${state.autopsyMistakes}</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- Diagnostics log item list -->
-            <div class="space-y-4">
-              <h3 class="text-xs font-bold text-slate-400 uppercase tracking-widest font-mono">✦ Forensic Diagnosis Logs</h3>
-              
-              <div class="space-y-4">
-                ${state.shuffledAutopsyCards.map((card, idx) => {
-                  const isSelected = state.autopsySelections.includes(idx);
-                  const isCorrect = (card.type === 'VIOLATION' && isSelected) || (card.type === 'DISTRACTOR' && !isSelected);
-                  
-                  return `
-                    <div class="p-6 border rounded-2xl flex flex-col md:flex-row items-start justify-between gap-6 transition-all duration-150 ${
-                      isCorrect 
-                        ? 'border-emerald-100 bg-emerald-50/20' 
-                        : 'border-rose-100 bg-rose-50/20'
-                    }">
-                      <div class="space-y-3.5 max-w-3xl">
-                        <!-- Flag indicator badge -->
-                        <div class="flex flex-wrap gap-2 items-center">
-                          <span class="flex items-center gap-1.5 text-[9px] uppercase font-bold px-2.5 py-1 rounded-full font-mono ${
-                            isCorrect 
-                              ? 'bg-emerald-100 text-emerald-800 border border-emerald-250' 
-                              : 'bg-rose-100 text-rose-800 border border-rose-250'
-                          }">
-                            <i data-lucide="${isCorrect ? 'check-circle' : 'x-circle'}" class="w-3.5 h-3.5"></i>
-                            ${isCorrect ? 'Accurate Diagnostic' : 'Diagnostic Error'}
-                          </span>
-
-                          <span class="inline-block text-[9px] uppercase tracking-wider bg-slate-100 border border-slate-200 px-2.5 py-1 rounded-full text-slate-600 font-mono font-bold">
-                            ACTUAL: ${card.type}
-                          </span>
-
-                          ${card.tenet ? `
-                            <span class="inline-block text-[9px] uppercase tracking-wider bg-indigo-55 text-indigo-750 border border-indigo-150 px-2.5 py-1 rounded-full text-indigo-700 font-mono font-bold">
-                              CODE: ${card.tenet}
-                            </span>
-                          ` : ''}
-                        </div>
-
-                        <p class="text-xs text-slate-800 font-bold leading-relaxed">
-                          ${card.text}
-                        </p>
-
-                        <p class="text-[11px] text-slate-500 font-medium font-mono leading-normal pl-3 border-l-2 border-slate-300">
-                          <span class="text-slate-700 font-bold uppercase block text-[9px] tracking-wide mb-1 font-sans">Verification Rationale:</span>
-                          ${card.reason}
-                        </p>
-                      </div>
-
-                      <div class="flex items-center gap-2 font-bold select-none shrink-0 self-start md:self-center">
-                        <span class="text-xs font-mono uppercase text-slate-400">Earned:</span>
-                        <span class="text-base font-mono font-bold ${isCorrect ? 'text-emerald-600' : 'text-slate-400'}">
-                          ${isCorrect ? '+15' : '0'} <span class="text-[10px] text-slate-400 uppercase font-medium">pts</span>
-                        </span>
-                      </div>
-                    </div>
-                  `;
-                }).join('')}
-              </div>
-            </div>
-
-            <!-- Proceed remediation -->
-            <div class="pt-6 border-t border-slate-100 flex justify-between items-center flex-wrap gap-4">
-              <p class="text-[11px] text-slate-500 max-w-md font-mono">
-                Now that you have isolated the ethical threats from normal custom inputs, you must re-engineer the system to fix the vulnerabilities.
-              </p>
-              
-              <button
-                type="button"
-                onclick="beginFixModule()"
-                class="flex items-center gap-2 px-8 py-4 bg-amber-500 hover:bg-amber-600 text-[#2c1d0f] font-bold rounded-2xl uppercase tracking-wider text-xs transition duration-150 btn-active shadow-sm shadow-amber-200"
-              >
-                Deconstruct & Fix Codebase Violations
-                <i data-lucide="arrow-right" class="w-4 h-4 stroke-[3px]"></i>
-              </button>
-            </div>
-          </div>
-        `;
-      }
-
-      // Screen 5: Fix Remediations
-      else if (state.screen === 'fixes') {
-        const study = CASE_STUDIES[state.selectedCaseIdx];
-        const activeFix = study.fixes[state.currentFixIdx];
-        const originalViolation = study.autopsy[activeFix.violationIdx];
-        const hasSelected = state.fixSelections[state.currentFixIdx] !== undefined;
-        const selectedChoiceIdx = state.fixSelections[state.currentFixIdx];
-        
-        let submittable = hasSelected;
-
-        html = `
-          <div class="space-y-8 fade-in">
-            <div class="space-y-1">
-              <div class="flex items-center justify-between flex-wrap gap-2 text-slate-500 text-xs font-mono">
-                <span>REMEDIATION QUEUE: STEP ${state.currentFixIdx + 1} OF ${study.fixes.length}</span>
-                <span class="bg-slate-100 border border-slate-200 text-[10px] text-slate-700 px-2.5 py-1 rounded-full font-bold uppercase tracking-wider">
-                  ${study.badge}
-                </span>
-              </div>
-              <h2 class="text-2xl font-bold text-slate-900 font-display uppercase tracking-tight">re-engineer ethical breaches</h2>
-            </div>
-
-            <!-- Focus Breach Module Panel -->
-            <div class="p-6 bg-amber-50/40 border border-amber-100 rounded-2xl space-y-4">
-              <div class="flex items-center gap-2">
-                <span class="flex items-center gap-1 text-[8px] bg-amber-100 text-amber-800 border border-amber-250 px-2.5 py-1 rounded-full font-mono font-black uppercase tracking-widest">
-                  <i data-lucide="alert-triangle" class="w-3 h-3"></i> Identified Vulnerability
-                </span>
-                <span class="text-[9px] tracking-wider text-indigo-700 font-mono font-bold">Standard Reference: ${originalViolation.tenet}</span>
-              </div>
-              
-              <p class="text-sm text-slate-800 leading-relaxed font-bold">
-                "${originalViolation.text}"
-              </p>
-            </div>
-
-            <!-- Fix Options Selector Grid -->
-            <div class="space-y-4">
-              <h3 class="text-xs font-bold text-slate-400 uppercase tracking-widest font-mono">✦ Select Resolution Architecture</h3>
-              
-              <div class="grid grid-cols-1 gap-4">
-                ${activeFix.options.map((option, choiceIdx) => {
-                  const isChoiceSelected = selectedChoiceIdx === choiceIdx;
-                  return `
-                    <button
-                      type="button"
-                      onclick="selectFixOption(${choiceIdx}, ${option.pts})"
-                      class="relative text-left p-6 border rounded-2xl transition-all duration-155 cursor-pointer flex flex-col justify-between h-full group ${
-                        isChoiceSelected
-                          ? 'border-indigo-500 bg-indigo-50/10 shadow hover:shadow-md ring-1 ring-indigo-500/10'
-                          : 'border-slate-200 bg-white hover:border-slate-300 hover:shadow shadow-slate-100/30'
-                      }"
-                    >
-                      <div class="space-y-3">
-                        <div class="flex items-start gap-4">
-                          <div
-                            class="w-5 h-5 rounded-full flex items-center justify-center border-2 transition-colors mt-1 shrink-0 ${
-                              isChoiceSelected
-                                ? 'border-indigo-600 bg-indigo-600 text-white'
-                                : 'border-slate-300 bg-white group-hover:border-slate-400'
-                            }"
-                          >
-                            ${isChoiceSelected ? '<i data-lucide="check" class="w-3.5 h-3.5 stroke-[4px]"></i>' : ''}
-                          </div>
-
-                          <div class="space-y-1">
-                            <p class="text-sm text-slate-800 leading-relaxed font-bold">
-                              ${option.text}
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-
-                      ${isChoiceSelected ? `
-                        <div class="mt-4 pt-4 border-t border-indigo-100 space-y-3.5 fade-in">
-                          <div class="flex items-center justify-between flex-wrap gap-2">
-                            <span class="flex items-center gap-1.5 text-[9px] uppercase tracking-wider font-bold ${
-                              option.type === 'BEST' 
-                                ? 'text-emerald-700 font-black' 
-                                : option.type === 'PARTIAL' 
-                                  ? 'text-amber-700 font-bold' 
-                                  : 'text-rose-700 font-bold'
-                            }">
-                              <i data-lucide="${
-                                option.type === 'BEST' 
-                                  ? 'shield-check' 
-                                  : option.type === 'PARTIAL' 
-                                    ? 'alert-circle' 
-                                    : 'x-circle'
-                              }" class="w-4 h-4"></i>
-                              RESOLUTION TYPE: ${option.type}
-                            </span>
-                            <span class="text-xs font-mono font-bold ${
-                              option.pts > 0 ? 'text-emerald-600' : 'text-slate-400'
-                            }">
-                              +${option.pts} pts awarded
-                            </span>
-                          </div>
-
-                          <p class="text-[11px] text-slate-500 font-mono leading-normal pl-3 border-l-2 border-indigo-200">
-                            <span class="text-slate-700 font-bold uppercase block text-[8px] tracking-wide mb-1 font-sans">Engineering Rationale:</span>
-                            ${option.reason}
-                          </p>
-                        </div>
-                      ` : ''}
-                    </button>
-                  `;
-                }).join('')}
-              </div>
-            </div>
-
-            <!-- Control actions footer -->
-            <div class="pt-5 border-t border-slate-150 flex justify-end">
-              <button
-                type="button"
-                onclick="nextFixStep()"
-                ${!submittable ? 'disabled' : ''}
-                class="w-full sm:w-auto px-8 py-4 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-2xl uppercase tracking-wider text-xs shadow transition-all duration-150 btn-active disabled:bg-slate-100 disabled:text-slate-450 disabled:cursor-not-allowed"
-              >
-                ${state.currentFixIdx < study.fixes.length - 1 ? 'Confirm & Next Breach' : 'Generate Inspection Certificate'}
-              </button>
-            </div>
-          </div>
-        `;
-      }
-
-      // Screen 6: Final Autopsy Certification
-      else if (state.screen === 'final_report') {
-        const study = CASE_STUDIES[state.selectedCaseIdx];
-        
-        // Define Rank threshold and details
-        let rankName = 'Junior Compliance Trainee';
-        let rankColor = 'text-amber-700 border-amber-200 bg-amber-50/40';
-        let rankDesc = 'Requires deeper grounding in the ethical responsibilities of codebase deployment patterns. Review standards and retry.';
-
-        if (state.runningScore >= 160) {
-          rankName = 'Elite Algorithmic Ethicist (S-Rank)';
-          rankColor = 'text-emerald-700 border-emerald-250 bg-emerald-50/30';
-          rankDesc = 'Outstanding. You have demonstrated mastery of public-interest technology and completed pristine remediation of algorithmic breaches.';
-        } else if (state.runningScore >= 130) {
-          rankName = 'Senior Forensics Investigator (A-Rank)';
-          rankColor = 'text-indigo-700 border-indigo-200 bg-indigo-50/30';
-          rankDesc = 'Excellent precision. Successfully audited and resolved high-priority concerns to guard user self-care and resource standards.';
-        } else if (state.runningScore >= 105) {
-          rankName = 'Certified Ethics Auditor (B-Rank)';
-          rankColor = 'text-sky-700 border-sky-250 bg-sky-50/30';
-          rankDesc = 'Meets standard professional testing competencies. Some remediating choices left slight technical risk exposure.';
-        }
-
-        html = `
-          <!-- Printable Forensic Container Block -->
-          <div class="space-y-8 fade-in">
-            
-            <div class="bg-white border-8 border-double border-slate-200 rounded-3xl p-6 md:p-12 space-y-8 relative overflow-hidden print:bg-white print:text-black print:shadow-none print:border-black shadow-lg" id="printable-certificate">
-              <!-- Retro Watermark Logo -->
-              <div class="absolute inset-0 opacity-[0.02] pointer-events-none flex items-center justify-center select-none">
-                <span class="text-7xl md:text-8xl font-black transform scale-[2] rotate-[22deg]">SECURE BY DESIGN</span>
-              </div>
-
-              <!-- Certificate Header -->
-              <div class="text-center space-y-2 relative z-10">
-                <div class="inline-flex items-center justify-center p-4 bg-indigo-50 text-indigo-700 border border-indigo-100 rounded-full mb-2 print:border-black print:text-black">
-                  <i data-lucide="shield-check" class="w-10 h-10 stroke-[2]"></i>
-                </div>
-                <h2 class="text-2xl md:text-3.5xl font-extrabold tracking-tight uppercase font-display text-slate-900 print:text-black leading-tight">
-                  Algorithmic Integrity Certification
-                </h2>
-                <div class="h-1.5 w-32 bg-indigo-600 mx-auto rounded-full print:bg-black"></div>
-                <p class="text-[10px] uppercase font-mono tracking-widest text-slate-500 print:text-black font-bold mt-2">
-                  Pre-Launch Codebase Forensic Compliance Registry
-                </p>
-              </div>
-
-              <!-- Attestation Text with Dynamic Subject name -->
-              <div class="max-w-xl mx-auto text-center space-y-4 relative z-10 text-slate-700 print:text-black font-semibold leading-relaxed">
-                <p class="text-sm">
-                  This document officially attests that the application system code known as 
-                  <strong class="text-indigo-700 bg-indigo-50 px-3 py-1 rounded text-base border border-indigo-150 print:text-black print:bg-white font-display uppercase font-bold inline-block mx-1">
-                    ${study.name}
-                  </strong> 
-                  has undergone a comprehensive forensic diagnosis and remediation loop backplane.
-                </p>
-                <p class="text-xs text-slate-500 print:text-black text-center max-w-sm mx-auto font-mono">
-                  Audit evaluated under strict conformance metrics corresponding to the standards of 
-                  <strong>${study.badge}</strong>.
-                </p>
-              </div>
-
-              <!-- Certificate Specs Box -->
-              <div class="max-w-2xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-6 relative z-10 py-2">
-                <!-- Score results specs -->
-                <div class="p-6 bg-slate-50 border border-slate-150 rounded-2xl flex items-center justify-between print:bg-white print:border-black">
-                  <div class="space-y-1">
-                    <span class="block text-[8px] text-slate-400 uppercase tracking-wider font-mono">Fidelity Audit Score</span>
-                    <span class="text-2.5xl font-black font-mono text-emerald-600 print:text-black leading-tight">
-                      ${state.runningScore} <span class="text-xs text-slate-450 font-normal uppercase">pts</span>
-                    </span>
-                  </div>
-                  <i data-lucide="award" class="w-8 h-8 text-emerald-600 print:text-black"></i>
-                </div>
-
-                <!-- Forensic Rank Award -->
-                <div class="p-6 bg-slate-50 border border-slate-150 rounded-2xl flex items-center justify-between print:bg-white print:border-black">
-                  <div class="space-y-1">
-                    <span class="block text-[8px] text-slate-400 uppercase tracking-wider font-mono">Compliance Rank</span>
-                    <span class="text-sm font-bold font-display text-slate-850 print:text-black leading-tight uppercase block">
-                      ${rankName.split('(')[0]}
-                    </span>
-                    <span class="text-[10px] font-bold font-mono text-indigo-700 print:text-black inline-block">
-                      ${rankName.includes('(') ? '(' + rankName.split('(')[1] : ''}
-                    </span>
-                  </div>
-                  <i data-lucide="shield" class="w-8 h-8 text-indigo-600 print:text-black"></i>
-                </div>
-              </div>
-
-              <!-- Attestation details block -->
-              <div class="max-w-2xl mx-auto p-5 rounded-2xl border ${rankColor} text-center space-y-1 relative z-10">
-                <p class="text-xs leading-relaxed font-semibold">
-                  ${rankDesc}
-                </p>
-              </div>
-
-              <!-- Signature lines grid (Printable beauty) -->
-              <div class="border-t border-slate-100 pt-8 mt-4 grid grid-cols-1 sm:grid-cols-2 gap-8 max-w-xl mx-auto relative z-10 text-center font-mono text-[10px] text-slate-400 print:border-black print:text-black font-bold">
-                <div class="space-y-3">
-                  <div class="h-6 flex items-end justify-center">
-                    <span class="font-display italic text-slate-600 text-xs tracking-wider select-none font-semibold print:text-black">
-                      Forensic Lab Operator
-                    </span>
-                  </div>
-                  <div class="border-t border-slate-200 mx-6 print:border-black"></div>
-                  <p class="uppercase tracking-wider">AUTHORIZED AUDITOR SIGNATURE</p>
-                </div>
-
-                <div class="space-y-3">
-                  <div class="h-6 flex items-end justify-center font-black text-emerald-600 tracking-wide font-extrabold print:text-black">
-                    COMPLIANT SECURE DESIGN
-                  </div>
-                  <div class="border-t border-slate-200 mx-6 print:border-black"></div>
-                  <p class="uppercase tracking-wider">VERIFICATION CERTIFICATION SEAL</p>
-                </div>
-              </div>
-
-            </div>
-
-            <!-- Action panel with Print & Restart, completely hidden from media printing -->
-            <div class="pt-6 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4 print:hidden">
-              <p class="text-xs text-slate-450 font-mono">
-                Audit complete. Keep this record of your ethical investigation, or audit another production system.
-              </p>
-
-              <div class="flex flex-wrap gap-3 w-full sm:w-auto">
-                <button
-                  type="button"
-                  onclick="window.print()"
-                  class="flex items-center justify-center gap-2 px-6 py-4 bg-slate-100 hover:bg-slate-200 text-slate-700 hover:text-slate-800 font-bold rounded-2xl uppercase tracking-wider text-xs transition duration-150 btn-active w-full sm:w-auto cursor-pointer border border-slate-200 shadow-sm"
-                >
-                  <i data-lucide="printer" class="w-4 h-4"></i>
-                  Print Compliance Certificate
-                </button>
-
-                <button
-                  type="button"
-                  onclick="restartAudit()"
-                  class="flex items-center justify-center gap-2 px-8 py-4 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-2xl uppercase tracking-wider text-xs shadow transition-all duration-150 btn-active w-full sm:w-auto cursor-pointer"
-                >
-                  <i data-lucide="refresh-cw" class="w-4 h-4 text-white stroke-[3px]"></i>
-                  Audit Another System
-                </button>
-              </div>
-            </div>
-
-          </div>
-        `;
-      }
-
-      // Render actual html content
-      container.innerHTML = html;
-
-      // Swap plain Lucide tags with clean responsive icons
-      lucide.createIcons();
+      draw();
     }
+  };
+}
 
-    // === START APPS ===
-    document.addEventListener('DOMContentLoaded', () => {
-      renderApp();
-    });
-  </script>
+function boot() {
+  ST = (() => { try { return JSON.parse(localStorage.getItem(LAB.key)) || null; } catch (e) { return null; } })() || { cur: MODULES[0].id, done: {}, data: {} };
+  document.body.insertAdjacentHTML('afterbegin', `<a class="skip" href="#main">Skip to the lab</a>
+  <nav aria-label="Lab sections">
+    <div class="brand"><span class="tile big" style="--g:${LAB.g}" aria-hidden="true"><span class="emo">${LAB.emo}</span></span><b>${LAB.name}</b></div>
+    <p class="story">${LAB.story}</p>
+    <ol class="mods" id="mods"></ol>
+    <div class="navfoot">
+      <a href="https://jjirik77.github.io/#disc/d-stem">← Teaching Library</a>
+      ${LAB.sources ? '<button class="linkbtn" id="srcBtn" type="button">Sources and accuracy</button>' : ''}
+      <button class="linkbtn" id="resetAll" type="button">Start over</button>
+      <p>${LAB.note ? LAB.note + ' ' : ''}Education Pathway National Center (EPNC) · CC BY-NC-SA 4.0</p></div>
+  </nav>
+  ${LAB.sources ? `<dialog class="src" id="srcDlg" aria-labelledby="srcTitle"><div class="sh"><b id="srcTitle">Sources and accuracy</b><button class="ib" id="srcClose" aria-label="Close">✕</button></div><div class="sb">${LAB.sources}</div></dialog>` : ''}`);
+  document.addEventListener('keydown', e => { if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName) || !KEY) return; KEY(e); });
+  document.getElementById('mods').addEventListener('click', e => { const a = e.target.closest('[data-go]'); if (!a) return; e.preventDefault(); show(a.dataset.go, true); });
+  document.getElementById('resetAll').onclick = () => { if (confirm('Start over? This clears your progress in this browser.')) { ST = { cur: MODULES[0].id, done: {}, data: {} }; save(); show(MODULES[0].id, true); } };
+  if (LAB.sources) {
+    const d = document.getElementById('srcDlg');
+    document.getElementById('srcBtn').onclick = () => d.showModal();
+    document.getElementById('srcClose').onclick = () => d.close();
+  }
+  window.addEventListener('hashchange', () => { const id = location.hash.slice(1); if (id && id !== ST.cur && MODULES.some(m => m.id === id)) show(id, true); });
+  const h = location.hash.slice(1);
+  show(MODULES.some(m => m.id === h) ? h : ST.cur);
+}
+
+// title: Ethical Autopsy: audit tech products with a code of ethics
+LAB = {
+  key: 'ring-autopsy-v2', name: 'Ethical Autopsy', emo: '🩺', g: '#be185d',
+  story: 'You join the <b>Ethics Review Board</b> at a student tech fair. You audit four apps, flag what breaks a code of ethics, and choose the best fixes.',
+  note: 'The products are fictional; the cases are real.',
+  sources: `<p>Principles come from the ACM Code of Ethics and Professional Conduct (2018). Titles of principles 2.5 and 2.9 are shortened here; read the full code for exact wording. Cases were checked as of mid-2026.</p>
+    <p><b>Codes of ethics</b></p><ul>
+    <li>Association for Computing Machinery (ACM), <i>ACM Code of Ethics and Professional Conduct</i> (2018): principles 1.2, 1.3, 1.4, 1.6, 2.5 and 2.9 are used in this lab.</li>
+    <li>IEEE Code of Ethics (current version, 2020) is another widely used engineering code. This lab does not quote its numbered clauses.</li></ul>
+    <p><b>Real cases</b></p><ul>
+    <li>U.S. Federal Trade Commission (FTC), action against Edmodo (May 2023), under the Children's Online Privacy Protection Act (COPPA).</li>
+    <li>FTC, action against Retina-X Studios (October 2019), its first case against makers of phone-monitoring ("stalking") apps.</li>
+    <li>Reuters (October 2018), report on Amazon's experimental recruiting tool.</li>
+    <li>New York City Local Law 144 (enforced from July 2023): bias audits and notices for automated employment decision tools.</li>
+    <li>U.S. law: 42 U.S.C. § 2000e-2(l) (Title VII) bars adjusting employment test scores or cutoffs by race, color, religion, sex or national origin.</li>
+    <li>The Wall Street Journal, "The Facebook Files" (September 2021), and the company's published response.</li></ul>`
+};
+
+/* ===== shared data ===== */
+const ACM = {
+  '1.2': ['Avoid harm', 'Do not build things that hurt people\'s health or well-being.'],
+  '1.3': ['Be honest and trustworthy', 'Tell the truth about what a system does and its limits.'],
+  '1.4': ['Be fair and do not discriminate', 'Do not build systems that treat groups of people unfairly.'],
+  '1.6': ['Respect privacy', 'Collect only the data you need. Use it only as people agreed.'],
+  '2.5': ['Evaluate systems and their risks', 'Test systems for risks and report what you find.'],
+  '2.9': ['Build secure systems', 'Protect systems and data from misuse and attack.'],
+};
+const AK = Object.keys(ACM);
+const KW = { '1.2': 'Harm', '1.3': 'Honesty', '1.4': 'Fairness', '1.6': 'Privacy', '2.5': 'Risk checks', '2.9': 'Security' };
+const ashort = k => `${k} ${ACM[k][0]}`;
+
+/* Products. F: features [text, principle or null, alt principles, reason]. X: fixes for the 4 violations (F[0..3]), each [best, partial, weak] = [text, why]. */
+const PR = [
+  { id: 'snap', emo: '📚', n: 'SnapGrade', brief: 'SnapGrade helps high school students build study habits. It tracks study time and quiz scores.',
+    F: [
+      ['Your streak drops to zero if you miss one day. At 11 PM it sends "Don\'t lose your 40-day streak!"', '1.2', [], 'All-or-nothing pressure and late-night alerts cut into sleep and add stress.'],
+      ['Notifications tell your friends how your study time ranks against theirs. You were never asked.', '1.6', [], 'Your study data is shared with others without your agreement.'],
+      ['The app store page says "We never share your data." SnapGrade sells study data to tutoring companies.', '1.3', ['1.6'], 'The public claim is false. Selling the data is also a privacy problem.'],
+      ['To log in, it asks for full read and write access to your school email and files. It only needs your name and email.', '2.9', ['1.6'], 'Extra access means a bug or breach could expose everything. Ask for the least access needed.'],
+      ['A reminder at 7 PM if you have not studied. You can change the time or turn it off.', null, [], 'A reminder you control, at a reasonable hour, respects your choices.'],
+      ['Scores are stored encrypted. You can download or delete your data at any time.', null, [], 'Encryption and user control are good practice.'],
+    ],
+    X: [
+      [['Replace the daily streak with a weekly goal, like 5 days out of 7. Turn on quiet hours after 9 PM by default.', 'It removes the all-or-nothing pressure and the late alerts.'],
+       ['Give one "streak freeze" each week, but keep the 11 PM alerts.', 'It softens the reset, but the late-night pressure stays.'],
+       ['Add a pop-up that says "Remember to take breaks."', 'A warning does not change the design that causes the harm.']],
+      [['Turn off friend rankings by default. Show only your own progress unless you choose to share.', 'Sharing now happens only with your agreement.'],
+       ['Add a setting to opt out of friend rankings, left on by default.', 'It helps, but most people never change defaults.'],
+       ['Send the ranking at 9 PM instead of 11 PM.', 'A new time does not fix sharing without consent.']],
+      [['Stop selling study data, so "We never share your data" is true.', 'The claim and the practice now match.'],
+       ['Keep selling, but ask a plain yes or no question at sign-up and update the store page.', 'Now it is honest, but selling teen study data is still risky.'],
+       ['Add a sentence about data sales to page 15 of the terms of service.', 'Hiding it in long terms does not make the public claim true.']],
+      [['Ask only for name and email at login. Ask for file access later, only if a feature needs it.', 'Least access: there is less to lose if something goes wrong.'],
+       ['Keep full access, but promise in the app that it never reads your files.', 'A promise does not limit what an attacker could reach.'],
+       ['Offer a guest mode with no backups as the only other choice.', 'It punishes students for protecting themselves.']],
+    ],
+    real: { t: 'Edmodo (FTC, 2023)', facts: ['Edmodo was a learning platform used by many schools.', 'In 2023 the U.S. Federal Trade Commission (FTC) said Edmodo collected personal data from children under 13 without the parent consent the law (COPPA) requires, and used it for advertising.', 'The FTC order bars Edmodo from making students hand over more personal data than an activity needs.'],
+      q: 'Which lab fix is closest to what the FTC order requires?', o: ['Ask only for the data a feature needs', 'Add a pop-up about taking breaks', 'Move the ranking alert to 9 PM'], a: 0, why: 'The order limits data collection to what an activity needs, the same idea as least access.' } },
+  { id: 'safe', emo: '🛡️', n: 'SafeKid Pro', brief: 'SafeKid Pro lets parents see their 15-year-old\'s location and get alerts about risky messages. Its ads say "privacy first."',
+    F: [
+      ['Location history is sent to advertising partners, while the app\'s ads say "privacy first."', '1.3', ['1.6'], 'The marketing claim is false, and families never agreed to ad sharing.'],
+      ['Messages with words like "steal," "copy," or "depressed" trigger parent alerts. No one measured how often alerts are wrong.', '2.5', ['1.2'], 'Untested alerts misfire: "copy the notes" causes panic, and a teen reaching out for help may be punished.'],
+      ['Every flagged message is kept on company servers for 3 years. Families are not told.', '1.6', ['2.9'], 'Keeping private messages that long, without notice, goes far beyond what safety needs.'],
+      ['Location data sits in a cloud database that has no password.', '2.9', [], 'Anyone who finds the database could track a teen. That is a basic security failure.'],
+      ['Parents can set screen-time schedules. The teen sees the schedule on their own phone.', null, [], 'Limits the teen can see are open, not secret.'],
+      ['The teen gets a notice that monitoring is on, with a list of what parents can see.', null, [], 'Telling the person being monitored is honest and respectful.'],
+    ],
+    X: [
+      [['Remove the advertising code. Send location only to the parent\'s account, so "privacy first" is true.', 'The claim and the practice now match.'],
+       ['Add an ad-sharing switch, off by default, and update the ads.', 'Honest and opt-in, but a safety app could still sell a teen\'s location.'],
+       ['Add a line in the dashboard saying location supports "personalized ads."', 'Telling people later does not fix a false claim.']],
+      [['Test the alert list for false alarms. Keep only serious warning signs, like self-harm or threats, and show parents how accurate alerts are.', 'It measures the risk and narrows alerts to real danger.'],
+       ['Let parents write their own word list, starting empty.', 'It gives control, but untested lists will still misfire.'],
+       ['Add more words to catch all slang.', 'More words means more false alarms, not fewer.']],
+      [['Delete flagged messages after 7 days and tell families exactly what is kept.', 'It keeps only what safety needs, and it is open about it.'],
+       ['Keep them for 90 days, encrypted, and add a notice.', 'Shorter and safer, but still longer than needed.'],
+       ['Use stronger encryption but keep the 3-year limit.', 'Encryption helps security, but the privacy problem is keeping so much for so long.']],
+      [['Lock the database with strong access controls and encryption. Hire an outside tester to check it.', 'It fixes the hole and checks for others.'],
+       ['Add one shared password for all staff.', 'Better than nothing, but one shared password is easy to leak.'],
+       ['Move the database to a web address nobody knows.', 'Hiding is not security. Scanners find open databases.']],
+    ],
+    real: { t: 'Retina-X (FTC, 2019)', facts: ['Retina-X sold phone-monitoring apps marketed to parents and employers.', 'The FTC said the company did not take reasonable steps to protect the data it collected, and a hacker got into it.', 'The FTC also said the apps required buyers to weaken the phone\'s built-in security to install them.'],
+      q: 'Which SafeKid problem does this case most resemble?', o: ['Screen-time schedules the teen can see', 'Location data in a database with no password', 'The monitoring notice for the teen'], a: 1, why: 'Both are about failing to protect sensitive data collected about people, often teens.' } },
+  { id: 'hire', emo: '🧑‍💼', n: 'HireFirst AI', brief: 'HireFirst AI scores and ranks applications for part-time jobs at a large store chain. Many applicants are teens looking for a first job.',
+    F: [
+      ['It learned from 10 years of past hires, most of them men. It scores lower when an application says "women\'s soccer captain."', '1.4', [], 'The model copied an old pattern and treats women unfairly.'],
+      ['No one has checked whether scores differ by sex, race or age.', '2.5', ['1.4'], 'Without testing, unfair results stay hidden.'],
+      ['Anyone with a 6-month gap in school or work is rejected automatically.', '1.2', ['1.4'], 'Gaps happen for illness, caregiving or military service. Automatic rejection harms those people.'],
+      ['Applicants are not told an AI screened them, and there is no way to ask a person to review.', '1.3', [], 'People cannot question a decision they do not know about. The code asks for transparency.'],
+      ['It sends a message confirming that each application was received.', null, [], 'A receipt is simple, honest communication.'],
+      ['Applications are encrypted and deleted after one year, unless the person asks to stay in the pool.', null, [], 'Limited storage with a choice respects privacy.'],
+    ],
+    X: [
+      [['Audit results for unfair gaps between groups. Remove features that stand in for sex, like club names. Retrain and test again.', 'It removes the cause. U.S. law bars adjusting hiring scores by race or sex, so fixing the inputs is the lawful route.'],
+       ['Have a person review the lowest-scoring 20%.', 'It catches some errors but leaves the biased scores in place.'],
+       ['Add more years of the same past hiring data.', 'More of the same data teaches the same bias.']],
+      [['Hire an independent auditor to test for bias before use and every year. Publish a summary.', 'Outside, repeated testing finds problems the builders miss.'],
+       ['Have the in-house team spot-check some scores.', 'A start, but builders checking their own work can miss problems.'],
+       ['Publish a diagram of how the model is built.', 'A diagram does not show whether results are fair.']],
+      [['Stop auto-rejecting gaps. Let applicants explain a gap, and have a person review.', 'No one is rejected for a gap without a human look.'],
+       ['Skip auto-rejection only for medical and military gaps.', 'It helps some, but caregivers and others are still rejected.'],
+       ['Raise the cutoff from 6 to 12 months.', 'The same harm happens, just to fewer people.']],
+      [['Tell applicants before screening that AI is used and what it looks at. Offer a human review.', 'People know, and they can ask for a second look.'],
+       ['Add a footer line: "We use automated tools."', 'Honest but vague, and there is still no way to appeal.'],
+       ['Mention automation on the company\'s About page.', 'Applicants will not see it, and nothing changes for them.']],
+    ],
+    real: { t: 'Amazon\'s recruiting tool (2018) and New York City Local Law 144', facts: ['In 2018, Reuters reported that Amazon had built an experimental tool to rate job applicants.', 'Trained mostly on resumes from men, it marked down resumes that included the word "women\'s." Amazon dropped the project and said its recruiters never used the tool to evaluate candidates.', 'Since July 2023, New York City has required employers that use automated hiring tools to get an independent bias audit each year, publish a summary, and notify candidates.'],
+      q: 'Which HireFirst fix lines up with New York City\'s law?', o: ['Publish a diagram of the model', 'An independent bias audit each year, with a public summary', 'Add more past hiring data'], a: 1, why: 'The law requires an independent bias audit within a year before use and a public summary of the results.' } },
+  { id: 'insta', emo: '📱', n: 'InstaLike', brief: 'InstaLike is a social app for ages 13 and up. An AI picks what appears in your feed.',
+    F: [
+      ['The front camera guesses your mood. When you look sad, the feed shows more intense posts to keep you scrolling.', '1.2', [], 'It targets people when they are most vulnerable, to boost time in the app.'],
+      ['Mood tracking is switched on by one sentence in a 42-page terms of service. There is no separate yes or no.', '1.6', [], 'Face and mood data are sensitive. Consent buried in long terms is not real agreement.'],
+      ['The company\'s own study found that comparison features made some teens feel worse. It kept the study secret and kept the features.', '2.5', ['1.2', '1.3'], 'The code asks professionals to report the risks they find, not hide them.'],
+      ['"You\'re losing followers!" alerts use made-up numbers to pull you back into the app.', '1.3', [], 'Fake numbers are dishonest and manipulate users.'],
+      ['A report button lets you flag spam accounts for review.', null, [], 'Reporting tools help keep users safe.'],
+      ['Ads are labeled "Sponsored" and are based on accounts you follow.', null, [], 'Clearly labeled ads based on your own follows are honest.'],
+    ],
+    X: [
+      [['Remove camera mood tracking. Base the feed on topics you choose.', 'It removes the feature that targets sad users.'],
+       ['Add a switch to turn mood tracking off, but leave it on by default.', 'Defaults matter. Most teens would never find the switch.'],
+       ['Suggest "take a break" after 30 minutes of sad faces.', 'It still reads faces and still targets sad users.']],
+      [['Ask a separate, plain yes or no question before collecting any face or mood data, with "no" as the default.', 'Now agreement is real and easy to refuse.'],
+       ['Move the sentence into its own section of the privacy policy.', 'Easier to find, but still not a real choice.'],
+       ['Rewrite the 42 pages in clearer language.', 'Clearer terms help, but consent is still buried.']],
+      [['Publish the study, redesign the comparison features, and keep testing their effect on teens.', 'It reports the risk and acts on it.'],
+       ['Share the study only with an internal advisory board.', 'The team learns, but users, parents and researchers do not.'],
+       ['Stop doing studies so there is nothing to hide.', 'Not looking for harm does not remove the harm.']],
+      [['Remove the fake alerts. Every count the app shows must be real.', 'Honest numbers, no manipulation.'],
+       ['Let users turn off "losing followers" alerts.', 'It helps people who find the setting, but the numbers are still fake.'],
+       ['Show vague counts like "several people" instead of numbers.', 'Still misleading, just harder to check.']],
+    ],
+    real: { t: 'The Facebook Files (2021)', facts: ['In 2021, The Wall Street Journal published reports based on internal company documents.', 'The documents included Instagram\'s own research. Some of it found that the app made body-image issues worse for some teen girls.', 'A former employee who shared the documents testified to the U.S. Senate. The company said the reports mischaracterized its research. (InstaLike\'s camera mood feature is invented for this lab.)'],
+      q: 'Which InstaLike feature does this case most resemble?', o: ['The report button for spam', 'The secret internal study about teens', 'The "Sponsored" ad labels'], a: 1, why: 'Both involve internal research about harm to teens and the question of whether to share it.' } },
+];
+const RATE = [['Best', 'ok', '✓'], ['Partial', 'mid', '◐'], ['Weak', 'no', '✗']];
+
+/* seeded shuffle: same order every visit, but the best answer is not always first */
+function shuf(arr, seedStr) {
+  let h = 0; for (const ch of seedStr) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) { h = (h * 1103515245 + 12345) >>> 0; const j = h % (i + 1); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+const flagged = API_ => (API_.data('flags') || {});
+const doneProd = API_ => PR.filter(p => (flagged(API_)[p.id] || {}).ok);
+
+function prodSeg(API, el, cur, needFlag) {
+  const ok = doneProd(API).map(p => p.id);
+  el.innerHTML = PR.map(p => { const dis = needFlag && !ok.includes(p.id);
+    return `<button type="button" role="radio" data-p="${p.id}" aria-checked="${cur === p.id}" ${dis ? 'disabled' : ''}>${p.emo} ${p.n}${dis ? '<span class="vh"> (flag it first)</span>' : ''}</button>`; }).join('');
+}
+
+/* ===== 1. The code ===== */
+MODULES.push({
+  id: 'm1', emo: '📜', g: '#be185d', title: 'The code', concept: 'ACM Code of Ethics',
+  heading: 'A code of ethics: six principles you will use',
+  memo: ['NK', 'Dr. Nkemelu, board chair', '"Computing professionals have a shared code of ethics. The ACM, the largest computing society, updated its code in 2018. We will use six of its principles. Match each situation to the one it breaks."'],
+  analogy: 'A code of ethics is like the <em>rules of a sport</em>. Players can still make choices, but some moves are out of bounds for everyone.',
+  tasks: [['read', 'Read the six principles.'], ['match', 'Match six situations to the principle each one breaks.']],
+  hint: 'Ask what went wrong: someone hurt, a false claim, unfair treatment, data used without agreement, risks not checked, or weak security.',
+  labLabel: 'ACM principles practice',
+  lab: `<div class="labhead"><b>Six ACM principles (2018)</b><span class="count" id="a1count"></span></div>
+    <div class="pad"><div class="g3" id="a1cards"></div><div class="qz" id="a1q"></div></div>`,
+  init(API) {
+    const $ = API.$;
+    $('a1cards').innerHTML = AK.map(k => `<div class="cardx au-pc"><h3><span class="au-num">${k}</span> ${ACM[k][0]}</h3><p>${ACM[k][1]}</p></div>`).join('');
+    API.mark('read');
+    const O = AK.map(ashort);
+    const items = [
+      { q: 'A fitness app shares users\' heart-rate data with an insurance company without asking them.', o: O, a: 3, why: 'Health data went somewhere users never agreed to.', f: { 1: 'Was anything false said? Think about whose data moved, and who agreed.' } },
+      { q: 'A game advertises "no ads, ever." After launch, it adds ads.', o: O, a: 1, why: 'The public claim was false.', f: { 0: 'The main problem is the broken promise.' } },
+      { q: 'A store launches a camera checkout and never tests how often it charges people by mistake.', o: O, a: 4, why: 'Risks were not checked before launch.', f: { 2: 'No group is singled out here. What step was skipped?' } },
+      { q: 'A loan app gives lower limits in certain zip codes, which tracks race.', o: O, a: 2, why: 'Using zip code as a stand-in treats groups unfairly.', f: { 3: 'The data use matters, but the result is unfair treatment of a group.' } },
+      { q: 'A school app stores student passwords as plain text that anyone with database access can read.', o: O, a: 5, why: 'Passwords must be protected from misuse and attack.', f: { 3: 'Close. The direct failure is weak security.' } },
+      { q: 'A video app autoplays more and more extreme videos to keep kids watching late at night.', o: O, a: 0, why: 'The design harms kids\' sleep and well-being.', f: { 1: 'Nothing false was said. What happens to the kids?' } },
+    ];
+    quiz(API, $('a1q'), items, 'a1', () => API.mark('match'), true);
+    const upd = () => { const a = API.data('a1') || {}; $('a1count').textContent = `${items.filter((it, i) => a[i] && a[i].pick === it.a).length} of 6 matched`; };
+    $('a1q').addEventListener('click', upd); upd();
+  }
+});
+
+/* ===== 2. Flag the problems ===== */
+MODULES.push({
+  id: 'm2', emo: '🚩', g: '#dc2626', title: 'Flag problems', concept: 'Find the violations',
+  heading: 'Flag the features that break the code',
+  memo: ['NK', 'Dr. Nkemelu, board chair', '"Each product has six features. Four break the code. Two are fine. Flag the four, then check. Read each one closely: the fine ones are not just filler."'],
+  analogy: 'An audit is like a <em>doctor\'s checkup</em>. You look at every system, not just the one that hurts, and you explain each finding.',
+  tasks: [['one', 'Flag all four problems in one product.'], ['two', 'Audit a second product.']],
+  hint: 'For each feature, ask: who could be hurt, misled, treated unfairly or exposed? If no one, it is probably fine.',
+  colW: 260,
+  labLabel: 'Flag violations',
+  lab: `<div class="labhead"><div class="seg au-ps" role="radiogroup" aria-label="Product" id="a2p"></div><span class="count" id="a2count"></span></div>
+    <div class="pad"><p class="au-brief" id="a2brief"></p><div class="g2" id="a2f"></div>
+      <div class="row"><button type="button" class="go" id="a2chk">Check my flags</button><span class="minor" id="a2msg" aria-live="polite"></span></div>
+      <div class="fbk" id="a2fb" aria-live="polite"></div></div>`,
+  init(API) {
+    const $ = API.$;
+    let cur = API.data('a2cur') || 'snap';
+    const all = () => API.data('flags') || {};
+    function draw() {
+      const p = PR.find(x => x.id === cur), F = all(), st = F[p.id] || { sel: [], checked: false };
+      prodSeg(API, $('a2p'), cur, false);
+      $('a2brief').innerHTML = `<b>${p.emo} ${p.n}.</b> ${p.brief}`;
+      const order = shuf([0, 1, 2, 3, 4, 5], p.id + 'f');
+      $('a2f').innerHTML = order.map(i => { const f = p.F[i], on = st.sel.includes(i), bad = !!f[1], right = on === bad;
+        return `<button type="button" class="au-fc ${st.checked ? (right ? 'ok' : 'no') : ''}" data-i="${i}" aria-pressed="${on}" ${st.checked ? 'aria-disabled="true"' : ''}>
+          <span class="au-fl">${on ? '🚩 Flagged' : 'Not flagged'}${st.checked ? (right ? ' · ✓ right' : ' · ✗ check this') : ''}</span><span class="au-ft">${f[0]}</span>
+          ${st.checked ? `<span class="au-fr">${bad ? '<b>Problem.</b> ' : '<b>Fine.</b> '}${f[3]}</span>` : ''}</button>`; }).join('');
+      const n = st.sel.length;
+      $('a2chk').textContent = st.checked ? (st.ok ? '✓ Audit complete' : 'Try again') : 'Check my flags';
+      $('a2chk').disabled = (st.checked && st.ok) || (!st.checked && n !== 4);
+      $('a2msg').textContent = st.checked ? '' : `${n} of 4 flags placed.`;
+      const fb = $('a2fb');
+      if (!st.checked) { fb.className = 'fbk'; fb.textContent = 'Flag exactly four features, then check.'; }
+      else { const right = p.F.filter((f, i) => st.sel.includes(i) === !!f[1]).length;
+        fb.className = 'fbk ' + (st.ok ? 'ok' : 'no');
+        fb.innerHTML = st.ok ? `<b>All six right.</b> Next, name the principle each problem breaks.` : `<b>${right} of 6 right.</b> Read the notes on the cards marked ✗, then try again.`; }
+      const done = doneProd(API).length;
+      $('a2count').textContent = `${done} of 4 audited`;
+      if (done >= 1) API.mark('one');
+      if (done >= 2) API.mark('two');
+    }
+    $('a2p').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (!b) return; cur = b.dataset.p; API.data('a2cur', cur); draw(); $('a2p').querySelector(`[data-p="${cur}"]`).focus(); });
+    $('a2f').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (!b) return;
+      const F = all(), st = F[cur] = F[cur] || { sel: [], checked: false }; if (st.checked) return;
+      const i = +b.dataset.i; st.sel = st.sel.includes(i) ? st.sel.filter(x => x !== i) : st.sel.length < 4 ? st.sel.concat(i) : st.sel;
+      API.data('flags', F); draw(); $('a2f').querySelector(`[data-i="${i}"]`).focus(); });
+    $('a2chk').onclick = () => { const F = all(), st = F[cur], p = PR.find(x => x.id === cur);
+      if (st.checked) { st.checked = false; st.sel = []; }
+      else { st.checked = true; st.ok = p.F.every((f, i) => st.sel.includes(i) === !!f[1]); if (st.first == null) st.first = p.F.filter((f, i) => st.sel.includes(i) === !!f[1]).length; }
+      API.data('flags', F); draw(); $('a2chk').disabled ? $('a2f').querySelector('button').focus() : $('a2chk').focus(); };
+    draw();
+  }
+});
+
+function needFlag(API, el) {
+  if (doneProd(API).length) return false;
+  el.innerHTML = `<div class="pad"><div class="fbk">Finish flagging at least one product first. This step uses the problems you found.</div><div><button type="button" class="go" id="augo2">Go to Flag problems</button></div></div>`;
+  API.$('augo2').onclick = () => show('m2', true);
+  return true;
+}
+
+/* ===== 3. Name the principle ===== */
+MODULES.push({
+  id: 'm3', emo: '🏷️', g: '#7c3aed', title: 'Name the principle', concept: 'Match the code',
+  heading: 'Which principle does each problem break?',
+  memo: ['NK', 'Dr. Nkemelu, board chair', '"A finding is only useful if you can say which rule it breaks. Some problems break more than one principle. Pick the one that fits best."'],
+  analogy: 'Naming the principle is like a referee <em>calling the foul</em>. "That was bad" is not enough. You say which rule.',
+  tasks: [['all', 'Name the principle for all four problems in one product.']],
+  hint: 'False claims: 1.3. Data shared or kept without agreement: 1.6. Unfair to a group: 1.4. Not tested: 2.5. Weak protection: 2.9. Direct harm to well-being: 1.2.',
+  colW: 260,
+  labLabel: 'Match problems to principles',
+  lab: `<div id="a3wrap" class="tabpane"><div class="labhead"><div class="seg au-ps" role="radiogroup" aria-label="Product" id="a3p"></div><span class="count" id="a3count"></span></div>
+    <div class="pad"><div id="a3rows" class="au-rows"></div><div class="fbk" id="a3fb" aria-live="polite">Pick a principle for each problem.</div></div></div>`,
+  init(API) {
+    const $ = API.$;
+    if (needFlag(API, $('a3wrap'))) return;
+    let cur = API.data('a3cur'); if (!doneProd(API).some(p => p.id === cur)) cur = doneProd(API)[0].id;
+    const T = API.data('tenet') || {};
+    const ok = (p, i, k) => k === p.F[i][1] || p.F[i][2].includes(k);
+    function draw() {
+      const p = PR.find(x => x.id === cur), t = T[p.id] || {};
+      prodSeg(API, $('a3p'), cur, true);
+      $('a3rows').innerHTML = [0, 1, 2, 3].map(i => { const k = t[i], good = k && ok(p, i, k);
+        return `<div class="au-tr ${k ? (good ? 'ok' : 'no') : ''}" role="group" aria-label="Problem ${i + 1}"><p><span class="au-vd">${k ? (good ? '✓' : '✗') : ''}</span>${p.F[i][0]}</p>
+          <div class="au-tb">${AK.map(a => `<button type="button" class="opt ${k === a ? (good ? 'ok' : 'no') : ''}" data-i="${i}" data-k="${a}" aria-pressed="${k === a}" aria-label="${ashort(a)}">${a} ${KW[a]}</button>`).join('')}</div></div>`; }).join('');
+      const n = [0, 1, 2, 3].filter(i => t[i] && ok(p, i, t[i])).length;
+      $('a3count').textContent = `${n} of 4 named`;
+      if (PR.some(q => { const tt = T[q.id] || {}; return [0, 1, 2, 3].every(i => tt[i] && ok(q, i, tt[i])); })) API.mark('all');
+    }
+    $('a3p').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (!b || b.disabled) return; cur = b.dataset.p; API.data('a3cur', cur); draw(); $('a3fb').className = 'fbk'; $('a3fb').textContent = 'Pick a principle for each problem.'; $('a3p').querySelector(`[data-p="${cur}"]`).focus(); });
+    $('a3rows').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b) return;
+      const p = PR.find(x => x.id === cur), i = +b.dataset.i, k = b.dataset.k; (T[p.id] = T[p.id] || {})[i] = k; API.data('tenet', T); draw();
+      const f = p.F[i], fb = $('a3fb');
+      if (k === f[1]) { fb.className = 'fbk ok'; fb.innerHTML = `<b>Right: ${ashort(k)}.</b> ${f[3]}${f[2].length ? ` It also touches ${f[2].map(ashort).join(' and ')}.` : ''}`; }
+      else if (f[2].includes(k)) { fb.className = 'fbk ok'; fb.innerHTML = `<b>That fits too.</b> The best match is <b>${ashort(f[1])}</b>. ${f[3]}`; }
+      else { fb.className = 'fbk no'; fb.innerHTML = `<b>Not quite.</b> ${ACM[k][0]} is not the main issue here. Who is affected, and how?`; }
+      const nb = $('a3rows').querySelector(`[data-i="${i}"][data-k="${k}"]`); nb && nb.focus(); });
+    draw();
+  }
+});
+
+/* ===== 4. Fix it ===== */
+MODULES.push({
+  id: 'm4', emo: '🔧', g: '#0d9488', title: 'Fix it', concept: 'Pick the best remedy',
+  heading: 'Choose the fix that solves the real problem',
+  memo: ['NK', 'Dr. Nkemelu, board chair', '"Some fixes solve the problem. Some only cover it up. Pick one fix and write one line on why. Your first choice is locked, so think before you commit."'],
+  analogy: 'A good fix treats the <em>cause, not the symptom</em>. Cough syrup helps, but it does not cure the infection.',
+  tasks: [['why', 'Lock a fix and give a reason for at least one problem.'], ['all', 'Lock fixes for all four problems in one product.']],
+  hint: 'Weak fixes add a warning or change a detail. Partial fixes help but leave the cause. Best fixes remove the cause.',
+  colW: 260,
+  labLabel: 'Choose fixes',
+  lab: `<div id="a4wrap" class="tabpane"><div class="labhead"><div class="seg au-ps" role="radiogroup" aria-label="Product" id="a4p"></div>
+      <div class="pager"><button class="ib" id="a4prev" aria-label="Previous problem">‹</button><span id="a4pos"></span><button class="ib" id="a4next" aria-label="Next problem">›</button></div></div>
+    <div class="pad"><div class="au-prob" id="a4prob"></div>
+      <div class="au-fixes" id="a4opts" role="group" aria-label="Fix options"></div>
+      <div id="a4why"></div>
+      <div class="fbk" id="a4fb" aria-live="polite"></div></div></div>`,
+  init(API) {
+    const $ = API.$;
+    if (needFlag(API, $('a4wrap'))) return;
+    let cur = API.data('a4cur'); if (!doneProd(API).some(p => p.id === cur)) cur = doneProd(API)[0].id;
+    let i = 0, pick = null;
+    const FX = API.data('fixes') || {};
+    function draw() {
+      const p = PR.find(x => x.id === cur), rec = (FX[p.id] || {})[i];
+      prodSeg(API, $('a4p'), cur, true);
+      $('a4pos').textContent = `Problem ${i + 1} / 4`; $('a4prev').disabled = i === 0; $('a4next').disabled = i === 3;
+      $('a4prob').innerHTML = `<span class="lblx">Problem ${i + 1} · ${ashort(p.F[i][1])}</span><p>${p.F[i][0]}</p>`;
+      const order = shuf([0, 1, 2], p.id + i);
+      $('a4opts').innerHTML = order.map(j => { const x = p.X[i][j], r = RATE[j], sel = rec ? rec.pick === j : pick === j;
+        return `<button type="button" class="au-fx ${rec ? r[1] : ''} ${sel ? 'sel' : ''}" data-j="${j}" aria-pressed="${sel}" ${rec ? 'aria-disabled="true"' : ''}>
+          <span>${x[0]}</span>${rec ? `<span class="au-fxr"><span class="pill ${r[1]}">${r[2]} ${r[0]}</span>${sel ? ' <b>Your pick.</b>' : ''} ${x[1]}</span>` : ''}</button>`; }).join('');
+      if (rec) {
+        $('a4why').innerHTML = `<p class="au-yw"><span class="lblx">Your reason</span> ${esc(rec.why)}</p>`;
+        const best = rec.pick === 0; $('a4fb').className = 'fbk ' + (best ? 'ok' : 'no');
+        $('a4fb').innerHTML = (best ? `<b>Best fix.</b> ${p.X[i][0][1]}` : `<b>${RATE[rec.pick][0]} fix.</b> Compare it with the best fix above. Which one removes the cause?`)
+          + (i < 3 ? ' <button type="button" class="go au-nx" id="a4nx">Next problem →</button>' : '');
+        if (i < 3) $('a4nx').onclick = () => { i++; pick = null; draw(); $('a4opts').querySelector('button').focus(); };
+      } else {
+        $('a4why').innerHTML = `<label class="fl" for="a4in">In one line, why is this the best fix? (at least 4 words)</label><div class="row"><input id="a4in" maxlength="160" autocomplete="off" value="${esc(API.data('a4draft') || '')}"><button type="button" class="go" id="a4lock">Lock my choice</button></div>`;
+        const can = () => pick != null && $('a4in').value.trim().split(/\s+/).filter(Boolean).length >= 4;
+        $('a4lock').disabled = !can();
+        $('a4in').oninput = () => { API.data('a4draft', $('a4in').value); $('a4lock').disabled = !can(); };
+        $('a4lock').onclick = () => { (FX[p.id] = FX[p.id] || {})[i] = { pick, why: $('a4in').value.trim() }; API.data('fixes', FX); API.data('a4draft', ''); pick = null; draw(); API.mark('why'); $('a4opts').querySelector('button').focus(); };
+        $('a4fb').className = 'fbk'; $('a4fb').textContent = pick == null ? 'Choose one fix.' : 'Write your reason, then lock your choice.';
+      }
+      const fx = FX[p.id] || {}, n = Object.keys(fx).length;
+      if (PR.some(q => Object.keys(FX[q.id] || {}).length === 4)) API.mark('all');
+      $('a4pos').textContent = `${i + 1} / 4 · ${n} locked`;
+    }
+    $('a4opts').addEventListener('click', e => { const b = e.target.closest('[data-j]'); if (!b) return; const p = PR.find(x => x.id === cur);
+      if ((FX[p.id] || {})[i]) return; pick = +b.dataset.j; draw(); $('a4opts').querySelector(`[data-j="${pick}"]`).focus(); });
+    $('a4p').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (!b || b.disabled) return; cur = b.dataset.p; i = 0; pick = null; API.data('a4cur', cur); draw(); $('a4p').querySelector(`[data-p="${cur}"]`).focus(); });
+    $('a4prev').onclick = () => { i--; pick = null; draw(); };
+    $('a4next').onclick = () => { i++; pick = null; draw(); };
+    draw();
+  }
+});
+
+/* ===== 5. Real cases ===== */
+MODULES.push({
+  id: 'm5', emo: '📰', g: '#2563eb', title: 'Real cases', concept: 'Fiction vs. history',
+  heading: 'The real cases behind the fictional products',
+  memo: ['NK', 'Dr. Nkemelu, board chair', '"Our four products are made up, but each is inspired by something that really happened. Read the facts for each, and connect them to what you audited."'],
+  analogy: 'A real case is like <em>game film</em> from a past season. It shows what actually happened, not what might.',
+  tasks: [['all', 'Answer the question for all four real cases.']],
+  hint: 'Look for the fictional feature that does the same thing as the real event.',
+  labLabel: 'Real cases',
+  lab: `<div class="labhead"><b id="a5title">Real case</b><div class="pager"><button class="ib" id="a5prev" aria-label="Previous case">‹</button><span id="a5pos"></span><button class="ib" id="a5next" aria-label="Next case">›</button></div></div>
+    <div class="pad"><p class="au-insp" id="a5insp"></p><ul class="au-facts" id="a5facts"></ul><div class="qz" id="a5q"></div></div>`,
+  init(API) {
+    const $ = API.$;
+    let i = API.data('a5i') || 0;
+    const A = () => API.data('a5') || {};
+    function draw() {
+      const p = PR[i], r = p.real;
+      $('a5title').textContent = r.t; $('a5pos').textContent = `${i + 1} / 4`;
+      $('a5prev').disabled = i === 0; $('a5next').disabled = i === 3;
+      $('a5insp').innerHTML = `${p.emo} <b>${p.n}</b> (fictional) was inspired by this real case.`;
+      $('a5facts').innerHTML = r.facts.map(f => `<li>${f}</li>`).join('');
+      const el = $('a5q'), fresh = el.cloneNode(false); el.replaceWith(fresh);
+      quiz(API, fresh, [{ q: r.q, o: r.o, a: r.a, why: r.why }], 'a5_' + p.id, () => { const a = A(); a[p.id] = 1; API.data('a5', a); if (PR.every(q => A()[q.id])) API.mark('all'); });
+    }
+    $('a5prev').onclick = () => { i--; API.data('a5i', i); draw(); };
+    $('a5next').onclick = () => { i++; API.data('a5i', i); draw(); };
+    draw();
+  }
+});
+
+/* ===== 6. Tradeoffs ===== */
+const LV = [
+  ['No monitoring', 'Parents and teen talk and agree on rules. No app.'],
+  ['Open location', 'Location sharing the teen knows about and can see.'],
+  ['Location + serious alerts', 'Open location, plus alerts only for serious danger signs like self-harm or threats. The teen is told.'],
+  ['Read all messages, openly', 'Parents can read every message, and the teen knows.'],
+  ['Secret full monitoring', 'Parents secretly read all messages and track location. The teen is not told.'],
+];
+const REACT = [
+  [['mid', 'Trusts the teen, but may worry in an emergency.'], ['ok', 'Feels trusted and in charge of their own life.'], ['mid', 'Trust helps teens ask for help, but some risks go unseen.']],
+  [['ok', 'Can find their teen in an emergency.'], ['mid', 'Accepts it if it is open and has limits.'], ['ok', 'Open, limited tools keep trust.']],
+  [['ok', 'Gets warned about the most serious dangers.'], ['mid', 'Worries about false alarms, but knows the rules.'], ['ok', 'Targets real danger and keeps most privacy, if alerts are accurate.']],
+  [['ok', 'Sees everything.'], ['no', 'Feels watched. May move chats to other apps.'], ['mid', 'Teens may stop asking friends for help in writing.']],
+  [['mid', 'Sees everything, until the teen finds out.'], ['no', 'Trust breaks when it is discovered.'], ['no', 'Secret reading can damage trust and push teens away from help.']],
+];
+const FACE = { ok: '🙂 Supports', mid: '😐 Mixed', no: '🙁 Opposes' };
+const WHY = [
+  ['safety', 'Safety: parents need to know about real danger.', 'This leans on 1.2 Avoid harm. Ask whether this level catches real danger without too many false alarms.'],
+  ['trust', 'Trust and privacy: teens need room to grow and to ask for help.', 'This leans on 1.6 Respect privacy. Ask what a parent should do if a real danger shows up.'],
+  ['least', 'Balance: use the least monitoring that handles the real risks.', 'This weighs 1.2 and 1.6 together, the same "least access" idea from SnapGrade\'s login fix.'],
+];
+MODULES.push({
+  id: 'm6', emo: '⚖️', g: '#d97706', title: 'Tradeoffs', concept: 'More than one fair answer',
+  heading: 'SafeKid: how much monitoring is right?',
+  memo: ['NK', 'Dr. Nkemelu, board chair', '"Not every case has one right answer. A parent wants their 15-year-old safe. The teen wants privacy. Both are real values in the code. Pick a level you can defend, and see how each person reacts."'],
+  analogy: 'Setting this level is like a <em>volume knob</em>, not an on/off switch. The question is how far to turn it, and who gets a say.',
+  tasks: [['lvl', 'Compare at least two monitoring levels.'], ['why', 'Choose a level and the reason that best supports it.']],
+  hint: 'Levels 1 to 4 can each be defended with good reasons. Secret monitoring is the hardest to defend.',
+  labLabel: 'Monitoring tradeoff',
+  lab: `<div class="labhead"><b>Monitoring level for a 15-year-old</b><span class="count" id="a6count"></span></div>
+    <div class="pad"><div class="au-sl"><label for="a6r" class="small">Level</label><input type="range" id="a6r" min="1" max="5" step="1" aria-describedby="a6lv"><output id="a6o" for="a6r"></output></div>
+      <div class="cardx au-lv" id="a6lv" aria-live="polite"></div>
+      <div class="g3" id="a6who"></div>
+      <div><p class="lblx">Which reason best supports this level?</p><div class="opts col1" id="a6why"></div></div>
+      <div class="fbk" id="a6fb" aria-live="polite"></div></div>`,
+  init(API) {
+    const $ = API.$;
+    const st = API.data('a6') || { lv: 3, seen: [3], why: null };
+    $('a6r').value = st.lv;
+    function draw() {
+      const L = st.lv - 1;
+      $('a6o').textContent = `${st.lv} of 5`;
+      $('a6r').setAttribute('aria-valuetext', `Level ${st.lv}: ${LV[L][0]}`);
+      $('a6lv').innerHTML = `<h3>${st.lv}. ${LV[L][0]}</h3><p>${LV[L][1]}</p>`;
+      $('a6who').innerHTML = [['👩‍👦', 'Parent'], ['🧑‍🎓', 'Teen'], ['🧑‍⚕️', 'School counselor']].map((w, k) => { const r = REACT[L][k];
+        return `<div class="cardx au-who ${r[0] === 'ok' ? 'ok' : r[0] === 'no' ? 'no' : ''}"><h3>${w[0]} ${w[1]}</h3><p><span class="pill ${r[0]}">${FACE[r[0]]}</span></p><p>${r[1]}</p></div>`; }).join('');
+      $('a6why').innerHTML = WHY.map(w => `<button type="button" class="opt" data-w="${w[0]}" aria-pressed="${st.why === w[0]}">${w[1]}</button>`).join('');
+      const fb = $('a6fb');
+      if (!st.why) { fb.className = 'fbk'; fb.textContent = 'Move the slider to compare levels, then pick a reason.'; }
+      else { const w = WHY.find(x => x[0] === st.why);
+        fb.className = 'fbk ' + (st.lv === 5 ? 'no' : 'ok');
+        fb.innerHTML = st.lv === 5 ? `<b>Hard to defend.</b> Secret monitoring breaks trust and can push teens away from help. If you keep it, name the emergency that would justify it and how long it should last.`
+          : `<b>Defensible, with your reason.</b> ${w[2]}`; }
+      $('a6count').textContent = `${st.seen.length} of 5 levels viewed`;
+      if (st.seen.length >= 2) API.mark('lvl');
+      if (st.why) API.mark('why');
+    }
+    $('a6r').oninput = () => { st.lv = +$('a6r').value; if (!st.seen.includes(st.lv)) st.seen.push(st.lv); API.data('a6', st); draw(); };
+    $('a6why').addEventListener('click', e => { const b = e.target.closest('[data-w]'); if (!b) return; st.why = b.dataset.w; API.data('a6', st); draw(); $('a6why').querySelector(`[data-w="${st.why}"]`).focus(); });
+    draw();
+  }
+});
+
+/* ===== 7. Check ===== */
+const CHK = [
+  { q: 'A study app shares your scores with a tutoring company without asking. Which ACM principle is the best match?', o: ['1.6 Respect privacy', '1.4 Be fair and do not discriminate', '2.9 Build secure systems'], a: 0, why: 'Personal data went somewhere you never agreed to.', f: { 1: 'No group is treated unfairly here.', 2: 'No attack happened. The company chose to share.' } },
+  { q: 'An app\'s ads say "privacy first," but it sells location data. Which principle does the false claim break?', o: ['2.5 Evaluate systems and their risks', '1.3 Be honest and trustworthy', '1.2 Avoid harm'], a: 1, why: 'A public claim that does not match the practice is dishonest.', f: { 0: 'Testing is not the issue. What about the ad itself?', 2: 'Harm may follow, but the claim itself is the problem here.' } },
+  { q: 'Which fix is strongest for a hiring AI that marks down the word "women\'s"?', o: ['Add more of the same past hiring data', 'Raise women\'s scores by a set amount', 'Audit for unfair gaps, remove features that stand in for sex, then retrain and retest'], a: 2, why: 'It removes the cause. U.S. law bars adjusting hiring scores by sex, so changing scores by group is not allowed.', f: { 0: 'More of the same data teaches the same bias.', 1: 'U.S. hiring law bars adjusting scores by sex.' } },
+  { q: 'Which is a weak fix rather than a real fix?', o: ['Removing fake follower alerts', 'Adding a "take a break" pop-up but keeping the feature that causes harm', 'Deleting flagged messages after 7 days'], a: 1, why: 'A warning that leaves the cause in place is a weak fix.', f: { 0: 'That removes the cause.', 2: 'That limits how long private data is kept.' } },
+  { q: 'Since 2023, what does New York City require of employers that use automated hiring tools?', o: ['Nothing; such tools are unregulated', 'A yearly independent bias audit, a public summary, and notice to candidates', 'A ban on all hiring software'], a: 1, why: 'Local Law 144 requires a bias audit, a published summary and candidate notices.', f: { 0: 'New York City passed a law about this.', 2: 'The law sets rules. It does not ban the tools.' } },
+  { q: 'For SafeKid, which statement is most accurate?', o: ['There is one correct monitoring level for every family', 'Several levels can be defended, but secret monitoring is the hardest to justify', 'Privacy never matters for teens'], a: 1, why: 'Safety and privacy are both real values, so more than one answer can be fair.', f: { 0: 'Families and risks differ.', 2: 'The code says to respect privacy, including teens\'.' } },
+];
+MODULES.push({
+  id: 'm7', emo: '✅', g: '#16a34a', title: 'Check', concept: 'Six questions',
+  heading: 'Check your understanding',
+  memo: ['NK', 'Dr. Nkemelu, board chair', '"Six quick questions before you file your audit memo. Your first answer counts toward your score. You can try again after you see the reasoning."'],
+  tasks: [['all', 'Answer all six questions correctly.']],
+  hint: 'Your score uses your first answer on each question.',
+  labLabel: 'Six-question check',
+  lab: `<div class="labhead"><b>Six questions</b><span class="count" id="a7count"></span></div><div class="pad"><div class="qz" id="a7q"></div></div>`,
+  init(API) {
+    quiz(API, API.$('a7q'), CHK, 'chk', () => API.mark('all'), true);
+    const upd = () => { const a = API.data('chk') || {}; API.$('a7count').textContent = `First-try score: ${CHK.filter((it, i) => a[i] && a[i].first === it.a).length} of ${CHK.length}`; };
+    API.$('a7q').addEventListener('click', upd); upd();
+  }
+});
+
+/* ===== 8. Summary: audit memo ===== */
+MODULES.push(summaryModule({
+  heading: 'Your audit memo',
+  title: 'Audit memo', reportTitle: 'Ethical Autopsy: audit memo',
+  memo: ['NK', 'Dr. Nkemelu, board chair', '"Write a short recommendation, sign your memo, and save it as a PDF if your teacher asks for it."'],
+  prompt: 'Pick one product you audited. Which problem would you fix first, which fix would you choose, and which ACM principle supports your choice?',
+  takeaways: [
+    'Codes of ethics, like the ACM Code (2018), give shared rules for computing work.',
+    'Name the principle a problem breaks: harm, honesty, fairness, privacy, testing or security.',
+    'Best fixes remove the cause. Warnings and small tweaks only cover it up.',
+    'Fictional cases often mirror real ones. Check the real facts and dates.',
+    'Some cases, like teen monitoring, have more than one defensible answer.',
+  ],
+  rows(API) {
+    const m = id => API.progress(API.modules().find(x => x.id === id)) >= 1;
+    const a1 = API.data('a1') || {}, F = API.data('flags') || {}, T = API.data('tenet') || {}, FX = API.data('fixes') || {}, a5 = API.data('a5') || {}, a6 = API.data('a6'), c = API.data('chk') || {};
+    const P1 = [3, 1, 4, 2, 5, 0];
+    const aud = PR.filter(p => (F[p.id] || {}).ok);
+    const named = PR.reduce((s, p) => s + [0, 1, 2, 3].filter(i => (T[p.id] || {})[i] && ((T[p.id] || {})[i] === p.F[i][1] || p.F[i][2].includes((T[p.id] || {})[i]))).length, 0);
+    let locked = 0, best = 0; PR.forEach(p => Object.values(FX[p.id] || {}).forEach(r => { locked++; if (r.pick === 0) best++; }));
+    return [
+      ['📜', 'The code', `First-try score: ${P1.filter((a, i) => a1[i] && a1[i].first === a).length} of 6`, m('m1')],
+      ['🚩', 'Flag problems', aud.length ? aud.map(p => `${p.n} (first try ${F[p.id].first} of 6)`).join(', ') : 'No product audited yet', m('m2')],
+      ['🏷️', 'Name the principle', `${named} problems matched to a principle`, m('m3')],
+      ['🔧', 'Fix it', locked ? `${locked} fixes locked; ${best} were the best fix` : 'No fixes locked yet', m('m4')],
+      ['📰', 'Real cases', `${Object.keys(a5).length} of 4 cases answered`, m('m5')],
+      ['⚖️', 'Tradeoffs', a6 && a6.why ? `Chose level ${a6.lv}: ${LV[a6.lv - 1][0]}` : 'Not finished', m('m6')],
+      ['✅', 'Check', `First-try score: ${CHK.filter((it, i) => c[i] && c[i].first === it.a).length} of ${CHK.length}`, m('m7')],
+    ];
+  }
+}));
+
+boot();
+</script>
 </body>
 </html>

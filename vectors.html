@@ -1,797 +1,1123 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>VectorVerse: The Shape of Data</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-    
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                        mono: ['JetBrains Mono', 'monospace'],
-                    },
-                    colors: {
-                        brand: {
-                            dark: '#f8fafc',
-                            panel: '#ffffff',
-                            accent: '#0284c7', /* Sky 600 */
-                            secondary: '#4f46e5', /* Indigo 600 */
-                            success: '#059669', /* Emerald 600 */
-                            danger: '#e11d48' /* Rose 600 */
-                        }
-                    },
-                    animation: {
-                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
-                        'float': 'float 3s ease-in-out infinite',
-                    },
-                }
-            }
-        }
-    </script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VectorVerse: vectors, distance and cosine similarity</title>
+<style>
+/* Extracted from Night Shift (soc.html): shared house style */
 
-    <style>
-        body {
-            background-color: #f1f5f9;
-            background-image: 
-                radial-gradient(at 0% 0%, hsla(253, 16%, 95%, 1) 0, transparent 50%), 
-                radial-gradient(at 50% 0%, hsla(225, 39%, 92%, 1) 0, transparent 50%), 
-                radial-gradient(at 100% 0%, hsla(339, 49%, 95%, 1) 0, transparent 50%);
-            color: #1e293b;
-            overflow-x: hidden;
-        }
 
-        .glass-panel {
-            background: rgba(255, 255, 255, 0.85);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(0, 0, 0, 0.05);
-            border-radius: 1rem;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.02);
-        }
+:root{
+  --ink:#0f172a;--ink2:#334155;--mut:#64748b;--line:#e2e8f0;--bg:#f6f7f9;--card:#fff;
+  --safe:#0f766e;--safe-d:#115e59;--safe-l:#e6f4f2;--safe-m:#99d5cd;
+  --risk:#c2410c;--risk-l:#fff1eb;--risk-m:#fdba9d;
+  --gold:#a16207;--gold-l:#fef9e7;--kw:#4338ca;--kw-l:#eef2ff;
+  --r:12px;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:var(--bg);display:flex;overflow:hidden}
+button,select{font:inherit}
+:focus-visible{outline:3px solid #f59e0b;outline-offset:2px;border-radius:6px}
+.skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;z-index:9;background:#fff;padding:8px}
 
-        .nav-dot {
-            transition: all 0.3s ease;
-        }
-        .nav-dot.active {
-            background-color: #0284c7;
-            transform: scale(1.4);
-            box-shadow: 0 0 8px rgba(2, 132, 199, 0.4);
-        }
+/* sidebar */
+nav{width:248px;flex:none;background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column;padding:18px 12px 12px}
+.brand{display:flex;gap:10px;align-items:center;margin:0 6px 4px}
+.logo{width:34px;height:34px;border-radius:9px;background:var(--safe);display:grid;place-items:center}
+.brand b{font-size:15px;line-height:1.2;display:block}.brand small{color:var(--mut);font-size:12px}
+.story{margin:12px 6px 14px;font-size:12.5px;color:var(--ink2);background:var(--bg);border-radius:10px;padding:9px 11px}
+.story b{color:var(--ink)}
+.mods{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.mod{display:flex;gap:10px;align-items:center;padding:8px 9px;border-radius:10px;color:var(--ink2);text-decoration:none;font-size:14px;line-height:1.3}
+.mod:hover{background:var(--bg)}
+.mod.cur{background:var(--safe-l);color:var(--ink);font-weight:600}
+.mod .ring{width:30px;height:30px;flex:none;position:relative}
+.mod .ring svg{position:absolute;inset:0}
+.mod .ring span{position:absolute;inset:0;display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--mut)}
+.mod.cur .ring span{color:var(--safe)}.mod.done .ring span{color:#fff}
+.mod small{display:block;font-weight:400;color:var(--mut);font-size:12px}
+.navfoot{margin-top:auto;display:flex;flex-direction:column;gap:6px;padding:0 6px}
+.navfoot a{font-size:13px;color:var(--safe-d);text-decoration:none;font-weight:600}
+.navfoot p{margin:0;font-size:11.5px;color:var(--mut)}
 
-        /* Grid Robot Animation */
-        .robot {
-            transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
-            z-index: 10;
-        }
+/* main */
+main{flex:1;min-width:0;display:flex;flex-direction:column;height:100vh}
+.top{display:flex;align-items:center;gap:14px;padding:12px 24px;border-bottom:1px solid var(--line);background:#fff}
+.ticket{display:flex;align-items:center;gap:12px;flex:1;min-width:0}
+.tag{font:600 11.5px var(--mono);color:var(--risk);background:var(--risk-l);border:1px solid var(--risk-m);padding:3px 8px;border-radius:6px;white-space:nowrap}
+.tag.ok{color:var(--safe);background:var(--safe-l);border-color:var(--safe-m)}
+.ticket h1{font-size:18px;margin:0;line-height:1.3}
+.ticket .from{font-size:12.5px;color:var(--mut)}
+.timer{font-size:12.5px;color:var(--mut);white-space:nowrap}
+.body{flex:1;min-height:0;display:grid;grid-template-columns:300px 1fr;gap:18px;padding:16px 24px}
+.col{min-height:0;display:flex;flex-direction:column;gap:12px}
+.memo{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:13px 15px}
+.memo p{margin:0;color:var(--ink2);font-size:14px}
+.memo .who{display:flex;gap:9px;align-items:center;margin-bottom:6px;font-size:12.5px;color:var(--mut)}
+.avatar{width:26px;height:26px;border-radius:50%;background:#e0e7ff;color:#3730a3;font-weight:700;font-size:11.5px;display:grid;place-items:center}
+.analogy{background:var(--gold-l);border:1px solid #f4e1a1;border-radius:var(--r);padding:12px 14px}
+.analogy b{font-size:12px;color:var(--gold);text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:3px}
+.analogy p{margin:0;color:var(--ink2);font-size:14px}
+.analogy em{font-style:normal;font-weight:700;color:var(--ink)}
+.steps{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;flex:1;min-height:0;overflow:auto}
+.steps h2{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin:0 0 8px}
+.steps ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+.steps li{display:grid;grid-template-columns:22px 1fr;gap:9px;align-items:start;font-size:13.5px;color:var(--ink2);line-height:1.45}
+.steps li .ck{width:20px;height:20px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;margin-top:1px}
+.steps li.done{color:var(--mut)}.steps li.done .ck{background:var(--safe);border-color:var(--safe)}
+.steps li.now{color:var(--ink);font-weight:600}.steps li.now .ck{border-color:var(--safe)}
+.steps code,.hint code{font:600 12.5px var(--mono);background:var(--bg);border:1px solid var(--line);padding:0 5px;border-radius:5px;color:var(--risk);cursor:pointer;white-space:nowrap}
+.hint{font-size:12.5px;color:var(--mut);margin:8px 0 0}
 
-        /* Range Slider Styling */
-        input[type=range] {
-            -webkit-appearance: none; 
-            background: transparent; 
-        }
-        input[type=range]::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            height: 20px;
-            width: 20px;
-            border-radius: 50%;
-            background: #0284c7;
-            cursor: pointer;
-            margin-top: -8px; 
-            box-shadow: 0 2px 4px rgba(2, 132, 199, 0.3);
-            border: 2px solid #ffffff;
-            transition: transform 0.1s;
-        }
-        input[type=range]::-webkit-slider-thumb:hover {
-            transform: scale(1.1);
-        }
-        input[type=range]:focus::-webkit-slider-thumb {
-            outline: 2px solid #4f46e5;
-            outline-offset: 2px;
-        }
-        input[type=range]::-webkit-slider-runnable-track {
-            width: 100%;
-            height: 4px;
-            cursor: pointer;
-            background: #cbd5e1;
-            border-radius: 2px;
-        }
-        input[type=range]:focus::-webkit-slider-runnable-track {
-            background: #94a3b8;
-        }
+/* lab */
+.lab{background:var(--card);border:1px solid var(--line);border-radius:var(--r);display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.labhead{display:flex;align-items:center;gap:12px;padding:9px 14px;border-bottom:1px solid var(--line)}
+.labhead b{font-size:14px;flex:1}
+.switch{display:flex;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px}
+.switch button{border:0;background:none;padding:4px 12px;border-radius:999px;font-size:12.5px;font-weight:600;color:var(--mut);cursor:pointer}
+.switch button[aria-pressed=true].v{background:var(--risk);color:#fff}
+.switch button[aria-pressed=true].s{background:var(--safe);color:#fff}
+.ctrl{display:flex;align-items:center;gap:6px;padding:8px 14px;border-bottom:1px solid var(--line);background:#fbfcfd}
+.ib{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:#fff;display:grid;place-items:center;cursor:pointer;color:var(--ink2);flex:none}
+.ib:hover:not(:disabled){border-color:var(--safe);color:var(--safe)}.ib:disabled{opacity:.35;cursor:default}
+.ib.play{width:auto;padding:0 10px;gap:5px;display:flex;font-size:12.5px;font-weight:600;background:var(--ink);color:#fff;border-color:var(--ink)}
+.ctrl select{font-size:12.5px;border:1px solid var(--line);border-radius:8px;padding:4px 6px;background:#fff;color:var(--ink2)}
+.cap{flex:1;min-width:0;font-size:13.5px;color:var(--ink);line-height:1.35;padding-left:8px;border-left:3px solid var(--safe);margin-left:4px;min-height:36px;display:flex;align-items:center}
+.cap .n{font:700 11.5px var(--mono);color:var(--safe);margin-right:8px;white-space:nowrap}
+/* ===== shared additions for modules 1, 3-6 ===== */
+.linkbtn{background:none;border:0;padding:0;color:var(--mut);text-decoration:underline;cursor:pointer;font-size:12.5px;text-align:left}
+.small{font-size:12.5px;color:var(--mut)}
+.minor{font-size:12px;color:var(--mut);line-height:1.4;margin:4px 0 0}
+.center{text-align:center}
+.fl{display:block;font-size:11.5px;color:var(--mut);font-weight:600;margin:4px 0 2px}
+.lab input:not([type]),.lab input[type=text]{width:100%;font:13px var(--mono);padding:5px 7px;border:1.5px solid #cbd5e1;border-radius:7px;color:var(--ink);min-width:0}
+.lab input:focus{border-color:var(--safe);outline:none;box-shadow:0 0 0 3px var(--safe-l)}
+.go{flex:none;border:0;background:var(--ink);color:#fff;border-radius:7px;padding:6px 12px;font-weight:600;cursor:pointer;font-size:13px}
+.go:disabled{background:#cbd5e1;cursor:not-allowed}
+.go.alt{background:#fff;color:var(--ink2);border:1.5px solid var(--line)}
+.go.alt:disabled{color:#cbd5e1;background:#fff}
+.go.wide{width:100%;margin-top:6px;padding:7px}
+.mono{font-family:var(--mono)}
+.lab{display:flex;flex-direction:column;min-height:0}
+.tabpane{flex:1;min-height:0;display:flex;flex-direction:column}
+.tabpane[hidden]{display:none}
 
-        .step-content {
-            display: none;
-            opacity: 0;
-            transition: opacity 0.3s ease;
-        }
-        .step-content.active {
-            display: block;
-            opacity: 1;
-        }
+/* tabs + segmented */
+.tabs{display:flex;gap:4px;background:var(--bg);padding:3px;border-radius:10px}
+.tabs button{border:0;background:none;padding:5px 12px;border-radius:8px;font-size:13px;font-weight:600;color:var(--mut);cursor:pointer}
+.tabs button[aria-selected=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(15,23,42,.12)}
+.seg{display:flex;border:1.5px solid var(--line);border-radius:9px;overflow:hidden;background:#fff;margin:2px 0 4px}
+.seg button{flex:1;border:0;background:none;padding:5px 8px;font-size:12.5px;font-weight:600;color:var(--mut);cursor:pointer;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button[aria-checked=true]{background:var(--ink);color:#fff}
+.seg.sm button{padding:3px 8px;font-size:12px}
 
-        /* Custom Scrollbar for Personas */
-        .custom-scrollbar::-webkit-scrollbar {
-            width: 6px;
-        }
-        .custom-scrollbar::-webkit-scrollbar-track {
-            background: rgba(241, 245, 249, 0.5);
-            border-radius: 3px;
-        }
-        .custom-scrollbar::-webkit-scrollbar-thumb {
-            background: #cbd5e1;
-            border-radius: 3px;
-        }
-        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-            background: #94a3b8;
-        }
+/* emoji tiles (match the Teaching Library cards) */
+.emo{line-height:1;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.tile{position:relative;flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:17px;
+  background:linear-gradient(115deg,color-mix(in srgb,var(--g) 46%,#fff),color-mix(in srgb,var(--g) 14%,#fff))}
+.tile .emo{filter:drop-shadow(0 1px 2px rgba(20,34,56,.18))}
+.tile.big{width:40px;height:40px;border-radius:11px;font-size:22px}
+.tdone{position:absolute;right:-4px;bottom:-4px;width:15px;height:15px;border-radius:50%;background:var(--safe);color:#fff;font-size:9px;font-weight:800;display:grid;place-items:center;border:2px solid #fff}
+.brand{align-items:center}.brand b{font-size:17px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.tk{font:600 11.5px system-ui,sans-serif;color:var(--ink2);background:none;padding:0}
+.lrows li{grid-template-columns:20px 1fr auto}.lrows .emo{font-size:14px}
+.c6h .vd{margin-left:0;margin-right:auto}
 
-        /* ADA Accessibility: Respect Reduced Motion */
-        @media (prefers-reduced-motion: reduce) {
-            *, ::before, ::after {
-                animation-duration: 0.01ms !important;
-                animation-iteration-count: 1 !important;
-                transition-duration: 0.01ms !important;
-                scroll-behavior: auto !important;
-            }
-        }
-    </style>
+/* ===== Night Shift ===== */
+.labhead .tabs{flex:none}
+.labhead .small{margin-left:auto}
+.lblx{font-size:11px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;margin:4px 0 3px}
+.okc{color:var(--safe-d)}.noc{color:var(--risk)}
+.fbk{font-size:13px;border-radius:9px;padding:8px 11px;line-height:1.45;background:var(--bg);color:var(--ink2)}
+.fbk.ok{background:var(--safe-l);color:var(--safe-d)}.fbk.no{background:var(--risk-l);color:var(--risk)}
+.fbk ul{margin:4px 0 4px 18px;padding:0}.fbk code{font-size:12px}
+.wait{color:#94a3b8;font-size:12.5px;font-style:italic}
+
+.foot{display:flex;align-items:center;justify-content:space-between;padding:10px 24px;border-top:1px solid var(--line);background:#fff}
+.btn{border:1.5px solid var(--line);background:#fff;color:var(--ink);padding:7px 16px;border-radius:9px;font-weight:600;cursor:pointer}
+.btn.primary{background:var(--safe);border-color:var(--safe);color:#fff}
+.btn.primary:disabled{background:#cbd5e1;border-color:#cbd5e1;cursor:not-allowed}
+.btn.ghost{border-color:transparent;color:var(--safe-d)}
+.dots{display:flex;gap:6px}.dot{width:8px;height:8px;border-radius:50%;background:var(--line)}.dot.on{background:var(--safe)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.pk{display:none}}
+@media (max-width:1100px){body{overflow:auto;display:block}nav{width:auto;border-right:0;border-bottom:1px solid var(--line)}.mods{flex-direction:row;flex-wrap:wrap}.navfoot,.story{display:none}
+ main{height:auto}.body{grid-template-columns:1fr}.stage{grid-template-columns:1fr;grid-template-rows:auto}.ch{height:22px}.ch::before,.ch::after{display:none}.db{grid-template-columns:1fr}.db .ch{display:none}}
+
+
+/* ===== RING AI lab kit: components shared by every lab ===== */
+.pad{flex:1;min-height:0;padding:12px 16px;display:flex;flex-direction:column;gap:10px;overflow:auto}
+.row{display:flex;gap:10px;align-items:center}
+.grow{flex:1;min-width:0}
+.k{font-weight:700;color:var(--ink)}
+.pill{display:inline-block;font:700 11px system-ui,sans-serif;padding:2px 8px;border-radius:999px;background:var(--bg);color:var(--ink2);border:1px solid var(--line);white-space:nowrap}
+.pill.ok{background:var(--safe-l);color:var(--safe-d);border-color:var(--safe-m)}
+.pill.no{background:var(--risk-l);color:var(--risk);border-color:var(--risk-m)}
+.pill.mid{background:var(--gold-l);color:var(--gold);border-color:#f4e1a1}
+.pill.kw{background:var(--kw-l);color:var(--kw);border-color:#c7d2fe}
+
+/* choice buttons (verdicts, options) */
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opt{border:1.5px solid var(--line);background:#fff;border-radius:9px;padding:6px 12px;font-size:13px;font-weight:600;color:var(--ink2);cursor:pointer;text-align:left;line-height:1.35}
+.opt:hover:not(:disabled){border-color:var(--kw);color:var(--kw)}
+.opt[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.opt.ok,.opt.ok[aria-pressed=true]{background:var(--safe-l);border-color:var(--safe);color:var(--safe-d)}
+.opt.no,.opt.no[aria-pressed=true]{background:var(--risk-l);border-color:var(--risk);color:var(--risk)}
+.opt:disabled{cursor:default}
+.opts.col1{flex-direction:column}.opts.col1 .opt{width:100%}
+
+/* cards */
+.cardx{border:1.5px solid var(--line);border-radius:12px;background:#fff;padding:10px 12px}
+.cardx h3{margin:0 0 4px;font-size:14px}
+.cardx p{margin:0;font-size:13px;color:var(--ink2);line-height:1.45}
+.cardx.ok{border-color:var(--safe-m);background:#f7fcfb}.cardx.no{border-color:var(--risk-m);background:#fffaf7}
+.cardx.on{border-color:var(--kw);box-shadow:0 0 0 3px var(--kw-l)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+
+/* progress counter in lab head */
+.count{font-size:12.5px;color:var(--mut);margin-left:auto;white-space:nowrap}
+
+/* stepper inside a lab (case 1 of 6) */
+.pager{display:flex;align-items:center;gap:8px}
+.pager .ib{width:28px;height:28px}
+.pager span{font:600 12px var(--mono);color:var(--mut)}
+
+/* quiz (Check module) */
+.qz{display:flex;flex-direction:column;gap:8px}
+.qi{border:1.5px solid var(--line);border-radius:12px;padding:9px 12px;background:#fff}
+.qi.ok{border-color:var(--safe-m)}.qi.no{border-color:var(--risk-m)}
+.qi .qq{font-size:13.5px;font-weight:600;color:var(--ink);margin:0 0 6px;line-height:1.4}
+.qi .qq .qn{font:700 11.5px var(--mono);color:var(--mut);margin-right:6px}
+.qi .opts{gap:5px}.qi .opt{font-size:12.5px;padding:5px 10px;font-weight:500}
+.qi .fbk{margin-top:6px;font-size:12.5px;padding:6px 10px}
+.qnav{display:flex;gap:6px;align-items:center;margin-bottom:2px}
+.qb{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--line);background:#fff;font:700 12.5px var(--mono);color:var(--mut);cursor:pointer}
+.qb.ok{background:var(--safe);border-color:var(--safe);color:#fff}.qb.no{border-color:var(--risk);color:var(--risk)}
+.qb.cur{box-shadow:0 0 0 3px var(--kw-l);border-color:var(--kw);color:var(--kw)}.qb.ok.cur{color:#fff}
+.qnext{margin-left:auto}
+.qi .opts.col1 .opt{font-size:13px;padding:7px 12px}
+
+/* summary report */
+.rep{padding:12px 18px;display:flex;flex-direction:column;gap:8px;flex:1;min-height:0;overflow:auto}
+.rh{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid var(--ink);padding-bottom:6px}
+.rh b{font-size:17px}.rh span{font-size:12.5px;color:var(--mut)}
+.rgrid{display:grid;grid-template-columns:1.15fr 1fr;gap:18px}
+.rlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px}
+.rlist li{display:grid;grid-template-columns:22px 1fr auto;gap:6px;align-items:start;font-size:13px}
+.rlist li small{display:block;color:var(--mut);font-size:12px}
+.rlist .rk{color:var(--safe);font-weight:800}
+.rlist .emo{font-size:15px}
+.reflect textarea{width:100%;min-height:56px;font:13.5px/1.45 system-ui,sans-serif;padding:8px 10px;border:1.5px solid #cbd5e1;border-radius:9px;color:var(--ink);resize:vertical}
+.reflect textarea:focus{border-color:var(--safe);outline:none;box-shadow:0 0 0 3px var(--safe-l)}
+.reflect .rq{font-size:13.5px;font-weight:600;margin:0 0 5px;color:var(--ink)}
+.rtext{font-size:13.5px;color:var(--ink2);white-space:pre-wrap;margin:0;border-left:3px solid var(--line);padding-left:10px}
+.rsign{border-top:1px solid var(--line);padding-top:10px}
+.rsign p{margin:0 0 6px;font-size:13.5px}
+.rsign input{flex:1;font:14px system-ui;padding:6px 9px;border:1.5px solid #cbd5e1;border-radius:7px}
+.takes{margin:0;padding-left:18px;font-size:13px;color:var(--ink2);line-height:1.5}
+
+/* light selected state for segmented controls */
+.seg button[aria-checked=true]{background:var(--kw-l);color:var(--kw);box-shadow:inset 0 0 0 1.5px var(--kw)}
+
+/* sources dialog */
+dialog.src{border:1px solid var(--line);border-radius:14px;padding:0;max-width:620px;width:92vw;color:var(--ink);box-shadow:0 20px 50px rgba(15,23,42,.25)}
+dialog.src::backdrop{background:rgba(15,23,42,.35)}
+dialog.src .sh{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+dialog.src .sh b{font-size:15px}
+dialog.src .sb{padding:12px 16px;max-height:60vh;overflow:auto;font-size:13px;line-height:1.5;color:var(--ink2)}
+dialog.src .sb ul{margin:4px 0 10px;padding-left:18px}
+dialog.src .sb p{margin:0 0 8px}
+
+@media (max-width:1100px){.g2,.g3,.g4,.rgrid{grid-template-columns:1fr}}
+@media print{
+  body{display:block;overflow:visible;background:#fff}
+  nav,.foot,.col,.labhead,.skip,.go,.fb,.reflect textarea,.rsign label,.rsign .minor,.pblock,.noprint,dialog{display:none!important}
+  main,.body,.lab,.tabpane,.rep{display:block!important;height:auto;padding:0;border:0;overflow:visible}
+  .tabpane[hidden]{display:none!important}
+  .top{border:0}
+}
+
+/* compact nav footer so long labs fit */
+.navfoot{gap:4px}.navfoot p{font-size:11px;line-height:1.35}
+.rgrid{gap:14px}
+/* shared fixes requested by builders */
+.rsign .fb{display:flex;gap:8px;align-items:center}
+.qz[hidden]{display:none}
+.pad>.go{align-self:flex-start}
+.story{margin:10px 6px 10px}
+
+/* ===== lab ===== */
+/* shared bits */
+.vvp{margin:0;font-size:13px;color:var(--ink2);line-height:1.45}
+.vvs{display:inline-flex;align-items:center;gap:4px}
+.vvs .ib{width:26px;height:26px;font-size:15px;font-weight:700}
+.vvs output{min-width:24px;text-align:center;font:700 14px var(--mono);color:var(--ink)}
+.vvrow{display:flex;gap:4px;flex-wrap:wrap}
+.vc{display:flex;flex-direction:column;align-items:center;min-width:44px;padding:3px 4px 2px;border:1.5px solid var(--line);border-radius:8px;font:700 15px var(--mono);color:var(--ink);background:#fff;line-height:1.2}
+.vc small{font:600 10px system-ui,sans-serif;color:var(--mut)}
+.vc i{font-style:normal;font-size:11px}
+.vc.ok{border-color:var(--safe-m);background:var(--safe-l)}.vc.ok i{color:var(--safe)}
+.vc.no{border-color:var(--risk-m)}.vc.no i{color:var(--risk)}
+.vvbig{font-size:22px;font-weight:700;color:var(--kw)}
+.gl{stroke:#e2e8f0;stroke-width:1}.ax{stroke:#94a3b8;stroke-width:1.5}
+.tk2{font:600 10.5px system-ui,sans-serif;fill:var(--mut)}
+.tl{font:700 13px system-ui,sans-serif;fill:var(--ink2)}.tl.q{fill:var(--risk)}
+.al{font:700 13px var(--mono)}
+.av{stroke:#2563eb;stroke-width:3}.al.av{fill:#2563eb;stroke:none}
+.bv{stroke:#ea580c;stroke-width:3}.al.bv{fill:#ea580c;stroke:none}
+.sv{stroke:#0f172a;stroke-width:2;stroke-dasharray:5 4}.al.sv{fill:#0f172a;stroke:none;stroke-dasharray:none}
+.org{fill:#0f172a}
+.vvprob{border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:6px;background:#fff}
+.vvprob p{margin:0;font-size:13px;color:var(--ink2)}
+.vvprob .row input{width:120px}
+.vvprob .fbk{padding:6px 10px;font-size:12.5px}
+.vvt{border-collapse:collapse;font-size:12.5px;width:100%}
+.vvt th,.vvt td{border-bottom:1px solid var(--line);padding:4px 6px;text-align:center}
+.vvt th:first-child{text-align:left}
+.vvt thead th{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.03em}
+
+/* m1 */
+.vv1img{display:flex;gap:18px;align-items:flex-start}
+.vvpx{display:grid;grid-template-columns:repeat(3,58px);gap:4px}
+.vvpx button{width:58px;height:58px;border:1.5px solid #cbd5e1;border-radius:8px;cursor:pointer;font:700 14px var(--mono);color:#fff;padding:0}
+.vvpx button span.dk{color:var(--ink)}
+.vvpx.sm{grid-template-columns:repeat(3,30px)}
+.vvpx.sm span{width:30px;height:30px;border:1px solid #cbd5e1;border-radius:5px;display:block}
+.vvnote{display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:var(--ink2);margin-top:22px}
+.vvnote b{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+.vvnote span{display:flex;align-items:center;gap:6px}
+.sw{display:inline-block;width:16px;height:16px;border:1px solid #cbd5e1;border-radius:4px}
+.vvrates{display:flex;flex-direction:column;gap:8px}
+.vvrate{display:grid;grid-template-columns:150px auto 1fr;gap:12px;align-items:center;font-size:13.5px}
+.vvbar{height:10px;background:var(--bg);border-radius:6px;overflow:hidden;border:1px solid var(--line)}
+.vvbar i{display:block;height:100%;background:#0891b2}
+.vvword{display:flex;flex-direction:column;gap:2px;background:var(--kw-l);border-radius:10px;padding:10px 12px}
+.vvword b{font-size:15px}.vvword .mono{font-size:15px;color:var(--kw);font-weight:700}.vvword small{font-size:12px;color:var(--mut)}
+
+/* m2 */
+.vv2{display:grid;grid-template-columns:374px 1fr;gap:14px;align-items:start}
+.vv2c{display:flex;flex-direction:column;gap:9px}
+.vv2r{display:flex;align-items:center;gap:8px}
+.vvkey{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 14px var(--mono)}
+.vvkey.a{background:#2563eb}.vvkey.b{background:#ea580c}
+.vvsum{font:600 13px var(--mono);color:var(--ink2);background:var(--bg);border-radius:9px;padding:8px 10px;line-height:1.5}
+.vvsum b{color:var(--ink);font-size:14px}.av2{color:#2563eb}.bv2{color:#ea580c}
+.padr{fill:#fef9e7;stroke:#a16207;stroke-width:2}.padt{font-size:14px}
+.labhead .vvmode{margin:0;flex:none}.labhead .vvmode button{white-space:nowrap}
+
+/* m3 */
+.vv3me{display:flex;align-items:center;gap:12px;background:var(--bg);border-radius:10px;padding:6px 10px}
+.vv3me>b{font-size:13px}
+.vv3me>span{display:flex;gap:12px;flex-wrap:wrap}
+.vv3g{display:flex;flex-direction:column;align-items:center}
+.vv3g small{font-size:11px;color:var(--mut);font-weight:600}
+.vv3list{display:flex;flex-direction:column;gap:5px}
+.vvp3{display:grid;grid-template-columns:80px 120px 1fr 80px;gap:10px;align-items:center;text-align:left;border:1.5px solid var(--line);border-radius:10px;background:#fff;padding:6px 10px;cursor:pointer;font-size:13px;color:var(--ink2)}
+.vvp3:hover{border-color:var(--kw)}
+.vvp3.on{border-color:var(--kw);box-shadow:0 0 0 3px var(--kw-l)}
+.vvp3 .pill{justify-self:end}
+.vvwork{border:1.5px solid var(--line);border-radius:10px;padding:8px 10px}
+.vvsteps{margin:6px 0 0;font-size:13px;color:var(--ink2)}
+.vv3hand{display:grid;grid-template-columns:220px 1fr;gap:14px;align-items:start}
+.vv3p{display:flex;flex-direction:column;gap:10px}
+.leg{stroke:#2563eb;stroke-width:2.5;stroke-dasharray:5 4}.hyp{stroke:var(--risk);stroke-width:3}.pt{fill:#0f172a}
+
+/* m4 */
+.vv4 .cardx{display:flex;flex-direction:column;gap:6px;align-items:center;padding:8px}
+.vv4 h3{align-self:flex-start}
+.vvpx5{display:grid;grid-template-columns:repeat(5,24px);gap:3px}
+.vvpx5 span{width:24px;height:24px;border-radius:4px;background:#1e293b;border:1px solid #cbd5e1}
+.vvpx5 span.on{background:#fff}
+.vv4s{margin:0;font-size:12px;color:var(--ink2);line-height:1.45;text-align:center}
+.vv4b{gap:6px}.vv4b .go{padding:4px 10px;font-size:12.5px}
+
+/* m5 */
+.vv5d{display:grid;grid-template-columns:330px 1fr;gap:14px;align-items:start}
+.vv5c{display:flex;flex-direction:column;gap:4px}
+.vv5c input[type=range]{width:100%;accent-color:#0d9488}
+.vv5r{margin-top:6px;background:var(--bg);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column}
+.vv5r span{font-size:12.5px;color:var(--mut)}.vv5r b{font:700 26px var(--mono);color:var(--ink)}.vv5r small{font-size:12px;color:var(--ink2)}
+.arc{fill:none;stroke:#0d9488;stroke-width:2}
+.vv5pred{display:flex;flex-direction:column;gap:5px}
+.vv5row{display:flex;align-items:center;gap:6px}
+.vv5row>b{width:64px;font-size:13px}
+.vv5row .opt{padding:4px 0;width:62px;text-align:center;font:600 12.5px var(--mono)}
+.vv5row .vk{font-weight:800;width:16px}
+.vvform{display:flex;flex-direction:column;gap:3px;background:var(--kw-l);border-radius:10px;padding:8px 12px;font-size:12.5px;color:var(--ink2)}
+.vvform>b{font:700 13.5px var(--mono);color:var(--kw)}
+.vv5in{display:flex;align-items:flex-end;gap:10px}
+.vv5in label{display:flex;flex-direction:column;font-size:11.5px;color:var(--mut);font-weight:600}
+.vv5in input{width:90px!important}
+.vv5t th small{display:block;font-weight:400;font-size:11.5px;color:var(--mut)}
+.vv5t tr.vtop td,.vv5t tr.vtop th{background:#f7fcfb}
+.vvt .nw{white-space:nowrap}
+#v5rank button{white-space:nowrap}
+.vv5k .cardx{padding:7px 10px}.vv5k h3{font:700 13px var(--mono)}.vv5k p{font-size:12px}
+
+/* m6 */
+.vv6{display:grid;grid-template-columns:330px 1fr;gap:14px;align-items:start}
+.mapbg{fill:#fbfcfd;stroke:var(--line)}
+.wd{fill:#94a3b8}.wd.on{fill:#ca8a04}.wd.nb{fill:#0d9488}
+.wl{font:600 12px system-ui,sans-serif;fill:var(--ink2)}.wl.on{font-weight:800;fill:#a16207}.wl.nb{font-weight:700;fill:var(--safe-d)}
+.nnl{stroke:#0d9488;stroke-width:1.5;stroke-dasharray:4 3}
+.vv6c{display:flex;flex-direction:column;gap:6px}
+.vv6w{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.vv6w .opt{padding:4px 6px;text-align:center;font-size:12.5px}
+.vv6w .opt.sel{background:#fef9e7;border-color:#ca8a04;color:#854d0e}
+.vv6n ol{margin:0;padding-left:20px;font-size:13px;color:var(--ink2);line-height:1.6}
+.vv6n .mono{font-size:11.5px;color:var(--mut)}
+.vv6bars{display:flex;flex-direction:column;gap:4px}
+.vv6bars div{display:grid;grid-template-columns:90px 1fr 44px;gap:8px;align-items:center;font-size:12.5px}
+.vv6bars i{display:block;height:12px;border-radius:6px;background:#ca8a04}
+.vv6bars b{font:700 12.5px var(--mono)}
+.vvsum .nw{white-space:nowrap}
+.vv6u .cardx{padding:7px 10px}.vv6u h3{font-size:13px}.vv6u p{font-size:12px}
+
+</style>
 </head>
-<body class="min-h-screen flex items-center justify-center p-4 md:p-6 text-slate-800">
+<body>
+<main id="main" tabindex="-1"></main>
+<script>
+/* ===== RING AI lab shell (framework shared with Ship It Safely, Build It Right, Night Shift) =====
+   A lab file sets LAB = {key, name, emo, g, story, note, sources} and pushes MODULES, then calls boot(). */
+const MODULES = [];
+let LAB = {};
+const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let ST = null;
+// meta lets the RING AI hub show real progress: n = sections, d = sections complete
+const save = () => { try { ST.meta = { n: MODULES.length, d: MODULES.filter(m => (ST.done[m.id] || []).length >= m.tasks.length).length };
+  localStorage.setItem(LAB.key, JSON.stringify(ST)); } catch (e) {} };
+let LEAVE = [], KEY = null, CURMOD = null;
 
-    <!-- Refined, Modern Centered Widget Container -->
-    <div class="w-full max-w-5xl bg-white border-[3px] border-brand-accent rounded-3xl shadow-[0_20px_60px_-10px_rgba(2,132,199,0.3)] flex flex-col overflow-hidden max-h-[92vh] ring-4 ring-white/50">
-        
-        <!-- Navigation Bar -->
-        <nav class="px-6 py-4 border-b border-slate-100 flex justify-center items-center bg-white/90 sticky top-0 z-50 backdrop-blur-md" aria-label="Lab Navigation">
-            <div class="flex gap-4 bg-slate-50 p-1.5 rounded-full border border-slate-200 shadow-inner">
-                <button onclick="goToStep(1)" id="dot-1" class="nav-dot w-2.5 h-2.5 rounded-full bg-slate-300 hover:bg-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-accent focus:ring-offset-2" aria-label="Step 1: Introduction"></button>
-                <button onclick="goToStep(2)" id="dot-2" class="nav-dot w-2.5 h-2.5 rounded-full bg-slate-300 hover:bg-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-accent focus:ring-offset-2" aria-label="Step 2: Vectors as Position"></button>
-                <button onclick="goToStep(3)" id="dot-3" class="nav-dot w-2.5 h-2.5 rounded-full bg-slate-300 hover:bg-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-accent focus:ring-offset-2" aria-label="Step 3: Vectors as Images"></button>
-                <button onclick="goToStep(4)" id="dot-4" class="nav-dot w-2.5 h-2.5 rounded-full bg-slate-300 hover:bg-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-accent focus:ring-offset-2" aria-label="Step 4: Vectors as Taste"></button>
-                <button onclick="goToStep(5)" id="dot-5" class="nav-dot w-2.5 h-2.5 rounded-full bg-slate-300 hover:bg-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-accent focus:ring-offset-2" aria-label="Step 5: Analysis and Discussion"></button>
-            </div>
-        </nav>
+const CHECK = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4"><path d="M5 12l5 5 9-10"/></svg>';
+const doneList = m => ST.done[m.id] || [];
+const progress = m => doneList(m).length / m.tasks.length;
 
-        <!-- Main Dashboard Area (Scrollable if needed) -->
-        <main class="flex-grow p-5 md:p-8 w-full overflow-y-auto custom-scrollbar" id="main-content" tabindex="-1">
+function drawNav() {
+  document.getElementById('mods').innerHTML = MODULES.map(m => {
+    const done = progress(m) >= 1, cur = m.id === ST.cur;
+    return `<li><a class="mod ${cur ? 'cur' : ''} ${done ? 'done' : ''}" href="#${m.id}" data-go="${m.id}" ${cur ? 'aria-current="page"' : ''}>
+      <span class="tile" style="--g:${m.g}" aria-hidden="true"><span class="emo">${m.emo}</span>${done ? '<span class="tdone">✓</span>' : ''}</span>
+      <span>${m.title}<small>${m.concept}</small></span>${done ? '<span class="vh"> (done)</span>' : ''}</a></li>`;
+  }).join('');
+}
 
-            <!-- Step 1: Introduction (Centered Hero) -->
-            <div id="step-1" class="step-content active">
-                <div class="glass-panel p-8 md:p-12 text-center max-w-2xl mx-auto mt-4">
-                    <div class="inline-flex w-16 h-16 bg-blue-50 rounded-full items-center justify-center mb-5 border border-brand-accent/20 shadow-sm text-brand-accent" aria-hidden="true">
-                        <i class="fa-solid fa-layer-group text-2xl"></i>
-                    </div>
-                    <h2 class="text-3xl md:text-4xl font-bold mb-4 text-slate-900 tracking-tight">
-                        What is a <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-accent to-brand-secondary">Vector?</span>
-                    </h2>
-                    <p class="text-slate-600 text-base md:text-lg leading-relaxed mb-8">
-                        In computer science and machine learning, a vector isn't just an arrow in physics class.
-                        It's an <strong class="text-slate-900 font-semibold">ordered list of numbers</strong>. 
-                        <br><br>
-                        These numbers can represent a <span class="text-brand-accent font-semibold">position</span> in space, 
-                        the <span class="text-brand-success font-semibold">pixels</span> comprising an image, 
-                        or even a profile of your <span class="text-brand-danger font-semibold">entertainment preferences</span>.
-                    </p>
-                    <button onclick="goToStep(2)" class="px-8 py-3 bg-brand-accent hover:bg-sky-600 focus:outline-none focus:ring-4 focus:ring-sky-300 text-white font-semibold rounded-full transition-all transform hover:scale-105 active:scale-95 flex items-center gap-2 mx-auto shadow-md">
-                        Initialize Lab <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
-                    </button>
-                </div>
-            </div>
+function paint() {
+  const m = CURMOD; if (!m) return;
+  const d = doneList(m); let nowSet = false;
+  document.querySelectorAll('#steps li').forEach(li => {
+    const ok = d.includes(li.dataset.k);
+    li.classList.toggle('done', ok);
+    li.querySelector('.ck').innerHTML = ok ? CHECK : '';
+    const now = !ok && !nowSet; li.classList.toggle('now', now); if (now) nowSet = true;
+  });
+  const all = d.length >= m.tasks.length;
+  const nx = document.getElementById('next'), last = MODULES.indexOf(m) === MODULES.length - 1;
+  if (last) { nx.style.visibility = 'hidden'; }
+  else { nx.className = 'btn ' + (all ? 'primary' : 'ghost'); nx.textContent = all ? 'Continue →' : 'Skip ahead →'; }
+  drawNav();
+}
 
-            <!-- Step 2: Robot (Split Layout) -->
-            <div id="step-2" class="step-content">
-                <div class="grid md:grid-cols-12 gap-6 h-full">
-                    <!-- Left Column: Context & Controls -->
-                    <div class="md:col-span-5 space-y-5">
-                        <div class="glass-panel p-5 border-l-4 border-l-brand-secondary bg-white">
-                            <h3 class="text-brand-secondary font-bold text-xs uppercase tracking-wider mb-2 flex items-center">
-                                <i class="fa-solid fa-microchip mr-2" aria-hidden="true"></i>AI Context: Navigation
-                            </h3>
-                            <p class="text-sm text-slate-600 leading-relaxed">
-                                Autonomous systems (like delivery drones) don't see "streets"—they rely on <strong>vectors</strong>. A spatial vector like <code class="text-brand-secondary font-mono font-semibold bg-slate-100 px-1 rounded">[x, y]</code> commands a drone to navigate exactly <span class="italic">x</span> units horizontally and <span class="italic">y</span> units vertically from its origin.
-                            </p>
-                        </div>
+function mark(k) {
+  const m = CURMOD, d = ST.done[m.id] = ST.done[m.id] || [];
+  if (d.includes(k)) return;
+  d.push(k); save(); paint();
+}
 
-                        <div class="glass-panel p-6">
-                            <h3 class="text-lg font-bold text-slate-900 mb-1">Vectors as Spatial Coordinates</h3>
-                            <p class="text-slate-600 text-sm mb-5">
-                                Input a vector to pilot the robot across the grid. Use negative numbers to move left or down.<br>
-                                <span class="inline-block mt-1"><code class="text-slate-800 font-mono font-semibold bg-slate-100 px-1 rounded border border-slate-200">[2, -1]</code> translates to: 2 units right, 1 unit down.</span>
-                            </p>
-                            
-                            <div class="bg-slate-50 p-5 rounded-xl border border-slate-200">
-                                <span class="block text-xs uppercase tracking-wide text-slate-600 mb-3 font-bold" aria-hidden="true">Vector Input (-4 to 4)</span>
-                                <div class="flex gap-3 items-end mb-4">
-                                    <div class="flex flex-col items-center">
-                                        <label for="vec-x" class="text-xs font-semibold mb-1 text-slate-600">X-Axis</label>
-                                        <input type="number" id="vec-x" value="1" min="-4" max="4" class="w-16 bg-white border border-slate-300 rounded-lg p-2 text-center text-slate-900 focus:border-brand-accent focus:ring-2 focus:ring-brand-accent outline-none font-mono text-base font-bold shadow-sm">
-                                    </div>
-                                    <div class="flex flex-col items-center">
-                                        <label for="vec-y" class="text-xs font-semibold mb-1 text-slate-600">Y-Axis</label>
-                                        <input type="number" id="vec-y" value="1" min="-4" max="4" class="w-16 bg-white border border-slate-300 rounded-lg p-2 text-center text-slate-900 focus:border-brand-accent focus:ring-2 focus:ring-brand-accent outline-none font-mono text-base font-bold shadow-sm">
-                                    </div>
-                                    <button onclick="moveRobot()" class="flex-grow bg-brand-secondary hover:bg-indigo-600 focus:outline-none focus:ring-4 focus:ring-indigo-300 text-white p-2.5 rounded-lg font-semibold transition-all shadow-md active:scale-95 text-sm">
-                                        Execute <i class="fa-solid fa-paper-plane ml-1" aria-hidden="true"></i>
-                                    </button>
-                                </div>
-                                <div class="flex justify-between items-center pt-3 border-t border-slate-200">
-                                    <span class="text-slate-600 text-xs font-medium">Current Pos: <span id="robot-pos" class="font-mono text-brand-secondary font-bold text-sm bg-white px-1.5 py-0.5 rounded border border-slate-200 shadow-sm ml-1">[0, 0]</span></span>
-                                    <button onclick="resetRobot()" class="text-slate-500 hover:text-slate-800 focus:outline-none focus:underline text-xs font-medium px-2 py-1 rounded hover:bg-slate-200 transition-colors">Reset Origin</button>
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <button onclick="goToStep(3)" class="w-full py-3 text-slate-600 hover:text-slate-900 border border-slate-200 hover:border-slate-300 bg-slate-50 hover:bg-slate-100 rounded-xl transition-all flex justify-between px-5 items-center group shadow-sm text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-accent">
-                            <span>Proceed to: Vectors as Images</span>
-                            <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition-transform text-brand-accent" aria-hidden="true"></i>
-                        </button>
-                    </div>
-
-                    <!-- Right Column: Visualization -->
-                    <div class="md:col-span-7">
-                        <div class="glass-panel p-6 h-full min-h-[300px] flex flex-col items-center justify-center bg-slate-50 relative overflow-hidden" aria-hidden="true">
-                            <div class="relative w-full max-w-[320px] aspect-square border border-slate-300 bg-white shadow-xl rounded-lg overflow-hidden" id="robot-grid-container">
-                                <div class="absolute inset-0" style="background-image: linear-gradient(#e2e8f0 1px, transparent 1px), linear-gradient(90deg, #e2e8f0 1px, transparent 1px); background-size: 20% 20%;"></div>
-                                <div id="robot-icon" class="absolute w-[20%] h-[20%] flex items-center justify-center text-3xl text-brand-accent robot filter drop-shadow-md transition-all duration-500 ease-out" style="bottom: 0; left: 0;">
-                                    <i class="fa-solid fa-robot"></i>
-                                </div>
-                                <div class="absolute bottom-1 left-1 text-xs text-slate-500 font-mono font-medium bg-white/80 px-1 rounded">0,0</div>
-                                <div class="absolute top-1 right-1 text-xs text-slate-500 font-mono font-medium bg-white/80 px-1 rounded">4,4</div>
-                            </div>
-                            <div class="absolute bottom-4 right-6 text-slate-600 font-mono text-xs bg-white px-2 py-1 rounded border border-slate-200 shadow-sm font-medium">X-Axis &rarr;</div>
-                            <div class="absolute top-6 left-4 text-slate-600 font-mono text-xs bg-white px-2 py-1 rounded border border-slate-200 shadow-sm font-medium">Y-Axis &uarr;</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Step 3: Images (Split Layout) -->
-            <div id="step-3" class="step-content">
-                <div class="grid md:grid-cols-12 gap-6 h-full">
-                    <!-- Left: Context & Interaction -->
-                    <div class="md:col-span-5 space-y-5">
-                         <div class="glass-panel p-5 border-l-4 border-l-brand-success bg-white">
-                            <h3 class="text-brand-success font-bold text-xs uppercase tracking-wider mb-2 flex items-center">
-                                <i class="fa-solid fa-eye mr-2" aria-hidden="true"></i>AI Context: Computer Vision
-                            </h3>
-                            <p class="text-sm text-slate-600 leading-relaxed">
-                                Facial recognition and medical imaging models analyze massive grids of numerical data. By transforming an image into a vector (a list of pixel intensities), algorithms can mathematically compute the similarity between shapes and detect specific patterns.
-                            </p>
-                        </div>
-
-                        <div class="glass-panel p-6">
-                            <h3 class="text-lg font-bold text-slate-900 mb-1">Vectors as Pixel Data</h3>
-                            <p class="text-slate-600 text-sm mb-5">
-                                Toggle the grid to paint. Notice how the computer interprets the image strictly as a sequence of brightness levels (0=Black, 5=Grey, 9=White).
-                            </p>
-                            
-                            <div class="flex justify-center mb-5">
-                                <div class="grid grid-cols-3 gap-2 bg-slate-100 p-3 rounded-xl border border-slate-200 shadow-inner" id="pixel-grid" role="group" aria-label="Interactive drawing grid">
-                                    <!-- Buttons injected via JS for accessibility -->
-                                </div>
-                            </div>
-
-                             <div class="bg-slate-50 p-4 rounded-lg border border-slate-200 font-mono text-sm shadow-sm" aria-live="polite">
-                                <div class="text-slate-600 mb-2 uppercase text-xs font-bold tracking-wide">Resulting Image Vector:</div>
-                                <span class="text-brand-success font-bold text-lg">[</span>
-                                <span id="vector-output" class="text-slate-800 break-all font-semibold leading-relaxed">0, 0, 0...</span>
-                                <span class="text-brand-success font-bold text-lg">]</span>
-                            </div>
-                        </div>
-                        
-                        <button onclick="goToStep(4)" class="w-full py-3 text-slate-600 hover:text-slate-900 border border-slate-200 hover:border-slate-300 bg-slate-50 hover:bg-slate-100 rounded-xl transition-all flex justify-between px-5 items-center group shadow-sm text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-success">
-                            <span>Proceed to: Vectors as Preferences</span>
-                            <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition-transform text-brand-success" aria-hidden="true"></i>
-                        </button>
-                    </div>
-
-                    <!-- Right: Goal & Result -->
-                    <div class="md:col-span-7">
-                        <div class="glass-panel p-8 h-full flex flex-col items-center justify-center bg-slate-50">
-                            <h4 class="text-lg font-bold text-slate-900 mb-6 border-b-2 border-brand-success pb-1">Target Pattern Protocol</h4>
-                            
-                            <div class="flex gap-6 items-center mb-8" aria-hidden="true">
-                                <div class="grid grid-cols-3 gap-1 p-2 bg-slate-200 rounded-xl border border-slate-300 scale-125 shadow-md">
-                                    <div class="w-8 h-8 bg-white rounded-md border border-slate-300"></div>
-                                    <div class="w-8 h-8 bg-slate-900 rounded-md border border-slate-800"></div>
-                                    <div class="w-8 h-8 bg-white rounded-md border border-slate-300"></div>
-                                    
-                                    <div class="w-8 h-8 bg-slate-900 rounded-md border border-slate-800"></div>
-                                    <div class="w-8 h-8 bg-white rounded-md border border-slate-300"></div>
-                                    <div class="w-8 h-8 bg-slate-900 rounded-md border border-slate-800"></div>
-                                    
-                                    <div class="w-8 h-8 bg-white rounded-md border border-slate-300"></div>
-                                    <div class="w-8 h-8 bg-slate-900 rounded-md border border-slate-800"></div>
-                                    <div class="w-8 h-8 bg-white rounded-md border border-slate-300"></div>
-                                </div>
-                            </div>
-                            
-                            <div class="text-center space-y-2 mb-8">
-                                <div class="text-slate-600 text-sm font-semibold uppercase tracking-wide">Target Vector Required:</div>
-                                <code class="font-mono text-slate-800 font-bold text-sm bg-white px-3 py-1.5 rounded-lg border border-slate-300 shadow-sm inline-block mt-1">[9, 0, 9, 0, 9, 0, 9, 0, 9]</code>
-                            </div>
-
-                            <div class="w-full max-w-sm bg-white rounded-2xl p-5 text-center border border-slate-200 shadow-lg">
-                                <div class="text-xs text-slate-500 mb-1 uppercase font-bold tracking-wider">Similarity Score</div>
-                                <div id="match-status" class="text-4xl font-black text-slate-400 transition-all duration-300 font-mono" aria-live="polite">
-                                    0% Match
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Step 4: Recommender (Split Layout) -->
-            <div id="step-4" class="step-content">
-                 <div class="grid md:grid-cols-12 gap-6 h-full">
-                    <!-- Left: Controls -->
-                    <div class="md:col-span-5 space-y-5">
-                         <div class="glass-panel p-5 border-l-4 border-l-brand-danger bg-white">
-                            <h3 class="text-brand-danger font-bold text-xs uppercase tracking-wider mb-2 flex items-center">
-                                <i class="fa-solid fa-wand-magic-sparkles mr-2" aria-hidden="true"></i>AI Context: Recommendation
-                            </h3>
-                            <p class="text-sm text-slate-600 leading-relaxed">
-                                Content platforms quantify your behavior into a <strong>User Vector</strong>. The algorithm computes the mathematical distance between your vector and others in a high-dimensional space to recommend data neighbors with similar profiles.
-                            </p>
-                        </div>
-
-                        <div class="glass-panel p-6">
-                            <div class="flex justify-between items-center mb-5">
-                                <h3 class="text-lg font-bold text-slate-900">Define Taste Profile</h3>
-                            </div>
-                            
-                            <div class="space-y-5">
-                                <div class="genre-slider">
-                                    <label for="val-0-slider" class="flex justify-between text-xs font-bold text-slate-600 uppercase mb-2">
-                                        <span>Action</span> <span id="val-0" class="text-brand-danger bg-brand-danger/10 px-2 py-0.5 rounded">5</span>
-                                    </label>
-                                    <input type="range" id="val-0-slider" min="0" max="10" value="5" class="w-full focus:outline-none" oninput="updatePreferences(0, this.value)">
-                                </div>
-                                <div class="genre-slider">
-                                    <label for="val-1-slider" class="flex justify-between text-xs font-bold text-slate-600 uppercase mb-2">
-                                        <span>Romance</span> <span id="val-1" class="text-brand-danger bg-brand-danger/10 px-2 py-0.5 rounded">5</span>
-                                    </label>
-                                    <input type="range" id="val-1-slider" min="0" max="10" value="5" class="w-full focus:outline-none" oninput="updatePreferences(1, this.value)">
-                                </div>
-                                <div class="genre-slider">
-                                    <label for="val-2-slider" class="flex justify-between text-xs font-bold text-slate-600 uppercase mb-2">
-                                        <span>Comedy</span> <span id="val-2" class="text-brand-danger bg-brand-danger/10 px-2 py-0.5 rounded">5</span>
-                                    </label>
-                                    <input type="range" id="val-2-slider" min="0" max="10" value="5" class="w-full focus:outline-none" oninput="updatePreferences(2, this.value)">
-                                </div>
-                                <div class="genre-slider">
-                                    <label for="val-3-slider" class="flex justify-between text-xs font-bold text-slate-600 uppercase mb-2">
-                                        <span>Documentary</span> <span id="val-3" class="text-brand-danger bg-brand-danger/10 px-2 py-0.5 rounded">5</span>
-                                    </label>
-                                    <input type="range" id="val-3-slider" min="0" max="10" value="5" class="w-full focus:outline-none" oninput="updatePreferences(3, this.value)">
-                                </div>
-                            </div>
-                            
-                            <div class="mt-6 pt-4 border-t border-slate-200 text-center bg-slate-50 rounded-b-xl -mx-6 -mb-6 pb-4" aria-live="polite">
-                                <span class="block text-xs uppercase tracking-wide text-slate-500 font-bold mb-1">Generated User Vector</span>
-                                <code id="user-pref-vector" class="text-brand-danger font-mono font-bold text-lg bg-white px-3 py-1 rounded shadow-sm border border-brand-danger/20 inline-block">[5, 5, 5, 5]</code>
-                            </div>
-                        </div>
-                        
-                        <button onclick="goToStep(5)" class="w-full py-3 text-slate-600 hover:text-slate-900 border border-slate-200 hover:border-slate-300 bg-slate-50 hover:bg-slate-100 rounded-xl transition-all flex justify-between px-5 items-center group shadow-sm text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-danger">
-                            <span>Proceed to: Analysis Module</span>
-                            <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition-transform text-brand-danger" aria-hidden="true"></i>
-                        </button>
-                    </div>
-
-                    <!-- Right: Results -->
-                    <div class="md:col-span-7">
-                        <div class="glass-panel p-6 h-full flex flex-col bg-slate-50 min-h-[350px]">
-                            <h4 class="text-base font-bold text-slate-900 mb-4 flex items-center gap-2 border-b-2 border-brand-danger pb-2 inline-block self-start">
-                                <i class="fa-solid fa-users-viewfinder text-brand-danger" aria-hidden="true"></i> Nearest Data Neighbors
-                            </h4>
-                            <p class="text-xs text-slate-500 mb-3 font-medium">Sorted by mathematical proximity (distance) to your User Vector.</p>
-                            <div class="flex-grow overflow-y-auto pr-2 space-y-3 custom-scrollbar" id="persona-list" aria-live="polite">
-                                <!-- Cards injected by JS -->
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Step 5: Discussion (Multi-Challenge) -->
-            <div id="step-5" class="step-content">
-                 <div class="grid md:grid-cols-12 gap-6 h-full">
-                    <!-- Left: The Question -->
-                    <div class="md:col-span-5">
-                        <div class="glass-panel p-8 h-full flex flex-col justify-center bg-white">
-                            <div class="flex justify-between items-center mb-4 pb-3 border-b border-slate-100">
-                                <h2 class="text-xl font-bold text-slate-900">Analysis & Discussion</h2>
-                                <span id="challenge-counter" class="text-xs bg-slate-100 px-2.5 py-1 rounded-md text-slate-700 font-mono font-bold border border-slate-200 shadow-sm" aria-live="polite">1/3</span>
-                            </div>
-                            
-                            <h3 id="challenge-title" class="text-brand-accent font-bold text-lg mb-2">Challenge 1</h3>
-                            <p id="challenge-desc" class="text-slate-600 mb-8 text-sm leading-relaxed">Analyze distance.</p>
-                            
-                            <div class="bg-slate-50 p-6 rounded-2xl border border-slate-200 shadow-inner text-center">
-                                <p id="target-label" class="text-xs font-bold text-slate-500 mb-2 uppercase tracking-wide">Target Vector</p>
-                                <div id="target-val" class="font-mono text-3xl text-slate-900 font-black tracking-tight bg-white inline-block px-4 py-2 rounded-lg shadow-sm border border-slate-200">[10, 10, 10]</div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Right: The Options -->
-                    <div class="md:col-span-7">
-                        <div class="glass-panel p-8 h-full flex flex-col justify-center bg-slate-50">
-                            <fieldset>
-                                <legend class="sr-only">Select the closest vector option</legend>
-                                <div class="grid grid-cols-2 gap-4 mb-6" id="options-container">
-                                    <!-- Buttons injected via JS -->
-                                </div>
-                            </fieldset>
-
-                            <div id="feedback-area" class="hidden animate-float mb-4 min-h-[90px]" aria-live="assertive">
-                                <!-- Feedback injected via JS -->
-                            </div>
-
-                            <div class="mt-auto pt-5 flex gap-3 justify-center items-center border-t border-slate-200">
-                                <button onclick="restartInteractive()" class="px-5 py-2 text-sm text-slate-600 font-semibold border border-slate-300 bg-white rounded-lg hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-400 transition-colors shadow-sm">Restart</button>
-                                <button onclick="revealAnswer()" class="px-5 py-2 text-sm text-white font-semibold border border-transparent bg-slate-800 rounded-lg hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-900 transition-colors shadow-md">Reveal Answer</button>
-                                <button id="next-btn" onclick="nextChallenge()" class="px-5 py-2 text-sm bg-brand-accent text-white rounded-lg hover:bg-sky-700 focus:outline-none focus:ring-2 focus:ring-brand-accent transition-colors hidden font-bold shadow-md">Next Challenge &rarr;</button>
-                                <button id="restart-btn" onclick="location.reload()" class="px-5 py-2 text-sm bg-brand-success text-white rounded-lg hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-brand-success transition-colors hidden font-bold shadow-md"><i class="fa-solid fa-rotate-right mr-2" aria-hidden="true"></i> Complete Lab</button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-        </main>
+function show(id, focus) {
+  LEAVE.forEach(f => { try { f(); } catch (e) {} }); LEAVE = []; KEY = null;
+  const m = MODULES.find(x => x.id === id) || MODULES[0]; CURMOD = m; ST.cur = m.id; save();
+  const i = MODULES.indexOf(m);
+  const main = document.getElementById('main');
+  main.innerHTML = `
+  <header class="top">
+    <div class="ticket"><span class="tile big" style="--g:${m.g}" aria-hidden="true"><span class="emo">${m.emo}</span></span>
+      <div><h1>${m.heading}</h1><div class="from">${m.concept}</div></div></div>
+  </header>
+  <div class="body" ${m.colW ? `style="grid-template-columns:${m.colW}px 1fr"` : ''}>
+    <div class="col">
+      ${m.memo ? `<div class="memo"><div class="who"><span class="avatar" aria-hidden="true">${m.memo[0]}</span>${m.memo[1]}</div><p>${m.memo[2]}</p></div>` : ''}
+      ${m.analogy ? `<div class="analogy"><b>${m.analogyLabel || 'The analogy'}</b><p>${m.analogy}</p></div>` : ''}
+      <div class="steps"><h2>Your tasks</h2><ol id="steps">${m.tasks.map(([k, h]) => `<li data-k="${k}"><span class="ck" aria-hidden="true"></span><span>${h}</span></li>`).join('')}</ol>
+        ${m.hint ? `<p class="hint">${m.hint}</p>` : ''}</div>
     </div>
+    <section class="lab" aria-label="${esc(m.labLabel || m.title)}">${m.lab}</section>
+  </div>
+  <footer class="foot">
+    <button class="btn ghost" id="prev" ${i === 0 ? 'disabled style="visibility:hidden"' : ''}>← ${i > 0 ? MODULES[i - 1].title : ''}</button>
+    <div class="dots" aria-hidden="true">${MODULES.map((x, j) => `<span class="dot ${j <= i ? 'on' : ''}"></span>`).join('')}</div>
+    <button class="btn" id="next"></button>
+  </footer>`;
+  document.getElementById('prev').onclick = () => show(MODULES[i - 1].id, true);
+  document.getElementById('next').onclick = () => { if (i < MODULES.length - 1) show(MODULES[i + 1].id, true); };
+  m.init(API);
+  paint();
+  if (focus) { main.focus({ preventScroll: true }); }
+  if (location.hash !== '#' + m.id) history.replaceState(null, '', '#' + m.id);
+}
 
-    <!-- Application Logic -->
-    <script>
-        // --- Navigation Logic ---
-        function goToStep(stepNum) {
-            document.querySelectorAll('.step-content').forEach(el => el.classList.remove('active'));
-            document.getElementById(`step-${stepNum}`).classList.add('active');
-            
-            document.querySelectorAll('.nav-dot').forEach(el => {
-                el.classList.remove('active', 'bg-brand-accent');
-                el.classList.add('bg-slate-300');
-                el.setAttribute('aria-current', 'false');
-            });
-            const activeDot = document.getElementById(`dot-${stepNum}`);
-            activeDot.classList.add('active');
-            activeDot.classList.remove('bg-slate-300');
-            activeDot.setAttribute('aria-current', 'step');
-            
-            // Manage focus for accessibility
-            const mainContent = document.getElementById('main-content');
-            mainContent.scrollTop = 0;
+const API = {
+  $: id => document.getElementById(id),
+  mark, has: k => doneList(CURMOD).includes(k),
+  onKey: f => { KEY = f; },
+  onLeave: f => LEAVE.push(f),
+  data: (k, v) => { if (v === undefined) return ST.data[k]; ST.data[k] = v; save(); },
+  allDone: () => MODULES.every(m => progress(m) >= 1),
+  modules: () => MODULES, progress,
+};
+
+function flash(el, cls) { if (!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); setTimeout(() => el.classList.remove(cls), 900); }
+function tabs(API, pfx, names, onSwitch) {
+  const $ = API.$;
+  const set = t => { names.forEach(n => { const on = n === t; $(pfx + 't' + n).setAttribute('aria-selected', on); $(pfx + 'pane' + n).hidden = !on; }); if (onSwitch) onSwitch(t); };
+  names.forEach(n => $(pfx + 't' + n).onclick = () => set(n));
+  return set;
+}
+
+/* Check-module quiz. items: [{q, o:[options], a: index, why, f:{wrongIndex: hint}}]. Saves answers under key.
+   First answer counts for the score; the student can retry after seeing the reasoning.
+   paged: one question at a time with numbered buttons (use when items do not fit). */
+function quiz(API, el, items, key, onAll, paged) {
+  const ans = API.data(key) || {};
+  let cur = 0;
+  if (paged) { const k = items.findIndex((it, i) => !(ans[i] && ans[i].pick === it.a)); cur = k < 0 ? 0 : k; }
+  const score = () => items.filter((it, i) => ans[i] && ans[i].first === it.a).length;
+  const itemHTML = (it, i) => { const a = ans[i], pick = a ? a.pick : null, ok = pick === it.a;
+    return `<div class="qi ${a ? (ok ? 'ok' : 'no') : ''}"><p class="qq"><span class="qn">${i + 1}</span>${it.q}</p>
+      <div class="opts ${paged ? 'col1' : ''}">${it.o.map((o, j) => `<button type="button" class="opt ${pick === j ? (ok ? 'ok' : 'no') : ''}" data-i="${i}" data-j="${j}" aria-pressed="${pick === j}">${o}</button>`).join('')}</div>
+      ${a ? `<div class="fbk ${ok ? 'ok' : 'no'}" aria-live="polite"><b>${ok ? 'Right.' : 'Not quite.'}</b> ${ok ? it.why : ((it.f && it.f[pick]) || 'Try another answer.')}</div>` : ''}</div>`; };
+  function draw() {
+    if (!paged) { el.innerHTML = items.map(itemHTML).join(''); return; }
+    const done = i => ans[i] && ans[i].pick === items[i].a;
+    el.innerHTML = `<div class="qnav" role="group" aria-label="Questions">${items.map((it, i) => `<button type="button" class="qb ${i === cur ? 'cur' : ''} ${ans[i] ? (done(i) ? 'ok' : 'no') : ''}" data-q="${i}" aria-label="Question ${i + 1}${ans[i] ? (done(i) ? ', right' : ', try again') : ''}" ${i === cur ? 'aria-current="true"' : ''}>${i + 1}</button>`).join('')}
+      <span class="qnext">${done(cur) && cur < items.length - 1 ? `<button type="button" class="go" data-q="${cur + 1}">Next question →</button>` : ''}</span></div>${itemHTML(items[cur], cur)}`;
+  }
+  el.addEventListener('click', e => {
+    const q = e.target.closest('[data-q]'); if (q) { cur = +q.dataset.q; draw(); const f = el.querySelector('.opt'); f && f.focus(); return; }
+    const b = e.target.closest('[data-j]'); if (!b) return;
+    const i = +b.dataset.i, j = +b.dataset.j; const a = ans[i] || { first: j }; a.pick = j; ans[i] = a; API.data(key, ans);
+    draw(); const nb = el.querySelector(`[data-i="${i}"][data-j="${j}"]`); nb && nb.focus();
+    if (items.every((it, k) => ans[k] && ans[k].pick === it.a) && onAll) onAll(score(), items.length); });
+  draw();
+  if (items.every((it, k) => ans[k] && ans[k].pick === it.a) && onAll) onAll(score(), items.length);
+  return { score, total: items.length };
+}
+
+/* Print a report. Some embedded previews block window.print(); if no print dialog opens,
+   offer the report as a download that prints itself. */
+function printReport(btn, el) {
+  let opened = false; const f = () => { opened = true; };
+  window.addEventListener('beforeprint', f, { once: true });
+  try { window.print(); } catch (e) {}
+  setTimeout(() => {
+    window.removeEventListener('beforeprint', f); if (opened) return;
+    const old = document.querySelector('.pblock'); if (old) old.remove();
+    const css = [...document.querySelectorAll('style')].map(s => s.textContent).join('\n');
+    const doc = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>${esc(document.title)}: summary</title><style>${css}
+      html,body{height:auto}body{display:block;overflow:visible;background:#fff;padding:24px;max-width:780px;margin:0 auto}.go,.fb,label.fl,.pblock,.reflect textarea{display:none!important}</style></head>
+      <body>${el.outerHTML}<script>window.onload=()=>print()<\/script></body></html>`;
+    const url = URL.createObjectURL(new Blob([doc], { type: 'text/html' }));
+    btn.insertAdjacentHTML('afterend', `<p class="minor pblock">This window blocks printing. <a href="${url}" download="summary.html">Download the summary</a>, open it, and print or save it as a PDF from there.</p>`);
+    const a = document.querySelector('.pblock a');
+    a.onclick = async e => {
+      const cl = window.claude, dl = cl && cl.use ? await cl.use('downloads').catch(() => null) : null;
+      if (!dl) return;
+      e.preventDefault();
+      try { await dl.save({ filename: 'summary.html', data: doc }); } catch (err) { if (err && err.code !== 'declined') a.textContent = 'Download unavailable here'; }
+    };
+  }, 500);
+}
+
+/* Final module: printable summary with a short reflection.
+   o: {emo, g, title, concept, heading, memo, analogy, rows(API) -> [[emo, title, detail, done]], takeaways:[], prompt} */
+function summaryModule(o) {
+  return {
+    id: 'sum', emo: o.emo || '📄', g: o.g || '#0f766e', title: o.title || 'Summary', concept: o.concept || 'Reflection and PDF',
+    heading: o.heading, memo: o.memo, analogy: o.analogy, analogyLabel: o.analogyLabel,
+    tasks: [['reflect', 'Answer the reflection question in a few sentences.'], ['sign', 'Sign your summary. Print it or save it as a PDF if your instructor asks.']],
+    hint: o.hint || 'Your summary stays in this browser. Nothing is sent anywhere.',
+    labLabel: 'Summary and reflection',
+    lab: `<div class="rep" id="sumrep"></div>`,
+    init(API) {
+      const $ = API.$;
+      function draw() {
+        const rows = o.rows(API), signed = API.data('sum_signed'), text = API.data('sum_reflect') || '';
+        const ready = text.trim().split(/\s+/).filter(Boolean).length >= 15;
+        $('sumrep').innerHTML = `<div class="rh"><b>${o.reportTitle || LAB.name + ': summary'}</b><span>RING AI · EPNC</span></div>
+          <div class="rgrid">
+            <div><p class="lblx">What you did</p><ul class="rlist">${rows.map(r => `<li><span class="emo">${r[0]}</span><span><b>${r[1]}</b><small>${r[2]}</small></span><span class="rk">${r[3] ? '✓' : ''}</span></li>`).join('')}</ul></div>
+            <div><p class="lblx">Key ideas</p><ul class="takes">${o.takeaways.map(t => `<li>${t}</li>`).join('')}</ul></div>
+          </div>
+          <div class="reflect"><p class="lblx">Reflection</p><p class="rq">${o.prompt}</p>
+            ${signed ? `<p class="rtext">${esc(text)}</p>` : `<label class="vh" for="sumtext">Your reflection</label><textarea id="sumtext" maxlength="1500" placeholder="Write at least 15 words.">${esc(text)}</textarea>`}</div>
+          <div class="rsign">${signed ? `<p>Signed by <b>${esc(signed.n || 'a student')}</b> · ${signed.d}</p><div class="fb"><button class="go" id="sumprint" type="button">Print or save as PDF</button><button class="go alt" id="sumedit" type="button">Edit</button></div>`
+            : `<label class="fl" for="sumname">Your name for the summary (stays in this browser)</label><div class="fb"><input id="sumname" maxlength="60" autocomplete="off"><button class="go" id="sumsign" type="button" ${ready ? '' : 'disabled'}>Sign the summary</button></div>
+              <p class="minor" id="sumready">${ready ? 'Ready to sign.' : 'Write at least 15 words in your reflection first.'}</p>`}</div>`;
+        if (signed) {
+          $('sumprint').onclick = () => printReport($('sumprint'), $('sumrep'));
+          $('sumedit').onclick = () => { API.data('sum_signed', null); draw(); };
+        } else {
+          $('sumtext').oninput = e => { API.data('sum_reflect', e.target.value);
+            const ok = e.target.value.trim().split(/\s+/).filter(Boolean).length >= 15;
+            $('sumsign').disabled = !ok; $('sumready').textContent = ok ? 'Ready to sign.' : 'Write at least 15 words in your reflection first.';
+            if (ok) API.mark('reflect'); };
+          $('sumsign').onclick = () => { API.data('sum_signed', { n: $('sumname').value.trim(), d: new Date().toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) }); API.mark('reflect'); API.mark('sign'); draw(); };
         }
+      }
+      draw();
+    }
+  };
+}
 
-        // --- Step 2: Robot Logic ---
-        let robotX = 0;
-        let robotY = 0;
-        const GRID_SIZE = 4; 
+function boot() {
+  ST = (() => { try { return JSON.parse(localStorage.getItem(LAB.key)) || null; } catch (e) { return null; } })() || { cur: MODULES[0].id, done: {}, data: {} };
+  document.body.insertAdjacentHTML('afterbegin', `<a class="skip" href="#main">Skip to the lab</a>
+  <nav aria-label="Lab sections">
+    <div class="brand"><span class="tile big" style="--g:${LAB.g}" aria-hidden="true"><span class="emo">${LAB.emo}</span></span><b>${LAB.name}</b></div>
+    <p class="story">${LAB.story}</p>
+    <ol class="mods" id="mods"></ol>
+    <div class="navfoot">
+      <a href="https://jjirik77.github.io/#disc/d-stem">← Teaching Library</a>
+      ${LAB.sources ? '<button class="linkbtn" id="srcBtn" type="button">Sources and accuracy</button>' : ''}
+      <button class="linkbtn" id="resetAll" type="button">Start over</button>
+      <p>${LAB.note ? LAB.note + ' ' : ''}Education Pathway National Center (EPNC) · CC BY-NC-SA 4.0</p></div>
+  </nav>
+  ${LAB.sources ? `<dialog class="src" id="srcDlg" aria-labelledby="srcTitle"><div class="sh"><b id="srcTitle">Sources and accuracy</b><button class="ib" id="srcClose" aria-label="Close">✕</button></div><div class="sb">${LAB.sources}</div></dialog>` : ''}`);
+  document.addEventListener('keydown', e => { if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName) || !KEY) return; KEY(e); });
+  document.getElementById('mods').addEventListener('click', e => { const a = e.target.closest('[data-go]'); if (!a) return; e.preventDefault(); show(a.dataset.go, true); });
+  document.getElementById('resetAll').onclick = () => { if (confirm('Start over? This clears your progress in this browser.')) { ST = { cur: MODULES[0].id, done: {}, data: {} }; save(); show(MODULES[0].id, true); } };
+  if (LAB.sources) {
+    const d = document.getElementById('srcDlg');
+    document.getElementById('srcBtn').onclick = () => d.showModal();
+    document.getElementById('srcClose').onclick = () => d.close();
+  }
+  window.addEventListener('hashchange', () => { const id = location.hash.slice(1); if (id && id !== ST.cur && MODULES.some(m => m.id === id)) show(id, true); });
+  const h = location.hash.slice(1);
+  show(MODULES.some(m => m.id === h) ? h : ST.cur);
+}
 
-        function updateRobotVisuals() {
-            const leftPerc = (robotX / (GRID_SIZE + 1)) * 100;
-            const bottomPerc = (robotY / (GRID_SIZE + 1)) * 100;
+// title: VectorVerse: vectors, distance and cosine similarity
+LAB = {
+  key: 'ring-vectors-v2', name: 'VectorVerse', emo: '📐', g: '#0891b2',
+  story: 'You intern at <b>VectorVerse</b>, a student app studio. Every feature starts by turning data into lists of numbers.',
+  note: 'VectorVerse, its people and all data are fictional.',
+  sources: `<p>The math in this lab (vectors, vector addition, Euclidean distance, dot product and cosine similarity) is standard high school and early college linear algebra. All ratings, word coordinates and word vectors are made up for teaching.</p>
+    <p><b>Claims about real AI systems</b></p><ul>
+    <li>Word and text embeddings: Mikolov et al., "Efficient Estimation of Word Representations in Vector Space" (word2vec, 2013); Reimers and Gurevych, "Sentence-BERT" (2019).</li>
+    <li>Embedding sizes: common open sentence-embedding models use 384 or 768 numbers; OpenAI's text-embedding-3 models use 1,536 or 3,072 (OpenAI embeddings guide, checked mid-2026).</li>
+    <li>Score ranges: OpenAI's embeddings FAQ noted that scores from its text-embedding-ada-002 model mostly fall between about 0.7 and 1, so even unrelated text scores well above 0. Rankings matter more than raw scores.</li>
+    <li>Opposites such as hot and cold appear in similar sentences, so embedding models usually give them a clearly positive score, not −1. The hot, warm, cold and tax scores in this lab are made-up numbers that show this typical pattern. Real values depend on the model.</li>
+    <li>Vision: modern image models compare learned feature vectors, not raw pixels. Convolution and pooling make features change much less when an object shifts a little (Goodfellow, Bengio and Courville, <i>Deep Learning</i>, 2016, chapter 9).</li>
+    <li>Recommenders: real systems learn their dimensions from behavior (what people watch, skip and rate) and often score matches with a dot product or cosine. The four named genres here are a simplification.</li></ul>`
+};
 
-            const robot = document.getElementById('robot-icon');
-            robot.style.left = `${leftPerc}%`;
-            robot.style.bottom = `${bottomPerc}%`;
-            
-            document.getElementById('robot-pos').innerText = `[${robotX}, ${robotY}]`;
-        }
+/* ===== shared helpers ===== */
+const GEN = ['Action', 'Comedy', 'Documentary', 'Animation'];
+const nm = n => (n < 0 ? '−' + Math.abs(n) : String(n));
+const vs = a => '[' + a.map(nm).join(', ') + ']';
+const pn = n => (n < 0 ? '(' + nm(n) + ')' : String(n));
+const f2 = x => (Math.abs(x) < 0.005 ? 0 : x).toFixed(2).replace('-', '−');
+const vdist = (a, b) => Math.sqrt(a.reduce((s, x, i) => s + (x - b[i]) ** 2, 0));
+const vdot = (a, b) => a.reduce((s, x, i) => s + x * b[i], 0);
+const vlen = a => Math.sqrt(vdot(a, a));
+const vcos = (a, b) => vdot(a, b) / (vlen(a) * vlen(b));
+const stp = (id, label, val) => `<span class="vvs" role="group" aria-label="${label}"><button type="button" class="ib" data-st="${id}" data-d="-1" aria-label="${label}: decrease">−</button><output id="${id}">${nm(val)}</output><button type="button" class="ib" data-st="${id}" data-d="1" aria-label="${label}: increase">+</button></span>`;
+const numIn = (s, ans) => { const v = parseFloat(String(s).replace('−', '-').replace(',', '.')); return !isNaN(v) && Math.abs(v - ans) < 0.011; };
+const getMe = API => API.data('me') || [4, 2, 1, 5];
+const MDONE = (API, id) => API.progress(API.modules().find(x => x.id === id)) >= 1;
 
-        function moveRobot() {
-            const dx = parseInt(document.getElementById('vec-x').value) || 0;
-            const dy = parseInt(document.getElementById('vec-y').value) || 0;
-            
-            let newX = robotX + dx;
-            let newY = robotY + dy;
+/* ===== 1. Lists of numbers ===== */
+MODULES.push({
+  id: 'm1', emo: '🔢', g: '#0891b2', title: 'Lists of numbers', concept: 'What a vector is',
+  heading: 'A vector is an ordered list of numbers',
+  memo: ['TB', 'Mr. Bell, data science mentor', '"Computers cannot see a picture or know your taste in movies. They only work with numbers. So we turn every image, rating and word into a <b>vector</b>: a list of numbers in a fixed order."'],
+  analogy: 'A vector is like a <em>row in a spreadsheet</em>. Column 1 always means the same thing. Move a number to another column and you describe something else.',
+  tasks: [['img', 'Paint the 3 by 3 image so it matches the target X.'], ['rate', 'Set your own movie ratings.'], ['word', 'Open the Word tab and answer its question.']],
+  hint: 'Click a pixel to cycle its brightness: 0 (black), 5 (gray), 9 (white). The computer reads the grid row by row, left to right.',
+  labLabel: 'Three kinds of data as vectors',
+  lab: `<div class="labhead"><div class="tabs" role="tablist">
+      <button role="tab" id="v1tA" aria-selected="true">🖼️ Image</button>
+      <button role="tab" id="v1tB" aria-selected="false">🎬 Ratings</button>
+      <button role="tab" id="v1tC" aria-selected="false">💬 Word</button></div></div>
+    <div class="tabpane" id="v1paneA"><div class="pad">
+      <div class="vv1img">
+        <div><p class="lblx">Your image (click a pixel)</p><div class="vvpx" id="v1grid"></div></div>
+        <div><p class="lblx">Target</p><div class="vvpx sm" id="v1tgt" role="img" aria-label="Target: a white X on black. Corners and center are white."></div></div>
+        <div class="vvnote"><b>Brightness scale</b><span><i class="sw" style="background:#1e293b"></i>0 black</span><span><i class="sw" style="background:#94a3b8"></i>5 gray</span><span><i class="sw" style="background:#fff"></i>9 white</span></div>
+      </div>
+      <div><p class="lblx">Your image as a vector</p><div class="vvrow" id="v1vec"></div></div>
+      <div><p class="lblx">Target as a vector</p><div class="vvrow" id="v1tv"></div></div>
+      <div class="fbk" id="v1fb" aria-live="polite"></div></div></div>
+    <div class="tabpane" id="v1paneB" hidden><div class="pad">
+      <p class="vvp">Rate each kind of movie from 0 (never) to 5 (love it). The four numbers, in this order, are your <b>taste vector</b>. Later modules use it.</p>
+      <div class="vvrates" id="v1rates"></div>
+      <div><p class="lblx">Your taste vector</p><div class="vvbig mono" id="v1me" aria-live="polite"></div></div>
+      <div class="fbk" id="v1rfb">Order matters. Position 1 is always Action. If you swap two numbers, you describe a different person.</div>
+      <div class="cardx"><h3>🔎 How real apps do it</h3><p>Real recommenders do not ask you to rate four named genres. They learn their own numbers from what millions of people watch, skip and replay. Those positions usually have no simple name.</p></div></div></div>
+    <div class="tabpane" id="v1paneC" hidden><div class="pad">
+      <p class="vvp">Words can be vectors too. An AI <b>embedding model</b> turns each word into a list of numbers called an <b>embedding</b>. These numbers are made up for this lab:</p>
+      <div class="vvword"><b>"pizza"</b><span class="mono">[0.12, −0.48, 0.91, 0.05, −0.33, 0.67, … ]</span><small>Real models use a few hundred to a few thousand numbers per word.</small></div>
+      <div class="g2"><div class="cardx"><h3>🎬 Your ratings</h3><p>You chose each number. Each position has a name: Action, Comedy, Documentary, Animation.</p></div>
+        <div class="cardx"><h3>💬 A word embedding</h3><p>A model learns the numbers by reading huge amounts of text. The positions usually have no human name.</p></div></div>
+      <div class="qz" id="v1q"></div></div></div>`,
+  init(API) {
+    const $ = API.$;
+    const T = [9, 0, 9, 0, 9, 0, 9, 0, 9], NEXT = { 0: 5, 5: 9, 9: 0 }, COL = { 0: '#1e293b', 5: '#94a3b8', 9: '#ffffff' }, NAME = { 0: 'black', 5: 'gray', 9: 'white' };
+    const px = API.data('v1px') || [0, 0, 0, 0, 0, 0, 0, 0, 0];
+    $('v1tgt').innerHTML = T.map(v => `<span style="background:${COL[v]}"></span>`).join('');
+    const row = (a, cmp) => a.map((v, i) => `<span class="vc ${cmp ? (v === T[i] ? 'ok' : 'no') : ''}"><small>${i + 1}</small>${v}${cmp ? `<i>${v === T[i] ? '✓' : '✗'}</i>` : ''}</span>`).join('');
+    $('v1tv').innerHTML = row(T, false);
+    function drawImg() {
+      $('v1grid').innerHTML = px.map((v, i) => `<button type="button" data-p="${i}" style="background:${COL[v]}" aria-label="Pixel row ${Math.floor(i / 3) + 1}, column ${i % 3 + 1}: ${v}, ${NAME[v]}"><span class="${v === 9 ? 'dk' : ''}">${v}</span></button>`).join('');
+      $('v1vec').innerHTML = row(px, true);
+      const n = px.filter((v, i) => v === T[i]).length, fb = $('v1fb');
+      if (n === 9) { API.mark('img'); fb.className = 'fbk ok'; fb.innerHTML = '<b>✓ Match.</b> Same picture, same list of numbers. A small 28 by 28 photo is a list of 784 numbers. A color phone photo has millions.'; }
+      else { fb.className = 'fbk'; fb.innerHTML = `Positions that match the target: <b>${n} of 9</b>. ${n === 4 && px.every(v => v === 0) ? 'The black pixels already match. Now light up the X.' : 'Compare your vector with the target, position by position.'}`; }
+    }
+    $('v1grid').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (!b) return; const i = +b.dataset.p;
+      px[i] = NEXT[px[i]]; API.data('v1px', px); drawImg(); $('v1grid').querySelector(`[data-p="${i}"]`).focus(); });
+    drawImg();
+    /* ratings */
+    const me = getMe(API);
+    function drawRates() {
+      $('v1rates').innerHTML = GEN.map((g, i) => `<div class="vvrate"><b>${i + 1}. ${g}</b>${stp('v1r' + i, g + ' rating', me[i])}<span class="vvbar" aria-hidden="true"><i style="width:${me[i] * 20}%"></i></span></div>`).join('');
+      $('v1me').textContent = vs(me);
+    }
+    $('v1rates').addEventListener('click', e => { const b = e.target.closest('[data-st]'); if (!b) return; const i = +b.dataset.st.slice(3);
+      me[i] = Math.max(0, Math.min(5, me[i] + +b.dataset.d)); API.data('me', me); API.mark('rate'); drawRates();
+      $('v1rates').querySelector(`[data-st="${b.dataset.st}"][data-d="${b.dataset.d}"]`).focus(); });
+    drawRates();
+    quiz(API, $('v1q'), [{ q: 'Who picks the numbers in a word\'s embedding?', o: ['A person types them in, one per word.', 'An embedding model learns them from lots of text.', 'They are the letters\' places in the alphabet.'], a: 1,
+      why: 'The model adjusts the numbers while it trains so that words used in similar ways end up with similar lists. Nobody types them in.',
+      f: { 0: 'There are far too many words and numbers for people to set by hand.', 2: 'Then "cat" and "act" would look almost the same. The numbers come from how words are used.' } }], 'v1w', () => API.mark('word'));
+    const tab = tabs(API, 'v1', ['A', 'B', 'C']);
+    tab(!API.has('img') ? 'A' : !API.has('rate') ? 'B' : 'C');
+  }
+});
 
-            if (newX < 0 || newX > GRID_SIZE || newY < 0 || newY > GRID_SIZE) {
-                alert("Out of bounds constraint! Keep resultant coordinates between 0 and 4.");
-                return;
-            }
+/* ===== 2. Arrows and adding ===== */
+MODULES.push({
+  id: 'm2', emo: '➡️', g: '#2563eb', title: 'Arrows and adding', concept: 'Vectors as moves',
+  heading: 'Add vectors tip to tail',
+  memo: ['KJ', 'Kai J., drone club captain', '"Our delivery drone takes moves like [2, 1]: 2 squares right, 1 square up. Negative numbers go left or down. Two moves in a row add up to one trip."'],
+  analogy: 'A vector here is a <em>move, not a place</em>. "Walk 2 blocks east, 2 north" works from any corner. The second move starts where the first one ends.',
+  tasks: [['play', 'Change an arrow and watch the sum update.'], ['pad', 'Land the drone on the charging pad.']],
+  hint: 'To add vectors, add matching positions: first numbers together, second numbers together.',
+  labLabel: 'Vector addition on a grid',
+  lab: `<div class="labhead"><b>Tip-to-tail addition</b><div class="seg sm vvmode" role="radiogroup" aria-label="Mode"><button type="button" role="radio" data-m="free">Free play</button><button type="button" role="radio" data-m="ch">Drone challenge</button></div></div>
+    <div class="pad"><div class="vv2">
+      <svg id="v2svg" viewBox="0 0 374 374" width="374" height="374" role="img" aria-labelledby="v2desc"><desc id="v2desc"></desc><g id="v2g"></g></svg>
+      <div class="vv2c">
+        <p class="vvp" id="v2intro"></p>
+        <div class="vv2r"><span class="vvkey a">a</span>${stp('v2ax', 'Arrow a, x', 0)}${stp('v2ay', 'Arrow a, y', 0)}</div>
+        <div class="vv2r"><span class="vvkey b">b</span>${stp('v2bx', 'Arrow b, x', 0)}${stp('v2by', 'Arrow b, y', 0)}</div>
+        <div class="vvsum" id="v2sum" aria-live="polite"></div>
+        <button type="button" class="go" id="v2check" hidden>Fly the drone</button>
+        <div class="fbk" id="v2fb" aria-live="polite"></div>
+      </div></div>
+      <div class="g2"><div class="cardx"><h3>📍 A vector as a place</h3><p>[3, 3] can name a point: 3 right and 3 up from the start. That is how the sum arrow is read.</p></div>
+        <div class="cardx"><h3>➡️ A vector as a move</h3><p>[1, 1] can be a step taken from anywhere. Arrow b is a move, so it starts at the tip of a, not at the start.</p></div></div></div>`,
+  init(API) {
+    const $ = API.$, S = 34, O = 5.5, X = x => (x + O) * S, Y = y => (O - y) * S, PAD = [-1, 4], CA = [2, 1];
+    const st = API.data('v2') || { mode: 'free', a: [2, 2], b: [1, 1], cb: [0, 0], fb: '' };
+    const save2 = () => API.data('v2', st);
+    const A = () => st.mode === 'ch' ? CA : st.a, B = () => st.mode === 'ch' ? st.cb : st.b;
+    let grid = '';
+    for (let i = -5; i <= 5; i++) grid += `<line x1="${X(i)}" y1="${Y(-5)}" x2="${X(i)}" y2="${Y(5)}" class="${i ? 'gl' : 'ax'}"/><line x1="${X(-5)}" y1="${Y(i)}" x2="${X(5)}" y2="${Y(i)}" class="${i ? 'gl' : 'ax'}"/>`;
+    for (const i of [-4, -2, 2, 4]) grid += `<text x="${X(i)}" y="${Y(0) + 14}" text-anchor="middle" class="tk2">${nm(i)}</text><text x="${X(0) - 8}" y="${Y(i) + 4}" class="tk2" text-anchor="end">${nm(i)}</text>`;
+    const defs = `<defs>${[['mA', '#2563eb'], ['mB', '#ea580c'], ['mS', '#0f172a']].map(([id, c]) => `<marker id="${id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${c}"/></marker>`).join('')}</defs>`;
+    /* label sits beside the arrow's middle, on the side given by sd (1 = left of travel, -1 = right) */
+    const arrow = (p, q, cls, m, lab, sd) => { if (p[0] === q[0] && p[1] === q[1]) return '';
+      const dx = X(q[0]) - X(p[0]), dy = Y(q[1]) - Y(p[1]), L = Math.hypot(dx, dy), nx = dy / L * 13 * sd, ny = -dx / L * 13 * sd;
+      return `<line x1="${X(p[0])}" y1="${Y(p[1])}" x2="${X(q[0])}" y2="${Y(q[1])}" class="${cls}" marker-end="url(#${m})"/>` +
+        (lab ? `<text x="${(X(p[0]) + X(q[0])) / 2 + nx}" y="${(Y(p[1]) + Y(q[1])) / 2 + ny + 4}" text-anchor="middle" class="al ${cls}">${lab}</text>` : ''); };
+    function draw() {
+      const a = A(), b = B(), s = [a[0] + b[0], a[1] + b[1]];
+      document.querySelectorAll('.vvmode [data-m]').forEach(x => x.setAttribute('aria-checked', x.dataset.m === st.mode));
+      const pad = st.mode === 'ch' ? `<rect x="${X(PAD[0]) - 12}" y="${Y(PAD[1]) - 12}" width="24" height="24" rx="5" class="padr"/><text x="${X(PAD[0])}" y="${Y(PAD[1]) + 5}" text-anchor="middle" class="padt">⚡</text>` : '';
+      $('v2g').innerHTML = defs + grid + pad + arrow([0, 0], a, 'av', 'mA', 'a', 1) + arrow(a, s, 'bv', 'mB', 'b', 1) + arrow([0, 0], s, 'sv', 'mS', '', 1) +
+        ((s[0] || s[1]) ? `<text x="${X(s[0]) + (s[0] >= 0 ? 8 : -8)}" y="${Y(s[1]) + (s[1] >= 0 ? -8 : 16)}" text-anchor="${s[0] >= 0 ? 'start' : 'end'}" class="al sv">a + b</text>` : '') +
+        `<circle cx="${X(0)}" cy="${Y(0)}" r="4" class="org"/><text x="${X(0) - 5}" y="${Y(0) + 14}" text-anchor="end" class="tk2">start</text>`;
+      $('v2desc').textContent = `Arrow a ${vs(a)} from the start, arrow b ${vs(b)} from the tip of a, and the sum ${vs(s)} as a dashed arrow from the start.${st.mode === 'ch' ? ' Charging pad at [−1, 4].' : ''}`;
+      [['v2ax', a[0]], ['v2ay', a[1]], ['v2bx', b[0]], ['v2by', b[1]]].forEach(([id, v]) => { $(id).textContent = nm(v); });
+      document.querySelectorAll('[data-st^="v2a"]').forEach(x => { x.disabled = st.mode === 'ch'; });
+      $('v2sum').innerHTML = `<span class="nw"><span class="av2">${vs(a)}</span> + <span class="bv2">${vs(b)}</span></span> <span class="nw">= [${nm(a[0])} + ${pn(b[0])}, ${nm(a[1])} + ${pn(b[1])}]</span> <span class="nw">= <b>${vs(s)}</b></span>`;
+      $('v2intro').innerHTML = st.mode === 'ch' ? 'The drone\'s first move <b>a</b> is fixed at [2, 1]. Set the second move <b>b</b> so the trip ends on the charging pad ⚡ at [−1, 4].'
+        : 'Arrow <b>a</b> starts at the start point. Arrow <b>b</b> starts at the tip of a. The dashed arrow is the sum: one straight move to the same end point.';
+      $('v2check').hidden = st.mode !== 'ch';
+      const fb = $('v2fb');
+      if (st.mode === 'ch' && st.fb) { const ok = st.fb === 'ok'; fb.className = 'fbk ' + (ok ? 'ok' : 'no');
+        fb.innerHTML = ok ? '<b>✓ Landed.</b> [2, 1] + [−3, 3] = [−1, 4]. To find the missing move, subtract: pad minus first move.' : `<b>Not quite.</b> The drone landed at ${st.fb}. Compare it with the pad at [−1, 4]. Is it too far right or left? Too high or too low?`; }
+      else { fb.className = 'fbk'; fb.innerHTML = st.mode === 'ch' ? 'Set b, then fly the drone.' : 'Try negative numbers too. The sum arrow always ends where b ends.'; }
+    }
+    document.querySelector('.vvmode').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (!b) return; st.mode = b.dataset.m; st.fb = ''; save2(); draw(); b.focus(); });
+    $('v2svg').parentNode.addEventListener('click', e => { const b = e.target.closest('[data-st]'); if (!b || b.disabled) return;
+      const id = b.dataset.st, v = id[2] === 'a' ? st.a : (st.mode === 'ch' ? st.cb : st.b), k = id[3] === 'x' ? 0 : 1;
+      v[k] = Math.max(-5, Math.min(5, v[k] + +b.dataset.d)); if (st.mode === 'free') API.mark('play'); st.fb = ''; save2(); draw();
+      document.querySelector(`[data-st="${id}"][data-d="${b.dataset.d}"]`).focus(); });
+    $('v2check').onclick = () => { const s = [CA[0] + st.cb[0], CA[1] + st.cb[1]]; st.fb = s[0] === PAD[0] && s[1] === PAD[1] ? 'ok' : vs(s); if (st.fb === 'ok') API.mark('pad'); save2(); draw(); };
+    draw();
+  }
+});
 
-            robotX = newX;
-            robotY = newY;
-            updateRobotVisuals();
-        }
+/* ===== 3. Distance ===== */
+const PEOPLE = [['Riley', [5, 1, 2, 4]], ['Morgan', [2, 5, 1, 3]], ['Jae', [1, 2, 5, 2]], ['Ari', [4, 4, 3, 4]]];
+MODULES.push({
+  id: 'm3', emo: '📏', g: '#7c3aed', title: 'Distance', concept: 'Show the work',
+  heading: 'Distance: how far apart are two vectors?',
+  memo: ['TB', 'Mr. Bell, data science mentor', '"Our recommender finds the people whose taste vectors sit closest to yours. Closest means smallest <b>distance</b>. Never trust a number you cannot compute, so let\'s show the work."'],
+  analogy: 'Distance is the <em>Pythagorean theorem</em> with more sides. In 2-D, a² + b² = c². With four numbers, you just add four squares.',
+  tasks: [['work', 'Open the work for two classmates.'], ['hand', 'Solve both distance problems by hand.']],
+  hint: 'Subtract matching numbers, square each difference, add the squares, then take the square root. Smaller distance means closer. A distance is not a percent.',
+  labLabel: 'Distance with the work shown',
+  lab: `<div class="labhead"><div class="tabs" role="tablist">
+      <button role="tab" id="v3tA" aria-selected="true">👥 Nearest classmate</button>
+      <button role="tab" id="v3tB" aria-selected="false">✏️ By hand</button></div><span class="count" id="v3count"></span></div>
+    <div class="tabpane" id="v3paneA"><div class="pad">
+      <div class="vv3me"><b>You</b><span id="v3steps"></span></div>
+      <div class="vv3list" id="v3list"></div>
+      <div class="vvwork" id="v3work" aria-live="polite"></div></div></div>
+    <div class="tabpane" id="v3paneB" hidden><div class="pad">
+      <div class="vv3hand">
+        <svg viewBox="0 0 220 200" width="220" height="200" role="img" aria-label="Points [1, 2] and [4, 6] on a grid. A dashed side 3 squares across and a dashed side 4 squares up make a right triangle. The slanted side, marked with a question mark, is the distance."><g id="v3tri"></g></svg>
+        <div class="vv3p">
+          <div class="vvprob"><p><b>Problem 1.</b> How far apart are [1, 2] and [4, 6]?</p>
+            <div class="row"><label class="vh" for="v3a1">Distance for problem 1</label><input id="v3a1" inputmode="decimal" autocomplete="off" placeholder="distance"><button type="button" class="go" data-chk="1">Check</button></div>
+            <div class="fbk" id="v3f1" aria-live="polite">Differences 3 and 4. Square, add, square root.</div></div>
+          <div class="vvprob"><p><b>Problem 2.</b> Now in 3-D: [2, 0, 1] and [4, 3, 7].</p>
+            <div class="row"><label class="vh" for="v3a2">Distance for problem 2</label><input id="v3a2" inputmode="decimal" autocomplete="off" placeholder="distance"><button type="button" class="go" data-chk="2">Check</button></div>
+            <div class="fbk" id="v3f2" aria-live="polite">Same steps, one more difference.</div></div>
+        </div></div>
+      <div class="vvform"><b>distance = √( (a₁ − b₁)² + (a₂ − b₂)² + … + (aₙ − bₙ)² )</b>
+        <span>2 positions: the Pythagorean theorem, a² + b² = c². 3 positions: add a third square. Any number of positions: keep adding squares.</span>
+        <span>The steps are the same for 2 numbers or 2,000. That is how AI compares vectors with hundreds of positions.</span></div>
+      <div class="cardx"><h3>⚠️ A distance is not a percent</h3><p>A distance of 2.65 does not mean a 2.65% match or a 2.65% chance. It is a length. It only tells you something when you compare it with other distances: smaller is closer.</p></div></div></div>`,
+  init(API) {
+    const $ = API.$, me = getMe(API);
+    const st = API.data('v3') || { sel: null, seen: [], h: {} };
+    const save3 = () => API.data('v3', st);
+    function drawA() {
+      $('v3steps').innerHTML = GEN.map((g, i) => `<span class="vv3g"><small>${g}</small>${stp('v3r' + i, 'Your ' + g + ' rating', me[i])}</span>`).join('');
+      const list = PEOPLE.map(([n, v], i) => ({ n, v, i, d: vdist(me, v) })).sort((a, b) => a.d - b.d);
+      $('v3list').innerHTML = list.map((p, k) => `<button type="button" class="vvp3 ${st.sel === p.i ? 'on' : ''}" data-i="${p.i}" aria-pressed="${st.sel === p.i}"><b>${p.n}</b><span class="mono">${vs(p.v)}</span><span class="vd3">distance <b>${f2(p.d)}</b></span>${k === 0 ? '<span class="pill ok">Nearest</span>' : '<span></span>'}</button>`).join('');
+      const w = $('v3work');
+      if (st.sel === null) { w.innerHTML = '<p class="vvp">Choose a classmate to see how their distance is computed. Change your ratings to see the order change.</p>'; }
+      else { const [n, v] = PEOPLE[st.sel], df = me.map((x, i) => x - v[i]), sq = df.map(x => x * x), sum = sq.reduce((a, b) => a + b, 0);
+        w.innerHTML = `<table class="vvt"><caption class="vh">Distance work for ${n}</caption><thead><tr><th></th>${GEN.map(g => `<th>${g}</th>`).join('')}</tr></thead><tbody>
+          <tr><th>You</th>${me.map(x => `<td>${x}</td>`).join('')}</tr><tr><th>${n}</th>${v.map(x => `<td>${x}</td>`).join('')}</tr>
+          <tr><th>1. Difference</th>${df.map(x => `<td>${nm(x)}</td>`).join('')}</tr><tr><th>2. Squared</th>${sq.map(x => `<td><b>${x}</b></td>`).join('')}</tr></tbody></table>
+          <p class="vvsteps">3. Add the squares: ${sq.join(' + ')} = <b>${sum}</b> &nbsp; 4. Square root: √${sum} = <b>${f2(Math.sqrt(sum))}</b></p>`; }
+      $('v3count').textContent = `${st.seen.length} of 2 opened · ${Object.values(st.h).filter(x => x === 'ok').length} of 2 solved`;
+    }
+    $('v3paneA').addEventListener('click', e => {
+      const s = e.target.closest('[data-st]');
+      if (s) { const i = +s.dataset.st.slice(3); me[i] = Math.max(0, Math.min(5, me[i] + +s.dataset.d)); API.data('me', me); drawA(); $('v3paneA').querySelector(`[data-st="${s.dataset.st}"][data-d="${s.dataset.d}"]`).focus(); return; }
+      const b = e.target.closest('[data-i]'); if (!b) return; st.sel = +b.dataset.i; if (!st.seen.includes(st.sel)) st.seen.push(st.sel);
+      if (st.seen.length >= 2) API.mark('work'); save3(); drawA(); $('v3list').querySelector(`[data-i="${st.sel}"]`).focus(); });
+    /* triangle */
+    const S = 26, X = x => 20 + x * S, Y = y => 185 - y * S;
+    let g = ''; for (let i = 0; i <= 7; i++) g += `<line x1="${X(i)}" y1="${Y(0)}" x2="${X(i)}" y2="${Y(6.5)}" class="gl"/>`; for (let i = 0; i <= 6; i++) g += `<line x1="${X(0)}" y1="${Y(i)}" x2="${X(7.5)}" y2="${Y(i)}" class="gl"/>`;
+    g += `<line x1="${X(1)}" y1="${Y(2)}" x2="${X(4)}" y2="${Y(2)}" class="leg"/><line x1="${X(4)}" y1="${Y(2)}" x2="${X(4)}" y2="${Y(6)}" class="leg"/><line x1="${X(1)}" y1="${Y(2)}" x2="${X(4)}" y2="${Y(6)}" class="hyp"/>
+      <text x="${X(2.5)}" y="${Y(2) + 15}" class="tl">3</text><text x="${X(4) + 8}" y="${Y(4) + 4}" class="tl">4</text><text x="${X(2.2)}" y="${Y(4.4)}" class="tl q">?</text>
+      <circle cx="${X(1)}" cy="${Y(2)}" r="4" class="pt"/><circle cx="${X(4)}" cy="${Y(6)}" r="4" class="pt"/>
+      <text x="${X(1) - 4}" y="${Y(2) + 16}" class="tk2">[1, 2]</text><text x="${X(4) - 46}" y="${Y(6) - 2}" class="tk2">[4, 6]</text>`;
+    $('v3tri').innerHTML = g;
+    const H = { 1: [5, { 25: 'That is the sum of the squares. Take the square root.', 7: 'You added the differences. Square each difference first.' }, '✓ √(3² + 4²) = √(9 + 16) = √25 = 5. The famous 3-4-5 right triangle.'],
+      2: [7, { 49: 'That is the sum of the squares. Take the square root.', 11: 'You added the differences. Square each one first.' }, '✓ Differences 2, 3, 6. Squares 4 + 9 + 36 = 49. √49 = 7. A third dimension just adds a third square.'] };
+    function drawB() { [1, 2].forEach(k => { const r = st.h[k], f = $('v3f' + k);
+      if (r === 'ok') { f.className = 'fbk ok'; f.innerHTML = `<b>Right.</b> ${H[k][2].slice(2)}`; }
+      else if (r) { f.className = 'fbk no'; f.innerHTML = `<b>Not quite.</b> ${r}`; } }); }
+    const check = k => { const v = $('v3a' + k).value.trim(); if (!v) { st.h[k] = 'Type a number first.'; }
+      else if (numIn(v, H[k][0])) st.h[k] = 'ok';
+      else { const x = parseFloat(v.replace('−', '-')); st.h[k] = H[k][1][x] || 'Subtract matching numbers, square each difference, add the squares, then take the square root.'; }
+      if (st.h[1] === 'ok' && st.h[2] === 'ok') API.mark('hand'); save3(); drawB(); drawA(); };
+    $('v3paneB').addEventListener('click', e => { const b = e.target.closest('[data-chk]'); if (b) check(+b.dataset.chk); });
+    [1, 2].forEach(k => { $('v3a' + k).onkeydown = e => { if (e.key === 'Enter') check(k); }; if (st.h[k] === 'ok') $('v3a' + k).value = H[k][0]; });
+    drawA(); drawB();
+    const tab = tabs(API, 'v3', ['A', 'B']); tab(API.has('work') && !API.has('hand') ? 'B' : 'A');
+  }
+});
 
-        function resetRobot() {
-            robotX = 0;
-            robotY = 0;
-            updateRobotVisuals();
-        }
+/* ===== 4. Shift the X (optional challenge) ===== */
+MODULES.push({
+  id: 'm4', emo: '🔀', g: '#db2777', title: 'Shift the X', concept: 'Optional challenge',
+  heading: 'Challenge: why raw pixels are a weak way to compare images',
+  memo: ['KJ', 'Kai J., drone club captain', '"I tried to spot an X on our landing mat by comparing raw pixels. It worked until the camera moved one pixel. Then it fell apart. Can you see why?"'],
+  analogy: 'Comparing raw pixels is like checking two class photos <em>seat by seat</em>. If everyone slides over one seat, every seat looks wrong, even though it is the same class.',
+  tasks: [['shift', 'Shift your X one column and compare the scores.'], ['why', 'Answer the question about how real vision models handle this.']],
+  hint: 'Watch "lit in both." The same X, moved one column, shares no lit pixels with the target.',
+  labLabel: 'Shift the X challenge',
+  lab: `<div class="labhead"><b>Raw-pixel matching</b><span class="count">Lit = 9, dark = 0. Each pixel that differs adds 9² = 81.</span></div>
+    <div class="pad">
+      <div class="g3 vv4">
+        <div class="cardx"><h3>🎯 Target</h3><div class="vvpx5" id="v4t" role="img" aria-label="Target: a small X of 5 lit pixels in the middle of a 5 by 5 grid."></div><p class="vv4s">The X the camera looks for.</p></div>
+        <div class="cardx on"><h3>📷 Your X</h3><div class="vvpx5" id="v4y" role="img"></div>
+          <div class="row vv4b"><button type="button" class="go alt" data-sh="-1" aria-label="Shift left one column">← Left</button><button type="button" class="go alt" data-sh="1" aria-label="Shift right one column">Right →</button></div>
+          <p class="vv4s" id="v4ys" aria-live="polite"></p></div>
+        <div class="cardx"><h3>➕ A plus sign</h3><div class="vvpx5" id="v4p" role="img" aria-label="A small plus sign of 5 lit pixels in the middle of the grid."></div><p class="vv4s" id="v4ps"></p></div>
+      </div>
+      <div class="fbk" id="v4fb" aria-live="polite"></div>
+      <div class="qz" id="v4q"></div></div>`,
+  init(API) {
+    const $ = API.$, N = 5;
+    const isX = (r, c) => r >= 1 && r <= 3 && (c === r || c === 4 - r), isP = (r, c) => (r === 2 && c >= 1 && c <= 3) || (c === 2 && r >= 1 && r <= 3);
+    const grid = f => { const a = []; for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) a.push(f(r, c) ? 9 : 0); return a; };
+    const T = grid(isX), P = grid(isP);
+    const st = API.data('v4') || { off: 0, moved: false };
+    const cells = a => a.map(v => `<span class="${v ? 'on' : ''}"></span>`).join('');
+    const cmp = a => { const both = a.filter((v, i) => v && T[i]).length, diff = a.filter((v, i) => v !== T[i]).length; return { both, diff, d: Math.sqrt(diff * 81) }; };
+    const line = c => `Lit in both: <b>${c.both} of 5</b><br>Distance: √(${c.diff} × 81) = <b>${f2(c.d)}</b>`;
+    $('v4t').innerHTML = cells(T); $('v4p').innerHTML = cells(P);
+    const cp = cmp(P); $('v4ps').innerHTML = line(cp);
+    function draw() {
+      const Y = grid((r, c) => isX(r, c - st.off)), c = cmp(Y);
+      $('v4y').innerHTML = cells(Y);
+      $('v4y').setAttribute('aria-label', `Your X, shifted ${st.off === 0 ? 'zero columns' : Math.abs(st.off) + ' column' + (Math.abs(st.off) > 1 ? 's' : '') + (st.off > 0 ? ' right' : ' left')}.`);
+      $('v4ys').innerHTML = line(c);
+      document.querySelector('[data-sh="-1"]').disabled = st.off <= -1; document.querySelector('[data-sh="1"]').disabled = st.off >= 1;
+      const fb = $('v4fb');
+      if (st.off === 0) { fb.className = 'fbk'; fb.innerHTML = 'Right now your X sits exactly on the target: distance 0. Shift it one column and watch.'; }
+      else { fb.className = 'fbk no'; fb.innerHTML = `<b>The match collapsed.</b> Same shape, moved one column, yet raw pixels put it <b>farther</b> from the target (${f2(c.d)}) than the plus sign (${f2(cp.d)}). Raw pixels cannot tell "moved" from "different."`; }
+    }
+    document.querySelector('.vv4').addEventListener('click', e => { const b = e.target.closest('[data-sh]'); if (!b || b.disabled) return;
+      st.off += +b.dataset.sh; st.moved = true; if (st.off !== 0) API.mark('shift'); API.data('v4', st); draw(); (b.disabled ? document.querySelector(`[data-sh="${-b.dataset.sh}"]`) : b).focus(); });
+    draw();
+    quiz(API, $('v4q'), [{ q: 'So how do modern image recognition models compare pictures?', o: ['They make the image bigger so the pixels line up.', 'A trained model turns each image into learned features (an embedding) that describe shapes. A small shift changes those much less.', 'They compare only the center pixel.'], a: 1,
+      why: 'Models learn features such as edges and crossing strokes. These describe the shape wherever it sits, so the shifted X stays close. Same idea as word embeddings: learned numbers, not raw data.',
+      f: { 0: 'A bigger image still lines up seat by seat. One shift still breaks it.', 2: 'One pixel says almost nothing about the shape. A plus sign and an X both light the center.' } }], 'v4w', () => API.mark('why'));
+  }
+});
 
-        // --- Step 3: Pixel Logic ---
-        let pixelValues = [0,0,0, 0,0,0, 0,0,0]; 
-        const targetValues = [9,0,9, 0,9,0, 9,0,9];
+/* ===== 5. Angle and cosine ===== */
+MODULES.push({
+  id: 'm5', emo: '🧭', g: '#0d9488', title: 'Cosine similarity', concept: 'Angle, not length',
+  heading: 'Cosine similarity: do two vectors point the same way?',
+  colW: 270,
+  memo: ['TB', 'Mr. Bell, data science mentor', '"Distance is not the only way to compare. <b>Cosine similarity</b> is a lining-up score from −1 to 1. It looks at the angle between two arrows and ignores their length."'],
+  tasks: [['pred', 'Predict the score at 60°, 90° and 120°.'], ['calc', 'Compute the cosine for both pairs.'], ['taste', 'Decide which classmate is Pat\'s better taste match.']],
+  hint: 'Use the anchors: 0° scores 1 and 180° scores −1. Where should the angles in between fall? Length never changes the score.',
+  labLabel: 'Cosine similarity',
+  lab: `<div class="labhead"><div class="tabs" role="tablist">
+      <button role="tab" id="v5tA" aria-selected="true">🧭 Angle dial</button>
+      <button role="tab" id="v5tB" aria-selected="false">✏️ Compute it</button>
+      <button role="tab" id="v5tC" aria-selected="false">🎬 Taste match</button></div></div>
+    <div class="tabpane" id="v5paneA"><div class="pad">
+      <div class="vv5d">
+        <svg viewBox="0 0 330 180" width="330" height="180" role="img" aria-labelledby="v5desc"><desc id="v5desc"></desc><g id="v5g"></g></svg>
+        <div class="vv5c">
+          <label class="fl" for="v5ang">Angle between the arrows</label><input type="range" id="v5ang" min="0" max="180" step="15">
+          <p class="lblx">Length of arrow b</p><div class="seg sm" role="radiogroup" aria-label="Length of arrow b" id="v5len"><button type="button" role="radio" data-l="70">Short</button><button type="button" role="radio" data-l="140">Long</button></div>
+          <div class="vv5r" id="v5read" aria-live="polite"></div></div></div>
+      <div class="vv5pred" id="v5pred"></div>
+      <div class="fbk" id="v5fb" aria-live="polite">Predict first. The score stays hidden until you try all three.</div>
+      <div class="g3 vv5k"><div class="cardx"><h3>0° → 1.00</h3><p>Same direction, any lengths.</p></div>
+        <div class="cardx"><h3>180° → −1.00</h3><p>Exactly opposite. This is pure geometry. Real text almost never scores −1 (see Embeddings).</p></div>
+        <div class="cardx"><h3>Length → no change</h3><p>Switch b from short to long. The score stays put.</p></div></div></div></div>
+    <div class="tabpane" id="v5paneB" hidden><div class="pad">
+      <div class="vvform"><b>cosine = (a · b) ÷ (length of a × length of b)</b>
+        <span><b>Dot product a · b:</b> multiply matching positions, then add. [1, 2] · [3, 4] = 1×3 + 2×4 = 11.</span>
+        <span><b>Length:</b> the distance from [0, 0]: square, add, square root. Length of [3, 4] = √(9 + 16) = 5.</span></div>
+      <div class="vvprob" id="v5p1"><p><b>Pair 1.</b> a = [3, 4], b = [6, 8]. Length of a = 5.</p>
+        <div class="vv5in"><label>a · b <input id="v5d1" inputmode="decimal" autocomplete="off"></label><label>length of b <input id="v5l1" inputmode="decimal" autocomplete="off"></label><label>cosine <input id="v5c1" inputmode="decimal" autocomplete="off"></label><button type="button" class="go" data-pc="1">Check</button></div>
+        <div class="fbk" id="v5f1" aria-live="polite">Fill in all three boxes.</div></div>
+      <div class="vvprob" id="v5p2"><p><b>Pair 2.</b> a = [3, 4], b = [4, −3]. Both lengths are 5.</p>
+        <div class="vv5in"><label>a · b <input id="v5d2" inputmode="decimal" autocomplete="off"></label><label>cosine <input id="v5c2" inputmode="decimal" autocomplete="off"></label><button type="button" class="go" data-pc="2">Check</button></div>
+        <div class="fbk" id="v5f2" aria-live="polite">Watch the minus sign.</div></div></div></div>
+    <div class="tabpane" id="v5paneC" hidden><div class="pad">
+      <p class="vvp"><b>Pat</b> gives every kind of movie 2 stars: a tough rater with no favorite. Who should the app match Pat with?</p>
+      <div class="row"><span class="lblx">Rank by</span><div class="seg sm" role="radiogroup" aria-label="Rank by" id="v5rank"><button type="button" role="radio" data-r="d">Distance: smaller wins</button><button type="button" role="radio" data-r="c">Cosine: bigger wins</button></div></div>
+      <table class="vvt vv5t"><caption class="vh">Pat compared with Sam and Jo</caption><thead><tr><th>Classmate</th><th>Taste vector</th><th>Distance from Pat</th><th>Cosine with Pat</th><th></th></tr></thead><tbody id="v5tb"></tbody></table>
+      <p class="minor" id="v5work"></p>
+      <div class="qz" id="v5q"></div></div></div>`,
+  init(API) {
+    const $ = API.$;
+    const st = API.data('v5') || { ang: 45, len: 140, p: {}, c: {}, rank: 'd' };
+    const save5 = () => API.data('v5', st);
+    const PR = [[60, 0.5], [90, 0], [120, -0.5]], OPT = [1, 0.5, 0, -0.5, -1];
+    const ox = 165, oy = 160;
+    function dial() {
+      const t = st.ang * Math.PI / 180, bx = ox + st.len * Math.cos(t), by = oy - st.len * Math.sin(t), r = 34;
+      const done = PR.every((p, i) => st.p[i] !== undefined);
+      $('v5g').innerHTML = `<defs><marker id="m5a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker><marker id="m5b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ea580c"/></marker></defs>
+        <line x1="15" y1="${oy}" x2="315" y2="${oy}" class="gl"/>
+        <path d="M${ox + r} ${oy} A${r} ${r} 0 0 0 ${ox + r * Math.cos(t)} ${oy - r * Math.sin(t)}" class="arc"/>
+        <text x="${ox + (r + 14) * Math.cos(t / 2)}" y="${oy - (r + 14) * Math.sin(t / 2) + 4}" class="tl" text-anchor="middle">${st.ang}°</text>
+        <line x1="${ox}" y1="${oy}" x2="${ox + 130}" y2="${oy}" class="av" marker-end="url(#m5a)"/><text x="${ox + 118}" y="${oy + 16}" class="al av">a</text>
+        <line x1="${ox}" y1="${oy}" x2="${bx}" y2="${by}" class="bv" marker-end="url(#m5b)"/><text x="${bx + (st.ang > 90 ? -14 : 6)}" y="${by - 4}" class="al bv">b</text>
+        <circle cx="${ox}" cy="${oy}" r="4" class="org"/>`;
+      $('v5desc').textContent = `Arrow a points right. Arrow b is ${st.len > 100 ? 'long' : 'short'} and makes a ${st.ang} degree angle with a.`;
+      $('v5ang').value = st.ang; $('v5ang').setAttribute('aria-valuetext', st.ang + ' degrees');
+      document.querySelectorAll('#v5len [data-l]').forEach(b => b.setAttribute('aria-checked', +b.dataset.l === st.len));
+      const c = Math.cos(t);
+      $('v5read').innerHTML = done ? `<span>cos ${st.ang}° =</span><b>${f2(Math.abs(c) < 1e-9 ? 0 : c)}</b><small>${c > 0.99 ? 'same direction' : c < -0.99 ? 'exactly opposite (pure geometry)' : Math.abs(c) < 0.01 ? 'right angle: no shared direction' : c > 0 ? 'partly lined up' : 'pointing partly away'}</small>`
+        : `<span>cos ${st.ang}° =</span><b>?</b><small>Hidden until you predict</small>`;
+    }
+    function pred() {
+      $('v5pred').innerHTML = PR.map(([a, v], i) => { const p = st.p[i];
+        return `<div class="vv5row" role="group" aria-label="Prediction at ${a} degrees"><b>At ${a}°</b>${OPT.map(o => `<button type="button" class="opt ${p === o ? (o === v ? 'ok' : 'no') : ''}" data-pi="${i}" data-o="${o}" aria-pressed="${p === o}">${f2(o)}</button>`).join('')}<span class="vk">${p === undefined ? '' : p === v ? '✓' : '✗'}</span></div>`; }).join('');
+    }
+    const WHY = ['At 60° the arrows are half lined up: cos 60° = 0.50.', 'At 90° the arrows share no direction at all, so the score is 0.', 'Past 90° the arrows point partly away from each other, so the score turns negative: −0.50.'];
+    const HINT = ['Is 60° closer to 0° (score 1) or to 90° (score 0)?', 'A right angle is the halfway point between "same way" and "opposite."', 'Past 90°, the arrows start pointing away from each other. What sign does that give?'];
+    $('v5pred').addEventListener('click', e => { const b = e.target.closest('[data-pi]'); if (!b) return; const i = +b.dataset.pi, o = +b.dataset.o;
+      st.p[i] = o; st.ang = PR[i][0]; const ok = o === PR[i][1]; save5(); pred(); dial();
+      const fb = $('v5fb'); fb.className = 'fbk ' + (ok ? 'ok' : 'no'); fb.innerHTML = ok ? `<b>Right.</b> ${WHY[i]}` : `<b>Not quite.</b> ${HINT[i]} Try another answer.`;
+      if (PR.every((p, k) => st.p[k] === p[1])) { API.mark('pred'); fb.innerHTML += ' All three right. Now drag the dial and switch the length of b: the score never changes with length.'; }
+      $('v5pred').querySelector(`[data-pi="${i}"][data-o="${o}"]`).focus(); });
+    $('v5ang').oninput = e => { st.ang = +e.target.value; save5(); dial(); };
+    $('v5len').addEventListener('click', e => { const b = e.target.closest('[data-l]'); if (!b) return; st.len = +b.dataset.l; save5(); dial(); b.focus(); });
+    dial(); pred();
+    /* compute */
+    const C = { 1: { f: { d: 50, l: 10, c: 1 }, h: { d: 'a · b: multiply 3 × 6 and 4 × 8, then add.', l: 'Length of b: √(6² + 8²) = √(36 + 64).', c: 'Cosine: divide a · b by (5 × length of b).' }, ok: '<b>Right.</b> 50 ÷ (5 × 10) = 1. b is just a doubled, so it points the same way. Length does not matter.' },
+      2: { f: { d: 0, c: 0 }, h: { d: 'a · b: 3 × 4 plus 4 × (−3). Watch the minus sign.', c: 'Cosine: a · b divided by (5 × 5).' }, ok: '<b>Right.</b> 12 − 12 = 0, so the cosine is 0. These two arrows are at a right angle.' } };
+    function drawC() { [1, 2].forEach(k => { const r = st.c[k], f = $('v5f' + k); if (!r) return;
+      if (r === 'ok') { f.className = 'fbk ok'; f.innerHTML = C[k].ok; Object.keys(C[k].f).forEach(x => { $(`v5${x}${k}`).value = C[k].f[x]; }); }
+      else { f.className = 'fbk no'; f.innerHTML = `<b>Not quite.</b> ${r}`; } }); }
+    const checkC = k => { const bad = Object.keys(C[k].f).filter(x => !numIn($(`v5${x}${k}`).value.trim(), C[k].f[x]));
+      st.c[k] = bad.length ? C[k].h[bad[0]] : 'ok'; if (st.c[1] === 'ok' && st.c[2] === 'ok') API.mark('calc'); save5(); drawC(); };
+    $('v5paneB').addEventListener('click', e => { const b = e.target.closest('[data-pc]'); if (b) checkC(+b.dataset.pc); });
+    $('v5paneB').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id && e.target.id.startsWith('v5')) checkC(+e.target.id.slice(-1)); });
+    drawC();
+    /* taste */
+    const PAT = [2, 2, 2, 2], TM = [['Sam', [5, 5, 5, 5], 'gives everything 5 stars'], ['Jo', [1, 4, 1, 1], 'loves comedy, little else']];
+    function drawT() {
+      const rows = TM.map(([n, v, s]) => ({ n, v, s, d: vdist(PAT, v), c: vcos(PAT, v) }));
+      rows.sort((a, b) => st.rank === 'd' ? a.d - b.d : b.c - a.c);
+      $('v5tb').innerHTML = rows.map((r, k) => `<tr class="${k === 0 ? 'vtop' : ''}"><th>${r.n}<small>${r.s}</small></th><td class="mono nw">${vs(r.v)}</td><td>${f2(r.d)}</td><td>${f2(r.c)}</td><td>${k === 0 ? '<span class="pill ok">#1 by ' + (st.rank === 'd' ? 'distance' : 'cosine') + '</span>' : ''}</td></tr>`).join('');
+      document.querySelectorAll('#v5rank [data-r]').forEach(b => b.setAttribute('aria-checked', b.dataset.r === st.rank));
+      $('v5work').innerHTML = 'Pat and Sam: distance = √(3² + 3² + 3² + 3²) = √36 = 6.00. Cosine = 40 ÷ (4 × 10) = 1.00. Pat and Jo: distance = √7 = 2.65. Cosine = 14 ÷ (4 × 4.36) = 0.80.';
+    }
+    $('v5rank').addEventListener('click', e => { const b = e.target.closest('[data-r]'); if (!b) return; st.rank = b.dataset.r; save5(); drawT(); b.focus(); });
+    drawT();
+    quiz(API, $('v5q'), [{ q: 'The two measures disagree. Who is the better taste match for Pat?', o: ['Jo, because Jo has the smaller distance.', 'Sam, because Sam has the same pattern: no favorite. Sam just gives higher stars.', 'Neither. The scores cannot be compared.'], a: 1,
+      why: 'Pat and Sam point the same way, so cosine is 1.00. Distance (6.00) is large only because Sam is a generous rater. Cosine ignores length, so it sees the shared taste. Distance is the better tool when size really matters, like how far a drone must fly.',
+      f: { 0: 'Jo is closer in raw numbers, but Jo has a strong favorite and Pat has none. Look at the pattern, not the size.', 2: 'Both scores are useful. They measure different things: size and pattern, or pattern only.' } }], 'v5t', () => API.mark('taste'));
+    const tab = tabs(API, 'v5', ['A', 'B', 'C']); tab(!API.has('pred') ? 'A' : !API.has('calc') ? 'B' : 'C');
+  }
+});
 
-        function initPixels() {
-            const grid = document.getElementById('pixel-grid');
-            grid.innerHTML = '';
-            pixelValues.forEach((val, index) => {
-                // Accessibility: Use buttons instead of divs
-                const btn = document.createElement('button');
-                btn.setAttribute('aria-label', `Toggle intensity for pixel ${index + 1}`);
-                btn.className = 'w-14 h-14 md:w-16 md:h-16 rounded-lg cursor-pointer transition-all duration-200 border-2 border-slate-300 hover:border-brand-success hover:scale-105 focus:outline-none focus:ring-4 focus:ring-brand-success shadow-sm';
-                btn.onclick = () => togglePixel(index);
-                btn.id = `pixel-${index}`;
-                updatePixelColor(btn, val);
-                grid.appendChild(btn);
-            });
-        }
+/* ===== 6. Embeddings ===== */
+const WORDS = [['cat', 2.0, 8.2], ['kitten', 1.3, 8.9], ['dog', 3.1, 7.7], ['puppy', 2.6, 6.9], ['pizza', 7.4, 8.4], ['pasta', 8.4, 7.8], ['taco', 7.9, 9.2],
+  ['hot', 6.6, 3.0], ['warm', 5.9, 3.4], ['cold', 7.6, 2.4], ['car', 1.8, 2.6], ['truck', 2.8, 1.8]];
+MODULES.push({
+  id: 'm6', emo: '🗺️', g: '#ca8a04', title: 'Embeddings', concept: 'Learned meaning maps',
+  heading: 'Embeddings: a map where related things sit close',
+  memo: ['TB', 'Mr. Bell, data science mentor', '"An <b>embedding</b> is a vector a model learns for a word, sentence, image or user, so related things land close together. Search tools, chatbot helpers and recommenders all use them."'],
+  analogy: 'An embedding space is like a <em>school cafeteria</em>. Nobody assigns seats, yet friends who spend time together end up at the same table.',
+  tasks: [['map', 'Pick at least three words and look at their nearest neighbors.'], ['real', 'Answer both questions about real AI scores.']],
+  hint: 'Words that appear in similar sentences get similar vectors. "The soup is too hot" and "The soup is too cold" share almost every word.',
+  labLabel: 'Word map and real AI scores',
+  lab: `<div class="labhead"><div class="tabs" role="tablist">
+      <button role="tab" id="v6tA" aria-selected="true">🗺️ Word map</button>
+      <button role="tab" id="v6tB" aria-selected="false">🤖 Real AI scores</button></div><span class="count" id="v6count"></span></div>
+    <div class="tabpane" id="v6paneA"><div class="pad">
+      <div class="vv6">
+        <svg viewBox="0 0 330 320" width="330" height="320" role="img" aria-labelledby="v6desc"><desc id="v6desc"></desc><g id="v6g"></g></svg>
+        <div class="vv6c"><p class="lblx">Pick a word</p><div class="vv6w" id="v6w"></div>
+          <div class="vv6n" id="v6n" aria-live="polite"></div></div></div>
+      <p class="minor"><b>Illustrative:</b> made-up 2-D coordinates. Real embeddings have hundreds of dimensions, and a model learns every number.</p>
+      <div><p class="lblx">Where you will see this</p><div class="g3 vv6u">
+        <div class="cardx"><h3>🔎 Meaning search</h3><p>"Cheap flights" can find a page about "low-cost airfare," even with no shared words.</p></div>
+        <div class="cardx"><h3>💬 Chatbot helpers</h3><p>Before answering, some chatbots look up the passages whose embeddings sit closest to your question.</p></div>
+        <div class="cardx"><h3>🎬 Recommendations</h3><p>Apps learn vectors for users and items, then suggest items near your vector.</p></div></div></div></div></div>
+    <div class="tabpane" id="v6paneB" hidden><div class="pad">
+      <div class="g2">
+        <div class="cardx"><h3>📐 Pure geometry</h3><p>Two arrows pointing exactly opposite ways (180°) score <b>−1</b>. That is a fact about arrows.</p></div>
+        <div class="cardx"><h3>🤖 Real text embeddings</h3><p>Scores of −1 almost never happen. Opposites like hot and cold often score <b>fairly high</b>. Unrelated text usually scores <b>a bit above 0</b>.</p></div></div>
+      <div class="vv6bars" role="img" aria-label="Made-up example scores: hot and warm 0.70, hot and cold 0.50, hot and tax 0.10.">
+        <p class="lblx">Example scores from a made-up model (typical pattern, real values vary)</p>
+        <div><span>hot · warm</span><i style="width:70%"></i><b>0.70</b></div><div><span>hot · cold</span><i style="width:50%"></i><b>0.50</b></div><div><span>hot · tax</span><i style="width:10%"></i><b>0.10</b></div></div>
+      <div class="qz" id="v6q"></div></div></div>`,
+  init(API) {
+    const $ = API.$, X = x => 22 + x * 29, Y = y => 300 - y * 29;
+    const st = API.data('v6') || { sel: null, seen: [] };
+    const nn = w => WORDS.filter(x => x !== w).map(x => ({ w: x, d: Math.hypot(x[1] - w[1], x[2] - w[2]) })).sort((a, b) => a.d - b.d).slice(0, 3);
+    const NOTE = { hot: 'Notice cold is a close neighbor. Opposites show up in the same kinds of sentences.', cold: 'Hot is a close neighbor, even though it means the opposite.', car: 'Vehicles cluster together, far from food and animals.', pizza: 'Foods cluster together.', cat: 'Animals and their babies cluster together.' };
+    function draw() {
+      const w = st.sel === null ? null : WORDS[st.sel], near = w ? nn(w) : [];
+      let g = `<rect x="${X(0)}" y="${Y(10)}" width="${X(10) - X(0)}" height="${Y(0) - Y(10)}" class="mapbg"/>`;
+      for (let i = 0; i <= 10; i += 2) g += `<line x1="${X(i)}" y1="${Y(0)}" x2="${X(i)}" y2="${Y(10)}" class="gl"/><line x1="${X(0)}" y1="${Y(i)}" x2="${X(10)}" y2="${Y(i)}" class="gl"/><text x="${X(i)}" y="${Y(0) + 13}" class="tk2" text-anchor="middle">${i}</text><text x="${X(0) - 5}" y="${Y(i) + 4}" class="tk2" text-anchor="end">${i}</text>`;
+      if (w) g += near.map(n => `<line x1="${X(w[1])}" y1="${Y(w[2])}" x2="${X(n.w[1])}" y2="${Y(n.w[2])}" class="nnl"/>`).join('');
+      g += WORDS.map((x, i) => { const on = i === st.sel, isN = near.some(n => n.w === x);
+        return `<circle cx="${X(x[1])}" cy="${Y(x[2])}" r="${on ? 6 : 4}" class="wd ${on ? 'on' : isN ? 'nb' : ''}"/><text x="${X(x[1]) + 7}" y="${Y(x[2]) - 5}" class="wl ${on ? 'on' : isN ? 'nb' : ''}">${x[0]}</text>`; }).join('');
+      $('v6g').innerHTML = g;
+      $('v6desc').textContent = 'A map of twelve words at made-up coordinates. Animals cluster top left, foods top right, vehicles bottom left, and hot, warm and cold bottom right.' + (w ? ` Selected: ${w[0]}. Nearest: ${near.map(n => n.w[0]).join(', ')}.` : '');
+      $('v6w').innerHTML = WORDS.map((x, i) => `<button type="button" class="opt ${i === st.sel ? 'sel' : ''}" data-w="${i}" aria-pressed="${i === st.sel}">${x[0]}</button>`).join('');
+      $('v6n').innerHTML = w ? `<p class="lblx">Nearest to "${w[0]}" at [${w[1]}, ${w[2]}]</p><ol>${near.map(n => `<li><b>${n.w[0]}</b> <span class="mono">[${n.w[1]}, ${n.w[2]}]</span> distance ${f2(n.d)}</li>`).join('')}</ol>${NOTE[w[0]] ? `<p class="vvp">${NOTE[w[0]]}</p>` : ''}`
+        : '<p class="vvp">Choose a word. Lines connect it to its three nearest neighbors.</p>';
+      $('v6count').textContent = `${st.seen.length} word${st.seen.length === 1 ? '' : 's'} explored`;
+    }
+    $('v6w').addEventListener('click', e => { const b = e.target.closest('[data-w]'); if (!b) return; st.sel = +b.dataset.w; if (!st.seen.includes(st.sel)) st.seen.push(st.sel);
+      if (st.seen.length >= 3) API.mark('map'); API.data('v6', st); draw(); $('v6w').querySelector(`[data-w="${st.sel}"]`).focus(); });
+    draw();
+    quiz(API, $('v6q'), [
+      { q: 'A real embedding model compares the words "hot" and "cold." What score is most likely?', o: ['About −1, because they are opposites.', 'Clearly above 0, because they appear in similar sentences.', 'Exactly 0, because they share no meaning.'], a: 1,
+        why: 'Embeddings learn from context. "The tea is too hot" and "The tea is too cold" use the same neighbors, so the two words get similar vectors. −1 is a geometry case, not something meaning produces.', f: { 0: '−1 needs two arrows pointing exactly opposite ways. Think about what sentences these words appear in.', 2: 'Exact zeros are rare in real models. Hot and cold are clearly related: both are temperatures.' } },
+      { q: 'A search tool compares "cheap flights to Denver" with an unrelated sentence about tax forms. What does a real model usually give?', o: ['Exactly 0.', 'A score a bit above 0, lower than a same-meaning sentence would get.', 'About −1.'], a: 1,
+        why: 'Unrelated text usually lands a little above 0, and in some models even higher. That is why search tools rank results by score instead of reading one score alone.', f: { 0: 'Real models rarely give exactly 0. Their vectors almost always share a little direction.', 2: 'Unrelated is not the same as opposite. Real text scores almost never reach −1.' } }
+    ], 'v6q', () => API.mark('real'), true);
+    const tab = tabs(API, 'v6', ['A', 'B']); tab(API.has('map') ? 'B' : 'A');
+  }
+});
 
-        function updatePixelColor(element, value) {
-            const lightness = (value / 9) * 100;
-            element.style.backgroundColor = `hsl(0, 0%, ${lightness}%)`;
-        }
+/* ===== 7. Check ===== */
+const CHK = [
+  { q: 'What is the distance between [0, 0] and [3, 4]?', o: ['7', '5', '25'], a: 1, why: '√(3² + 4²) = √25 = 5.', f: { 0: 'That adds the differences. Square them first.', 2: 'That is the sum of the squares. One step is missing.' } },
+  { q: '[3, −1] + [−1, 2] = ?', o: ['[2, 1]', '[4, 3]', '[−3, −2]'], a: 0, why: 'Add matching positions: 3 + (−1) = 2 and −1 + 2 = 1.', f: { 1: 'Watch the signs. Adding −1 is the same as subtracting 1.', 2: 'Add the matching positions. Do not multiply.' } },
+  { q: 'The recommender says Riley is at distance 2.4 from you. What does 2.4 mean?', o: ['A 2.4% match', 'A 2.4% chance you will like Riley\'s movies', 'How far apart your vectors are. Smaller means closer. It is not a percent.'], a: 2, why: 'A distance is a length, not a percent or a probability. It only means something compared with other distances.', f: { 0: 'Nothing here was divided by 100. What did you compute in the Distance module?', 1: 'A distance says nothing about chances.' } },
+  { q: 'What is the cosine similarity of [1, 2, 3] and [2, 4, 6]?', o: ['1, because they point the same way', 'Less than 1, because one is longer', '0, because they are different'], a: 0, why: 'The second is the first doubled. Same direction, so cosine is 1. Cosine ignores length.', f: { 1: 'Cosine ignores length. Do they point the same way?', 2: 'Look closely: each number is doubled.' } },
+  { q: 'Which statement about real text embeddings is accurate?', o: ['Opposite words like hot and cold score about −1.', 'Opposite words often score fairly high, and scores near −1 are very rare.', 'Unrelated sentences always score exactly 0.'], a: 1, why: 'Opposites share contexts, so they score fairly high. In pure geometry, 180° gives −1, but real text vectors almost never do that.', f: { 0: 'That is the geometry case. Think about the sentences these words appear in.', 2: 'Unrelated text usually scores a bit above 0, not exactly 0.' } },
+  { q: 'Shifting an X one column made the raw-pixel match collapse. What does that show?', o: ['Raw pixels compare position by position, so a tiny move breaks the match. Learned features hold up much better.', 'The X changed shape.', 'Computers cannot store images.'], a: 0, why: 'The shape did not change, only its position. That is why vision models compare learned feature vectors.', f: { 1: 'Same X, just moved one column.', 2: 'They store images fine, as lists of numbers.' } },
+  { q: 'What is an embedding?', o: ['A password hidden inside a file', 'A vector a model learns so related things end up close together', 'A list of word lengths'], a: 1, why: 'Embeddings are learned vectors for words, sentences, images or users. Closeness stands for relatedness.', f: { 0: 'Think of the word map.', 2: 'Word length says nothing about meaning.' } },
+];
+MODULES.push({
+  id: 'm7', emo: '✅', g: '#16a34a', title: 'Check', concept: 'Seven questions',
+  heading: 'Check your understanding',
+  memo: ['TB', 'Mr. Bell, data science mentor', '"Seven quick questions. Your first answer counts toward your score. You can try again after you see the reasoning."'],
+  tasks: [['all', 'Answer all seven questions correctly.']],
+  hint: 'Your score uses your first answer on each question. Scrap paper helps for the math.',
+  labLabel: 'Seven-question check',
+  lab: `<div class="labhead"><b>Seven questions</b><span class="count" id="v7count"></span></div><div class="pad"><div class="qz" id="v7q"></div></div>`,
+  init(API) {
+    quiz(API, API.$('v7q'), CHK, 'v7', () => API.mark('all'), true);
+    const upd = () => { const a = API.data('v7') || {}; API.$('v7count').textContent = `First-try score: ${CHK.filter((it, i) => a[i] && a[i].first === it.a).length} of ${CHK.length}`; };
+    API.$('v7q').addEventListener('click', upd); upd();
+  }
+});
 
-        function togglePixel(index) {
-            if (pixelValues[index] === 0) pixelValues[index] = 5;
-            else if (pixelValues[index] === 5) pixelValues[index] = 9;
-            else pixelValues[index] = 0;
+/* ===== 8. Summary ===== */
+MODULES.push(summaryModule({
+  heading: 'Your VectorVerse summary',
+  memo: ['TB', 'Mr. Bell, data science mentor', '"Good work. Write a short reflection, sign your summary and save it as a PDF if your teacher asks for it."'],
+  prompt: 'Some listeners play music all day; others play a few songs a week. To match their taste, would you use distance or cosine? Why?',
+  takeaways: [
+    'A vector is an ordered list of numbers: pixels, ratings or a word.',
+    'Add vectors tip to tail: add matching positions.',
+    'Distance: subtract, square, add, square root. It is not a percent.',
+    'Cosine compares direction, not length. In geometry it runs from −1 to 1.',
+    'Embeddings are learned. Real opposites often score fairly high; −1 almost never happens.',
+  ],
+  rows(API) {
+    const m = id => MDONE(API, id), v3 = API.data('v3') || { h: {} }, v4 = API.data('v4') || {}, v5 = API.data('v5') || { p: {}, c: {} }, v6 = API.data('v6') || { seen: [] }, v7 = API.data('v7') || {};
+    const pr = [0.5, 0, -0.5].filter((a, i) => v5.p[i] === a).length;
+    const first = CHK.filter((it, i) => v7[i] && v7[i].first === it.a).length;
+    const has = (id, k) => (ST.done[id] || []).includes(k);
+    return [
+      ['🔢', 'Lists of numbers', `Image ${has('m1', 'img') ? 'matched' : 'not matched'}; taste ${vs(getMe(API))}`, m('m1')],
+      ['➡️', 'Arrows and adding', has('m2', 'pad') ? 'Drone landed with b = [−3, 3]' : 'Drone challenge not finished', m('m2')],
+      ['📏', 'Distance and Shift the X', `${Object.values(v3.h).filter(x => x === 'ok').length} of 2 solved by hand; ${v4.moved ? (has('m4', 'why') ? 'X challenge done' : 'X shifted') : 'X challenge skipped'}`, m('m3')],
+      ['🧭', 'Cosine similarity', `${pr} of 3 predictions, ${Object.values(v5.c).filter(x => x === 'ok').length} of 2 pairs${has('m5', 'taste') ? ', taste match' : ''}`, m('m5')],
+      ['🗺️', 'Embeddings', `${v6.seen.length} words explored${has('m6', 'real') ? ', real scores done' : ''}`, m('m6')],
+      ['✅', 'Check', `First-try score: ${first} of ${CHK.length}`, m('m7')],
+    ];
+  }
+}));
 
-            const el = document.getElementById(`pixel-${index}`);
-            updatePixelColor(el, pixelValues[index]);
-            
-            document.getElementById('vector-output').innerText = pixelValues.join(', ');
-            checkImageMatch();
-        }
-
-        function checkImageMatch() {
-            let totalDiff = 0;
-            let maxDiff = 9 * 9; 
-            
-            for(let i=0; i<9; i++) {
-                totalDiff += Math.abs(pixelValues[i] - targetValues[i]);
-            }
-
-            let similarity = 100 - Math.round((totalDiff / maxDiff) * 100);
-            if (similarity < 0) similarity = 0;
-            
-            const isPerfect = pixelValues.every((v, i) => v === targetValues[i]);
-            if(isPerfect) similarity = 100;
-
-            const statusEl = document.getElementById('match-status');
-            statusEl.innerText = `${similarity}% Match`;
-            
-            if(similarity === 100) {
-                statusEl.className = "text-3xl font-black text-brand-success animate-bounce font-mono";
-                statusEl.innerText = "100% PERFECT!";
-            } else if (similarity > 80) {
-                statusEl.className = "text-4xl font-black text-brand-accent font-mono";
-            } else {
-                statusEl.className = "text-4xl font-black text-slate-400 font-mono";
-            }
-        }
-
-        // --- Step 4: Recommender Logic ---
-        const personas = [
-            { name: "Action Andy", prefs: [10, 2, 1, 1], desc: "Prioritizes high-energy sequences." },
-            { name: "Romance Rosie", prefs: [1, 10, 2, 1], desc: "Strong preference for relationship arcs." },
-            { name: "Comedy Chris", prefs: [1, 3, 10, 1], desc: "Exclusively favors humor/satire." },
-            { name: "Docu Dan", prefs: [1, 1, 1, 10], desc: "Highly prefers factual non-fiction." },
-            { name: "Balanced Bella", prefs: [5, 5, 5, 5], desc: "Uniformly distributed preferences." }
-        ];
-
-        let userPrefs = [5, 5, 5, 5]; 
-
-        function updatePreferences(index, value) {
-            userPrefs[index] = parseInt(value);
-            document.getElementById(`val-${index}`).innerText = value;
-            document.getElementById('user-pref-vector').innerText = `[${userPrefs.join(', ')}]`;
-            calculateSimilarities();
-        }
-
-        function calculateSimilarities() {
-            const list = document.getElementById('persona-list');
-            list.innerHTML = '';
-
-            const results = personas.map(p => {
-                let sumSq = 0;
-                for(let i=0; i<4; i++) {
-                    sumSq += Math.pow(p.prefs[i] - userPrefs[i], 2);
-                }
-                const distance = Math.sqrt(sumSq);
-                let score = Math.max(0, 100 - (distance * 5)); 
-                return { ...p, score: Math.round(score), distance: distance };
-            });
-
-            results.sort((a, b) => b.score - a.score);
-
-            results.forEach((p, idx) => {
-                const isTop = idx === 0;
-                const borderClass = isTop ? 'border-brand-danger ring-1 ring-brand-danger bg-rose-50' : 'border-slate-200 bg-white shadow-sm';
-                const textClass = isTop ? 'text-brand-danger' : 'text-slate-900';
-                const labelHTML = isTop ? '<span class="ml-2 text-[10px] bg-brand-danger text-white px-2 py-0.5 rounded font-bold uppercase">Closest Match</span>' : '';
-                
-                const html = `
-                    <div class="flex items-center justify-between p-4 rounded-xl border ${borderClass} transition-all duration-300">
-                        <div>
-                            <div class="font-bold text-sm ${isTop ? 'text-slate-900' : 'text-slate-700'}">${p.name} ${labelHTML}</div>
-                            <div class="text-[11px] font-medium text-slate-500 mt-1">${p.desc}</div>
-                        </div>
-                        <div class="text-right">
-                            <div class="text-xl font-mono font-black ${textClass}">${p.score}%</div>
-                            <div class="text-[10px] text-slate-500 font-semibold uppercase tracking-wider">Dist: ${p.distance.toFixed(1)}</div>
-                        </div>
-                    </div>
-                `;
-                list.innerHTML += html;
-            });
-        }
-
-        // --- Step 5: Multi-Challenge Logic ---
-        const challenges = [
-            {
-                title: "Scenario 1: 3D Coordinate Space",
-                desc: "Identify the vector that is spatially closest to the target coordinate.",
-                targetLabel: "Target Position",
-                targetVal: "[10, 10, 10]",
-                options: [
-                    { id: 'A', val: "[9, 9, 8]", isCorrect: true },
-                    { id: 'B', val: "[2, 0, 1]", isCorrect: false },
-                    { id: 'C', val: "[6, 5, 5]", isCorrect: false },
-                    { id: 'D', val: "[10, 1, 10]", isCorrect: false }
-                ],
-                explanation: "<strong>Option A</strong> is mathematically closest. <br>The difference in each dimension is only (1, 1, 2). All other options have significant numerical divergence in at least one dimension."
-            },
-            {
-                title: "Scenario 2: Vision System Patterns",
-                desc: "Which numerical array represents the most statistically similar image?",
-                targetLabel: "Target Pixels (Intensity)",
-                targetVal: "[0, 9, 0]",
-                options: [
-                    { id: 'A', val: "[9, 0, 9]", isCorrect: false },
-                    { id: 'B', val: "[0, 8, 1]", isCorrect: true }, 
-                    { id: 'C', val: "[0, 0, 0]", isCorrect: false },
-                    { id: 'D', val: "[5, 5, 5]", isCorrect: false }
-                ],
-                explanation: "<strong>Option B</strong> is the closest match. <br>[0, 8, 1] is mathematically almost identical to [0, 9, 0], meaning the image will look practically the same. Option A represents an inverted, negative image."
-            },
-            {
-                title: "Scenario 3: Predictive Algorithms",
-                desc: "The target user strongly prefers Romance (value index 1). Which existing user profile matches best?",
-                targetLabel: "Target User Vector",
-                targetVal: "[1, 10, 2]", 
-                options: [
-                    { id: 'A', val: "[10, 0, 1]", isCorrect: false },
-                    { id: 'B', val: "[5, 5, 5]", isCorrect: false },
-                    { id: 'C', val: "[2, 9, 1]", isCorrect: true },
-                    { id: 'D', val: "[0, 0, 10]", isCorrect: false }
-                ],
-                explanation: "<strong>Option C</strong> provides the optimal recommendation match. <br>Both vectors rate the central genre (Romance) highly (10 vs 9) while demonstrating low affinity for the surrounding genres."
-            }
-        ];
-
-        let currentChallengeIdx = 0;
-        let selectedOption = null;
-
-        function loadChallenge(index) {
-            const c = challenges[index];
-            document.getElementById('challenge-counter').innerText = `${index + 1}/${challenges.length}`;
-            document.getElementById('challenge-title').innerText = c.title;
-            document.getElementById('challenge-desc').innerText = c.desc;
-            document.getElementById('target-label').innerText = c.targetLabel;
-            document.getElementById('target-val').innerText = c.targetVal;
-
-            const container = document.getElementById('options-container');
-            container.innerHTML = '';
-            
-            c.options.forEach(opt => {
-                const btn = document.createElement('button');
-                btn.id = `btn-opt-${opt.id}`;
-                btn.className = "p-4 border border-slate-300 rounded-xl bg-white hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-brand-accent/50 transition-all text-left group relative overflow-hidden shadow-sm";
-                btn.onclick = () => selectOption(opt.id);
-                btn.innerHTML = `
-                    <div class="flex justify-between items-center mb-2">
-                        <span class="text-xs text-slate-500 uppercase font-bold tracking-wide">Option ${opt.id}</span>
-                        <i class="fa-regular fa-circle text-slate-400 group-hover:text-brand-accent check-icon transition-colors text-lg" aria-hidden="true"></i>
-                    </div>
-                    <span class="font-mono text-xl font-bold text-slate-900 group-hover:text-brand-accent transition-colors">${opt.val}</span>
-                `;
-                container.appendChild(btn);
-            });
-
-            document.getElementById('feedback-area').classList.add('hidden');
-            document.getElementById('feedback-area').innerHTML = '';
-            selectedOption = null;
-
-            document.getElementById('next-btn').classList.add('hidden');
-            document.getElementById('restart-btn').classList.add('hidden');
-        }
-
-        function selectOption(id) {
-            selectedOption = id;
-            challenges[currentChallengeIdx].options.forEach(opt => {
-                const btn = document.getElementById(`btn-opt-${opt.id}`);
-                btn.classList.remove('ring-2', 'ring-brand-accent', 'bg-sky-50', 'border-brand-accent');
-                const icon = btn.querySelector('.check-icon');
-                icon.className = 'fa-regular fa-circle text-slate-400 group-hover:text-brand-accent check-icon transition-colors text-lg';
-            });
-            
-            const activeBtn = document.getElementById(`btn-opt-${id}`);
-            activeBtn.classList.add('ring-2', 'ring-brand-accent', 'bg-sky-50', 'border-brand-accent');
-            const activeIcon = activeBtn.querySelector('.check-icon');
-            activeIcon.className = 'fa-solid fa-circle-check text-brand-accent check-icon text-lg';
-        }
-
-        function revealAnswer() {
-            if(!selectedOption) return;
-
-            const c = challenges[currentChallengeIdx];
-            const feedback = document.getElementById('feedback-area');
-            feedback.classList.remove('hidden');
-
-            const isCorrect = c.options.find(o => o.id === selectedOption).isCorrect;
-            
-            let colorClass = isCorrect ? "bg-emerald-50 border-brand-success text-brand-success" : "bg-rose-50 border-brand-danger text-brand-danger";
-            let icon = isCorrect ? "fa-check-circle" : "fa-circle-xmark";
-            let title = isCorrect ? "Correct Analysis" : "Incorrect Hypothesis";
-
-            feedback.innerHTML = `
-                <div class="${colorClass} border-l-4 rounded-r-xl p-4 shadow-sm border-y border-r border-y-slate-200 border-r-slate-200">
-                    <strong class="block mb-2 text-sm uppercase tracking-wide font-bold"><i class="fa-solid ${icon} mr-2" aria-hidden="true"></i>${title}</strong>
-                    <p class="text-slate-800 text-sm leading-relaxed">${c.explanation}</p>
-                </div>
-            `;
-
-            if (currentChallengeIdx < challenges.length - 1) {
-                document.getElementById('next-btn').classList.remove('hidden');
-                document.getElementById('next-btn').focus();
-            } else {
-                document.getElementById('restart-btn').classList.remove('hidden');
-                document.getElementById('restart-btn').focus();
-            }
-        }
-
-        function restartInteractive() {
-            // Reset Challenge State
-            currentChallengeIdx = 0;
-            loadChallenge(0);
-            
-            // Reset Step 2: Robot
-            document.getElementById('vec-x').value = 1;
-            document.getElementById('vec-y').value = 1;
-            resetRobot();
-            
-            // Reset Step 3: Image
-            pixelValues = [0,0,0, 0,0,0, 0,0,0];
-            initPixels();
-            document.getElementById('vector-output').innerText = pixelValues.join(', ');
-            checkImageMatch();
-            
-            // Reset Step 4: Taste
-            for(let i=0; i<4; i++) {
-                document.getElementById(`val-${i}-slider`).value = 5;
-                updatePreferences(i, 5);
-            }
-            
-            // Navigate to start
-            goToStep(1);
-        }
-
-        function nextChallenge() {
-            currentChallengeIdx++;
-            loadChallenge(currentChallengeIdx);
-        }
-
-        window.onload = () => {
-            initPixels();
-            calculateSimilarities();
-            loadChallenge(0);
-            goToStep(1);
-        };
-
-    </script>
+boot();
+</script>
 </body>
 </html>

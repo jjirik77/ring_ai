@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Five Big Ideas Sorter: the ideas behind everyday AI</title>
+<style>
+/* Extracted from Night Shift (soc.html): shared house style */
+
+
+:root{
+  --ink:#0f172a;--ink2:#334155;--mut:#64748b;--line:#e2e8f0;--bg:#f6f7f9;--card:#fff;
+  --safe:#0f766e;--safe-d:#115e59;--safe-l:#e6f4f2;--safe-m:#99d5cd;
+  --risk:#c2410c;--risk-l:#fff1eb;--risk-m:#fdba9d;
+  --gold:#a16207;--gold-l:#fef9e7;--kw:#4338ca;--kw-l:#eef2ff;
+  --r:12px;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:var(--bg);display:flex;overflow:hidden}
+button,select{font:inherit}
+:focus-visible{outline:3px solid #f59e0b;outline-offset:2px;border-radius:6px}
+.skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;z-index:9;background:#fff;padding:8px}
+
+/* sidebar */
+nav{width:248px;flex:none;background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column;padding:18px 12px 12px}
+.brand{display:flex;gap:10px;align-items:center;margin:0 6px 4px}
+.logo{width:34px;height:34px;border-radius:9px;background:var(--safe);display:grid;place-items:center}
+.brand b{font-size:15px;line-height:1.2;display:block}.brand small{color:var(--mut);font-size:12px}
+.story{margin:12px 6px 14px;font-size:12.5px;color:var(--ink2);background:var(--bg);border-radius:10px;padding:9px 11px}
+.story b{color:var(--ink)}
+.mods{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.mod{display:flex;gap:10px;align-items:center;padding:8px 9px;border-radius:10px;color:var(--ink2);text-decoration:none;font-size:14px;line-height:1.3}
+.mod:hover{background:var(--bg)}
+.mod.cur{background:var(--safe-l);color:var(--ink);font-weight:600}
+.mod .ring{width:30px;height:30px;flex:none;position:relative}
+.mod .ring svg{position:absolute;inset:0}
+.mod .ring span{position:absolute;inset:0;display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--mut)}
+.mod.cur .ring span{color:var(--safe)}.mod.done .ring span{color:#fff}
+.mod small{display:block;font-weight:400;color:var(--mut);font-size:12px}
+.navfoot{margin-top:auto;display:flex;flex-direction:column;gap:6px;padding:0 6px}
+.navfoot a{font-size:13px;color:var(--safe-d);text-decoration:none;font-weight:600}
+.navfoot p{margin:0;font-size:11.5px;color:var(--mut)}
+
+/* main */
+main{flex:1;min-width:0;display:flex;flex-direction:column;height:100vh}
+.top{display:flex;align-items:center;gap:14px;padding:12px 24px;border-bottom:1px solid var(--line);background:#fff}
+.ticket{display:flex;align-items:center;gap:12px;flex:1;min-width:0}
+.tag{font:600 11.5px var(--mono);color:var(--risk);background:var(--risk-l);border:1px solid var(--risk-m);padding:3px 8px;border-radius:6px;white-space:nowrap}
+.tag.ok{color:var(--safe);background:var(--safe-l);border-color:var(--safe-m)}
+.ticket h1{font-size:18px;margin:0;line-height:1.3}
+.ticket .from{font-size:12.5px;color:var(--mut)}
+.timer{font-size:12.5px;color:var(--mut);white-space:nowrap}
+.body{flex:1;min-height:0;display:grid;grid-template-columns:300px 1fr;gap:18px;padding:16px 24px}
+.col{min-height:0;display:flex;flex-direction:column;gap:12px}
+.memo{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:13px 15px}
+.memo p{margin:0;color:var(--ink2);font-size:14px}
+.memo .who{display:flex;gap:9px;align-items:center;margin-bottom:6px;font-size:12.5px;color:var(--mut)}
+.avatar{width:26px;height:26px;border-radius:50%;background:#e0e7ff;color:#3730a3;font-weight:700;font-size:11.5px;display:grid;place-items:center}
+.analogy{background:var(--gold-l);border:1px solid #f4e1a1;border-radius:var(--r);padding:12px 14px}
+.analogy b{font-size:12px;color:var(--gold);text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:3px}
+.analogy p{margin:0;color:var(--ink2);font-size:14px}
+.analogy em{font-style:normal;font-weight:700;color:var(--ink)}
+.steps{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;flex:1;min-height:0;overflow:auto}
+.steps h2{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin:0 0 8px}
+.steps ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+.steps li{display:grid;grid-template-columns:22px 1fr;gap:9px;align-items:start;font-size:13.5px;color:var(--ink2);line-height:1.45}
+.steps li .ck{width:20px;height:20px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;margin-top:1px}
+.steps li.done{color:var(--mut)}.steps li.done .ck{background:var(--safe);border-color:var(--safe)}
+.steps li.now{color:var(--ink);font-weight:600}.steps li.now .ck{border-color:var(--safe)}
+.steps code,.hint code{font:600 12.5px var(--mono);background:var(--bg);border:1px solid var(--line);padding:0 5px;border-radius:5px;color:var(--risk);cursor:pointer;white-space:nowrap}
+.hint{font-size:12.5px;color:var(--mut);margin:8px 0 0}
+
+/* lab */
+.lab{background:var(--card);border:1px solid var(--line);border-radius:var(--r);display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.labhead{display:flex;align-items:center;gap:12px;padding:9px 14px;border-bottom:1px solid var(--line)}
+.labhead b{font-size:14px;flex:1}
+.switch{display:flex;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px}
+.switch button{border:0;background:none;padding:4px 12px;border-radius:999px;font-size:12.5px;font-weight:600;color:var(--mut);cursor:pointer}
+.switch button[aria-pressed=true].v{background:var(--risk);color:#fff}
+.switch button[aria-pressed=true].s{background:var(--safe);color:#fff}
+.ctrl{display:flex;align-items:center;gap:6px;padding:8px 14px;border-bottom:1px solid var(--line);background:#fbfcfd}
+.ib{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:#fff;display:grid;place-items:center;cursor:pointer;color:var(--ink2);flex:none}
+.ib:hover:not(:disabled){border-color:var(--safe);color:var(--safe)}.ib:disabled{opacity:.35;cursor:default}
+.ib.play{width:auto;padding:0 10px;gap:5px;display:flex;font-size:12.5px;font-weight:600;background:var(--ink);color:#fff;border-color:var(--ink)}
+.ctrl select{font-size:12.5px;border:1px solid var(--line);border-radius:8px;padding:4px 6px;background:#fff;color:var(--ink2)}
+.cap{flex:1;min-width:0;font-size:13.5px;color:var(--ink);line-height:1.35;padding-left:8px;border-left:3px solid var(--safe);margin-left:4px;min-height:36px;display:flex;align-items:center}
+.cap .n{font:700 11.5px var(--mono);color:var(--safe);margin-right:8px;white-space:nowrap}
+/* ===== shared additions for modules 1, 3-6 ===== */
+.linkbtn{background:none;border:0;padding:0;color:var(--mut);text-decoration:underline;cursor:pointer;font-size:12.5px;text-align:left}
+.small{font-size:12.5px;color:var(--mut)}
+.minor{font-size:12px;color:var(--mut);line-height:1.4;margin:4px 0 0}
+.center{text-align:center}
+.fl{display:block;font-size:11.5px;color:var(--mut);font-weight:600;margin:4px 0 2px}
+.lab input:not([type]),.lab input[type=text]{width:100%;font:13px var(--mono);padding:5px 7px;border:1.5px solid #cbd5e1;border-radius:7px;color:var(--ink);min-width:0}
+.lab input:focus{border-color:var(--safe);outline:none;box-shadow:0 0 0 3px var(--safe-l)}
+.go{flex:none;border:0;background:var(--ink);color:#fff;border-radius:7px;padding:6px 12px;font-weight:600;cursor:pointer;font-size:13px}
+.go:disabled{background:#cbd5e1;cursor:not-allowed}
+.go.alt{background:#fff;color:var(--ink2);border:1.5px solid var(--line)}
+.go.alt:disabled{color:#cbd5e1;background:#fff}
+.go.wide{width:100%;margin-top:6px;padding:7px}
+.mono{font-family:var(--mono)}
+.lab{display:flex;flex-direction:column;min-height:0}
+.tabpane{flex:1;min-height:0;display:flex;flex-direction:column}
+.tabpane[hidden]{display:none}
+
+/* tabs + segmented */
+.tabs{display:flex;gap:4px;background:var(--bg);padding:3px;border-radius:10px}
+.tabs button{border:0;background:none;padding:5px 12px;border-radius:8px;font-size:13px;font-weight:600;color:var(--mut);cursor:pointer}
+.tabs button[aria-selected=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(15,23,42,.12)}
+.seg{display:flex;border:1.5px solid var(--line);border-radius:9px;overflow:hidden;background:#fff;margin:2px 0 4px}
+.seg button{flex:1;border:0;background:none;padding:5px 8px;font-size:12.5px;font-weight:600;color:var(--mut);cursor:pointer;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button[aria-checked=true]{background:var(--ink);color:#fff}
+.seg.sm button{padding:3px 8px;font-size:12px}
+
+/* emoji tiles (match the Teaching Library cards) */
+.emo{line-height:1;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.tile{position:relative;flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:17px;
+  background:linear-gradient(115deg,color-mix(in srgb,var(--g) 46%,#fff),color-mix(in srgb,var(--g) 14%,#fff))}
+.tile .emo{filter:drop-shadow(0 1px 2px rgba(20,34,56,.18))}
+.tile.big{width:40px;height:40px;border-radius:11px;font-size:22px}
+.tdone{position:absolute;right:-4px;bottom:-4px;width:15px;height:15px;border-radius:50%;background:var(--safe);color:#fff;font-size:9px;font-weight:800;display:grid;place-items:center;border:2px solid #fff}
+.brand{align-items:center}.brand b{font-size:17px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.tk{font:600 11.5px system-ui,sans-serif;color:var(--ink2);background:none;padding:0}
+.lrows li{grid-template-columns:20px 1fr auto}.lrows .emo{font-size:14px}
+.c6h .vd{margin-left:0;margin-right:auto}
+
+/* ===== Night Shift ===== */
+.labhead .tabs{flex:none}
+.labhead .small{margin-left:auto}
+.lblx{font-size:11px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;margin:4px 0 3px}
+.okc{color:var(--safe-d)}.noc{color:var(--risk)}
+.fbk{font-size:13px;border-radius:9px;padding:8px 11px;line-height:1.45;background:var(--bg);color:var(--ink2)}
+.fbk.ok{background:var(--safe-l);color:var(--safe-d)}.fbk.no{background:var(--risk-l);color:var(--risk)}
+.fbk ul{margin:4px 0 4px 18px;padding:0}.fbk code{font-size:12px}
+.wait{color:#94a3b8;font-size:12.5px;font-style:italic}
+
+.foot{display:flex;align-items:center;justify-content:space-between;padding:10px 24px;border-top:1px solid var(--line);background:#fff}
+.btn{border:1.5px solid var(--line);background:#fff;color:var(--ink);padding:7px 16px;border-radius:9px;font-weight:600;cursor:pointer}
+.btn.primary{background:var(--safe);border-color:var(--safe);color:#fff}
+.btn.primary:disabled{background:#cbd5e1;border-color:#cbd5e1;cursor:not-allowed}
+.btn.ghost{border-color:transparent;color:var(--safe-d)}
+.dots{display:flex;gap:6px}.dot{width:8px;height:8px;border-radius:50%;background:var(--line)}.dot.on{background:var(--safe)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.pk{display:none}}
+@media (max-width:1100px){body{overflow:auto;display:block}nav{width:auto;border-right:0;border-bottom:1px solid var(--line)}.mods{flex-direction:row;flex-wrap:wrap}.navfoot,.story{display:none}
+ main{height:auto}.body{grid-template-columns:1fr}.stage{grid-template-columns:1fr;grid-template-rows:auto}.ch{height:22px}.ch::before,.ch::after{display:none}.db{grid-template-columns:1fr}.db .ch{display:none}}
+
+
+/* ===== RING AI lab kit: components shared by every lab ===== */
+.pad{flex:1;min-height:0;padding:12px 16px;display:flex;flex-direction:column;gap:10px;overflow:auto}
+.row{display:flex;gap:10px;align-items:center}
+.grow{flex:1;min-width:0}
+.k{font-weight:700;color:var(--ink)}
+.pill{display:inline-block;font:700 11px system-ui,sans-serif;padding:2px 8px;border-radius:999px;background:var(--bg);color:var(--ink2);border:1px solid var(--line);white-space:nowrap}
+.pill.ok{background:var(--safe-l);color:var(--safe-d);border-color:var(--safe-m)}
+.pill.no{background:var(--risk-l);color:var(--risk);border-color:var(--risk-m)}
+.pill.mid{background:var(--gold-l);color:var(--gold);border-color:#f4e1a1}
+.pill.kw{background:var(--kw-l);color:var(--kw);border-color:#c7d2fe}
+
+/* choice buttons (verdicts, options) */
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opt{border:1.5px solid var(--line);background:#fff;border-radius:9px;padding:6px 12px;font-size:13px;font-weight:600;color:var(--ink2);cursor:pointer;text-align:left;line-height:1.35}
+.opt:hover:not(:disabled){border-color:var(--kw);color:var(--kw)}
+.opt[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.opt.ok,.opt.ok[aria-pressed=true]{background:var(--safe-l);border-color:var(--safe);color:var(--safe-d)}
+.opt.no,.opt.no[aria-pressed=true]{background:var(--risk-l);border-color:var(--risk);color:var(--risk)}
+.opt:disabled{cursor:default}
+.opts.col1{flex-direction:column}.opts.col1 .opt{width:100%}
+
+/* cards */
+.cardx{border:1.5px solid var(--line);border-radius:12px;background:#fff;padding:10px 12px}
+.cardx h3{margin:0 0 4px;font-size:14px}
+.cardx p{margin:0;font-size:13px;color:var(--ink2);line-height:1.45}
+.cardx.ok{border-color:var(--safe-m);background:#f7fcfb}.cardx.no{border-color:var(--risk-m);background:#fffaf7}
+.cardx.on{border-color:var(--kw);box-shadow:0 0 0 3px var(--kw-l)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+
+/* progress counter in lab head */
+.count{font-size:12.5px;color:var(--mut);margin-left:auto;white-space:nowrap}
+
+/* stepper inside a lab (case 1 of 6) */
+.pager{display:flex;align-items:center;gap:8px}
+.pager .ib{width:28px;height:28px}
+.pager span{font:600 12px var(--mono);color:var(--mut)}
+
+/* quiz (Check module) */
+.qz{display:flex;flex-direction:column;gap:8px}
+.qi{border:1.5px solid var(--line);border-radius:12px;padding:9px 12px;background:#fff}
+.qi.ok{border-color:var(--safe-m)}.qi.no{border-color:var(--risk-m)}
+.qi .qq{font-size:13.5px;font-weight:600;color:var(--ink);margin:0 0 6px;line-height:1.4}
+.qi .qq .qn{font:700 11.5px var(--mono);color:var(--mut);margin-right:6px}
+.qi .opts{gap:5px}.qi .opt{font-size:12.5px;padding:5px 10px;font-weight:500}
+.qi .fbk{margin-top:6px;font-size:12.5px;padding:6px 10px}
+.qnav{display:flex;gap:6px;align-items:center;margin-bottom:2px}
+.qb{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--line);background:#fff;font:700 12.5px var(--mono);color:var(--mut);cursor:pointer}
+.qb.ok{background:var(--safe);border-color:var(--safe);color:#fff}.qb.no{border-color:var(--risk);color:var(--risk)}
+.qb.cur{box-shadow:0 0 0 3px var(--kw-l);border-color:var(--kw);color:var(--kw)}.qb.ok.cur{color:#fff}
+.qnext{margin-left:auto}
+.qi .opts.col1 .opt{font-size:13px;padding:7px 12px}
+
+/* summary report */
+.rep{padding:12px 18px;display:flex;flex-direction:column;gap:8px;flex:1;min-height:0;overflow:auto}
+.rh{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid var(--ink);padding-bottom:6px}
+.rh b{font-size:17px}.rh span{font-size:12.5px;color:var(--mut)}
+.rgrid{display:grid;grid-template-columns:1.15fr 1fr;gap:18px}
+.rlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px}
+.rlist li{display:grid;grid-template-columns:22px 1fr auto;gap:6px;align-items:start;font-size:13px}
+.rlist li small{display:block;color:var(--mut);font-size:12px}
+.rlist .rk{color:var(--safe);font-weight:800}
+.rlist .emo{font-size:15px}
+.reflect textarea{width:100%;min-height:56px;font:13.5px/1.45 system-ui,sans-serif;padding:8px 10px;border:1.5px solid #cbd5e1;border-radius:9px;color:var(--ink);resize:vertical}
+.reflect textarea:focus{border-color:var(--safe);outline:none;box-shadow:0 0 0 3px var(--safe-l)}
+.reflect .rq{font-size:13.5px;font-weight:600;margin:0 0 5px;color:var(--ink)}
+.rtext{font-size:13.5px;color:var(--ink2);white-space:pre-wrap;margin:0;border-left:3px solid var(--line);padding-left:10px}
+.rsign{border-top:1px solid var(--line);padding-top:10px}
+.rsign p{margin:0 0 6px;font-size:13.5px}
+.rsign input{flex:1;font:14px system-ui;padding:6px 9px;border:1.5px solid #cbd5e1;border-radius:7px}
+.takes{margin:0;padding-left:18px;font-size:13px;color:var(--ink2);line-height:1.5}
+
+/* light selected state for segmented controls */
+.seg button[aria-checked=true]{background:var(--kw-l);color:var(--kw);box-shadow:inset 0 0 0 1.5px var(--kw)}
+
+/* sources dialog */
+dialog.src{border:1px solid var(--line);border-radius:14px;padding:0;max-width:620px;width:92vw;color:var(--ink);box-shadow:0 20px 50px rgba(15,23,42,.25)}
+dialog.src::backdrop{background:rgba(15,23,42,.35)}
+dialog.src .sh{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+dialog.src .sh b{font-size:15px}
+dialog.src .sb{padding:12px 16px;max-height:60vh;overflow:auto;font-size:13px;line-height:1.5;color:var(--ink2)}
+dialog.src .sb ul{margin:4px 0 10px;padding-left:18px}
+dialog.src .sb p{margin:0 0 8px}
+
+@media (max-width:1100px){.g2,.g3,.g4,.rgrid{grid-template-columns:1fr}}
+@media print{
+  body{display:block;overflow:visible;background:#fff}
+  nav,.foot,.col,.labhead,.skip,.go,.fb,.reflect textarea,.rsign label,.rsign .minor,.pblock,.noprint,dialog{display:none!important}
+  main,.body,.lab,.tabpane,.rep{display:block!important;height:auto;padding:0;border:0;overflow:visible}
+  .tabpane[hidden]{display:none!important}
+  .top{border:0}
+}
+
+/* compact nav footer so long labs fit */
+.navfoot{gap:4px}.navfoot p{font-size:11px;line-height:1.35}
+.rgrid{gap:14px}
+/* shared fixes requested by builders */
+.rsign .fb{display:flex;gap:8px;align-items:center}
+.qz[hidden]{display:none}
+.pad>.go{align-self:flex-start}
+.story{margin:10px 6px 10px}
+
+/* ===== lab ===== */
+/* shared idea chips and buttons */
+.bi-ip{display:inline-flex;align-items:center;gap:5px;font:700 11.5px system-ui,sans-serif;padding:2px 9px;border-radius:999px;color:var(--ink);background:color-mix(in srgb,var(--g) 14%,#fff);border:1px solid color-mix(in srgb,var(--g) 40%,#fff)}
+.bi-ideas{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;flex:none}
+.bi-ib{display:flex;flex-direction:column;align-items:center;gap:3px;border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:7px 6px;font-size:12px;font-weight:600;color:var(--ink2);cursor:pointer;line-height:1.25;text-align:center}
+.bi-ib .emo{font-size:18px}
+.bi-ib:hover:not(:disabled){border-color:var(--g)}
+.bi-ib[aria-checked=true],.bi-ib[aria-pressed=true]{background:color-mix(in srgb,var(--g) 13%,#fff);border-color:var(--g);color:var(--ink);box-shadow:0 0 0 2px color-mix(in srgb,var(--g) 18%,#fff)}
+.bi-ib:disabled{opacity:.4;cursor:not-allowed}
+.bi-ib.ok{border-color:var(--safe);background:var(--safe-l)}.bi-ib.no{border-color:var(--risk);background:var(--risk-l)}
+/* m1 */
+.bi-tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;flex:none}
+.bi-tile{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:5px;border:1.5px solid var(--line);background:#fff;border-radius:11px;padding:8px;font-size:12.5px;font-weight:700;color:var(--ink);cursor:pointer;text-align:left;line-height:1.25}
+.bi-tile small{display:block;font-size:11px;font-weight:600;color:var(--mut)}
+.bi-tile[aria-pressed=true]{border-color:var(--g);box-shadow:0 0 0 3px color-mix(in srgb,var(--g) 18%,#fff)}
+.bi-seen{position:absolute;right:7px;top:6px;color:var(--safe);font-weight:800;font-size:13px}
+.bi-card{border:1.5px solid color-mix(in srgb,var(--g) 40%,#fff);border-left:5px solid var(--g);border-radius:12px;padding:10px 14px;background:#fff}
+.bi-card p{margin:0 0 8px;font-size:13.5px;color:var(--ink2);line-height:1.5}
+.bi-card p.bi-st{font-size:15px;font-weight:700;color:var(--ink);font-style:italic}
+.bi-card .lblx{margin:0}
+.bi-q{background:var(--bg);border-radius:8px;padding:6px 10px;margin-bottom:0!important}
+.bi-mrows{display:flex;flex-direction:column;gap:6px;flex:none}
+.bi-mr{border:1.5px solid var(--line);border-radius:10px;padding:6px 10px;background:#fff}
+.bi-mr.ok{border-color:var(--safe-m);background:#f7fcfb}.bi-mr.no{border-color:var(--risk-m)}
+.bi-mr p{margin:0 0 5px;font-size:13px;color:var(--ink);font-weight:600;position:relative;padding-left:18px}
+.bi-mr .vd,.bi-pt .vd{position:absolute;left:0;top:0;font-weight:800}
+.bi-mr.ok .vd,.bi-pr.ok .vd{color:var(--safe)}.bi-mr.no .vd,.bi-pr.no .vd{color:var(--risk)}
+.bi-mr .opt{padding:3px 9px;font-size:12px;font-weight:500}
+/* m2 */
+.case{margin:0;font-size:14.5px;line-height:1.5;color:var(--ink);background:var(--bg);border-radius:10px;padding:10px 12px;flex:none}
+/* m3 jigsaw */
+.bi-jig{display:grid;grid-template-columns:190px 1fr;gap:12px;flex:none}
+.bi-seats{display:flex;flex-direction:column;gap:5px}
+.bi-seat{display:grid;grid-template-columns:22px 1fr 16px;gap:6px;align-items:center;border:1.5px solid var(--line);background:#fff;border-radius:9px;padding:6px 8px;font-size:12.5px;font-weight:600;color:var(--ink2);cursor:pointer;text-align:left;line-height:1.25}
+.bi-seat[aria-pressed=true]{border-color:var(--g);background:color-mix(in srgb,var(--g) 11%,#fff);color:var(--ink)}
+.bi-seat .bi-seen{position:static}
+.bi-poster{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.bi-pc{border:1.5px dashed #cbd5e1;border-radius:10px;padding:7px 8px;background:#fbfcfd;min-height:92px}
+.bi-pc.on{border:1.5px solid color-mix(in srgb,var(--g) 50%,#fff);background:color-mix(in srgb,var(--g) 8%,#fff)}
+.bi-pc b{font-size:11.5px;display:block;line-height:1.25;margin-bottom:3px}
+.bi-pc p{margin:0;font-size:11.5px;color:var(--ink2);line-height:1.35}
+.bi-jig .qq .bi-ip{margin-bottom:4px}
+/* m4 pairs */
+.bi-pairs{display:flex;flex-direction:column;gap:5px;flex:none}
+.bi-pairs .lblx{margin:4px 0 0}
+.bi-pr{display:grid;grid-template-columns:1fr auto auto;gap:6px;align-items:center;border:1.5px solid var(--line);border-radius:10px;padding:5px 6px 5px 10px;background:#fff}
+.bi-pr.ok{border-color:var(--safe-m);background:#f7fcfb}.bi-pr.no{border-color:var(--risk-m)}
+.bi-pt{font-size:13px;color:var(--ink2);line-height:1.35;position:relative;padding-left:18px}
+.bi-pr .opt{padding:4px 10px;font-size:12.5px}
+
+</style>
+</head>
+<body>
+<main id="main" tabindex="-1"></main>
+<script>
+/* ===== RING AI lab shell (framework shared with Ship It Safely, Build It Right, Night Shift) =====
+   A lab file sets LAB = {key, name, emo, g, story, note, sources} and pushes MODULES, then calls boot(). */
+const MODULES = [];
+let LAB = {};
+const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let ST = null;
+// meta lets the RING AI hub show real progress: n = sections, d = sections complete
+const save = () => { try { ST.meta = { n: MODULES.length, d: MODULES.filter(m => (ST.done[m.id] || []).length >= m.tasks.length).length };
+  localStorage.setItem(LAB.key, JSON.stringify(ST)); } catch (e) {} };
+let LEAVE = [], KEY = null, CURMOD = null;
+
+const CHECK = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4"><path d="M5 12l5 5 9-10"/></svg>';
+const doneList = m => ST.done[m.id] || [];
+const progress = m => doneList(m).length / m.tasks.length;
+
+function drawNav() {
+  document.getElementById('mods').innerHTML = MODULES.map(m => {
+    const done = progress(m) >= 1, cur = m.id === ST.cur;
+    return `<li><a class="mod ${cur ? 'cur' : ''} ${done ? 'done' : ''}" href="#${m.id}" data-go="${m.id}" ${cur ? 'aria-current="page"' : ''}>
+      <span class="tile" style="--g:${m.g}" aria-hidden="true"><span class="emo">${m.emo}</span>${done ? '<span class="tdone">✓</span>' : ''}</span>
+      <span>${m.title}<small>${m.concept}</small></span>${done ? '<span class="vh"> (done)</span>' : ''}</a></li>`;
+  }).join('');
+}
+
+function paint() {
+  const m = CURMOD; if (!m) return;
+  const d = doneList(m); let nowSet = false;
+  document.querySelectorAll('#steps li').forEach(li => {
+    const ok = d.includes(li.dataset.k);
+    li.classList.toggle('done', ok);
+    li.querySelector('.ck').innerHTML = ok ? CHECK : '';
+    const now = !ok && !nowSet; li.classList.toggle('now', now); if (now) nowSet = true;
+  });
+  const all = d.length >= m.tasks.length;
+  const nx = document.getElementById('next'), last = MODULES.indexOf(m) === MODULES.length - 1;
+  if (last) { nx.style.visibility = 'hidden'; }
+  else { nx.className = 'btn ' + (all ? 'primary' : 'ghost'); nx.textContent = all ? 'Continue →' : 'Skip ahead →'; }
+  drawNav();
+}
+
+function mark(k) {
+  const m = CURMOD, d = ST.done[m.id] = ST.done[m.id] || [];
+  if (d.includes(k)) return;
+  d.push(k); save(); paint();
+}
+
+function show(id, focus) {
+  LEAVE.forEach(f => { try { f(); } catch (e) {} }); LEAVE = []; KEY = null;
+  const m = MODULES.find(x => x.id === id) || MODULES[0]; CURMOD = m; ST.cur = m.id; save();
+  const i = MODULES.indexOf(m);
+  const main = document.getElementById('main');
+  main.innerHTML = `
+  <header class="top">
+    <div class="ticket"><span class="tile big" style="--g:${m.g}" aria-hidden="true"><span class="emo">${m.emo}</span></span>
+      <div><h1>${m.heading}</h1><div class="from">${m.concept}</div></div></div>
+  </header>
+  <div class="body" ${m.colW ? `style="grid-template-columns:${m.colW}px 1fr"` : ''}>
+    <div class="col">
+      ${m.memo ? `<div class="memo"><div class="who"><span class="avatar" aria-hidden="true">${m.memo[0]}</span>${m.memo[1]}</div><p>${m.memo[2]}</p></div>` : ''}
+      ${m.analogy ? `<div class="analogy"><b>${m.analogyLabel || 'The analogy'}</b><p>${m.analogy}</p></div>` : ''}
+      <div class="steps"><h2>Your tasks</h2><ol id="steps">${m.tasks.map(([k, h]) => `<li data-k="${k}"><span class="ck" aria-hidden="true"></span><span>${h}</span></li>`).join('')}</ol>
+        ${m.hint ? `<p class="hint">${m.hint}</p>` : ''}</div>
+    </div>
+    <section class="lab" aria-label="${esc(m.labLabel || m.title)}">${m.lab}</section>
+  </div>
+  <footer class="foot">
+    <button class="btn ghost" id="prev" ${i === 0 ? 'disabled style="visibility:hidden"' : ''}>← ${i > 0 ? MODULES[i - 1].title : ''}</button>
+    <div class="dots" aria-hidden="true">${MODULES.map((x, j) => `<span class="dot ${j <= i ? 'on' : ''}"></span>`).join('')}</div>
+    <button class="btn" id="next"></button>
+  </footer>`;
+  document.getElementById('prev').onclick = () => show(MODULES[i - 1].id, true);
+  document.getElementById('next').onclick = () => { if (i < MODULES.length - 1) show(MODULES[i + 1].id, true); };
+  m.init(API);
+  paint();
+  if (focus) { main.focus({ preventScroll: true }); }
+  if (location.hash !== '#' + m.id) history.replaceState(null, '', '#' + m.id);
+}
+
+const API = {
+  $: id => document.getElementById(id),
+  mark, has: k => doneList(CURMOD).includes(k),
+  onKey: f => { KEY = f; },
+  onLeave: f => LEAVE.push(f),
+  data: (k, v) => { if (v === undefined) return ST.data[k]; ST.data[k] = v; save(); },
+  allDone: () => MODULES.every(m => progress(m) >= 1),
+  modules: () => MODULES, progress,
+};
+
+function flash(el, cls) { if (!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); setTimeout(() => el.classList.remove(cls), 900); }
+function tabs(API, pfx, names, onSwitch) {
+  const $ = API.$;
+  const set = t => { names.forEach(n => { const on = n === t; $(pfx + 't' + n).setAttribute('aria-selected', on); $(pfx + 'pane' + n).hidden = !on; }); if (onSwitch) onSwitch(t); };
+  names.forEach(n => $(pfx + 't' + n).onclick = () => set(n));
+  return set;
+}
+
+/* Check-module quiz. items: [{q, o:[options], a: index, why, f:{wrongIndex: hint}}]. Saves answers under key.
+   First answer counts for the score; the student can retry after seeing the reasoning.
+   paged: one question at a time with numbered buttons (use when items do not fit). */
+function quiz(API, el, items, key, onAll, paged) {
+  const ans = API.data(key) || {};
+  let cur = 0;
+  if (paged) { const k = items.findIndex((it, i) => !(ans[i] && ans[i].pick === it.a)); cur = k < 0 ? 0 : k; }
+  const score = () => items.filter((it, i) => ans[i] && ans[i].first === it.a).length;
+  const itemHTML = (it, i) => { const a = ans[i], pick = a ? a.pick : null, ok = pick === it.a;
+    return `<div class="qi ${a ? (ok ? 'ok' : 'no') : ''}"><p class="qq"><span class="qn">${i + 1}</span>${it.q}</p>
+      <div class="opts ${paged ? 'col1' : ''}">${it.o.map((o, j) => `<button type="button" class="opt ${pick === j ? (ok ? 'ok' : 'no') : ''}" data-i="${i}" data-j="${j}" aria-pressed="${pick === j}">${o}</button>`).join('')}</div>
+      ${a ? `<div class="fbk ${ok ? 'ok' : 'no'}" aria-live="polite"><b>${ok ? 'Right.' : 'Not quite.'}</b> ${ok ? it.why : ((it.f && it.f[pick]) || 'Try another answer.')}</div>` : ''}</div>`; };
+  function draw() {
+    if (!paged) { el.innerHTML = items.map(itemHTML).join(''); return; }
+    const done = i => ans[i] && ans[i].pick === items[i].a;
+    el.innerHTML = `<div class="qnav" role="group" aria-label="Questions">${items.map((it, i) => `<button type="button" class="qb ${i === cur ? 'cur' : ''} ${ans[i] ? (done(i) ? 'ok' : 'no') : ''}" data-q="${i}" aria-label="Question ${i + 1}${ans[i] ? (done(i) ? ', right' : ', try again') : ''}" ${i === cur ? 'aria-current="true"' : ''}>${i + 1}</button>`).join('')}
+      <span class="qnext">${done(cur) && cur < items.length - 1 ? `<button type="button" class="go" data-q="${cur + 1}">Next question →</button>` : ''}</span></div>${itemHTML(items[cur], cur)}`;
+  }
+  el.addEventListener('click', e => {
+    const q = e.target.closest('[data-q]'); if (q) { cur = +q.dataset.q; draw(); const f = el.querySelector('.opt'); f && f.focus(); return; }
+    const b = e.target.closest('[data-j]'); if (!b) return;
+    const i = +b.dataset.i, j = +b.dataset.j; const a = ans[i] || { first: j }; a.pick = j; ans[i] = a; API.data(key, ans);
+    draw(); const nb = el.querySelector(`[data-i="${i}"][data-j="${j}"]`); nb && nb.focus();
+    if (items.every((it, k) => ans[k] && ans[k].pick === it.a) && onAll) onAll(score(), items.length); });
+  draw();
+  if (items.every((it, k) => ans[k] && ans[k].pick === it.a) && onAll) onAll(score(), items.length);
+  return { score, total: items.length };
+}
+
+/* Print a report. Some embedded previews block window.print(); if no print dialog opens,
+   offer the report as a download that prints itself. */
+function printReport(btn, el) {
+  let opened = false; const f = () => { opened = true; };
+  window.addEventListener('beforeprint', f, { once: true });
+  try { window.print(); } catch (e) {}
+  setTimeout(() => {
+    window.removeEventListener('beforeprint', f); if (opened) return;
+    const old = document.querySelector('.pblock'); if (old) old.remove();
+    const css = [...document.querySelectorAll('style')].map(s => s.textContent).join('\n');
+    const doc = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>${esc(document.title)}: summary</title><style>${css}
+      html,body{height:auto}body{display:block;overflow:visible;background:#fff;padding:24px;max-width:780px;margin:0 auto}.go,.fb,label.fl,.pblock,.reflect textarea{display:none!important}</style></head>
+      <body>${el.outerHTML}<script>window.onload=()=>print()<\/script></body></html>`;
+    const url = URL.createObjectURL(new Blob([doc], { type: 'text/html' }));
+    btn.insertAdjacentHTML('afterend', `<p class="minor pblock">This window blocks printing. <a href="${url}" download="summary.html">Download the summary</a>, open it, and print or save it as a PDF from there.</p>`);
+    const a = document.querySelector('.pblock a');
+    a.onclick = async e => {
+      const cl = window.claude, dl = cl && cl.use ? await cl.use('downloads').catch(() => null) : null;
+      if (!dl) return;
+      e.preventDefault();
+      try { await dl.save({ filename: 'summary.html', data: doc }); } catch (err) { if (err && err.code !== 'declined') a.textContent = 'Download unavailable here'; }
+    };
+  }, 500);
+}
+
+/* Final module: printable summary with a short reflection.
+   o: {emo, g, title, concept, heading, memo, analogy, rows(API) -> [[emo, title, detail, done]], takeaways:[], prompt} */
+function summaryModule(o) {
+  return {
+    id: 'sum', emo: o.emo || '📄', g: o.g || '#0f766e', title: o.title || 'Summary', concept: o.concept || 'Reflection and PDF',
+    heading: o.heading, memo: o.memo, analogy: o.analogy, analogyLabel: o.analogyLabel,
+    tasks: [['reflect', 'Answer the reflection question in a few sentences.'], ['sign', 'Sign your summary. Print it or save it as a PDF if your instructor asks.']],
+    hint: o.hint || 'Your summary stays in this browser. Nothing is sent anywhere.',
+    labLabel: 'Summary and reflection',
+    lab: `<div class="rep" id="sumrep"></div>`,
+    init(API) {
+      const $ = API.$;
+      function draw() {
+        const rows = o.rows(API), signed = API.data('sum_signed'), text = API.data('sum_reflect') || '';
+        const ready = text.trim().split(/\s+/).filter(Boolean).length >= 15;
+        $('sumrep').innerHTML = `<div class="rh"><b>${o.reportTitle || LAB.name + ': summary'}</b><span>RING AI · EPNC</span></div>
+          <div class="rgrid">
+            <div><p class="lblx">What you did</p><ul class="rlist">${rows.map(r => `<li><span class="emo">${r[0]}</span><span><b>${r[1]}</b><small>${r[2]}</small></span><span class="rk">${r[3] ? '✓' : ''}</span></li>`).join('')}</ul></div>
+            <div><p class="lblx">Key ideas</p><ul class="takes">${o.takeaways.map(t => `<li>${t}</li>`).join('')}</ul></div>
+          </div>
+          <div class="reflect"><p class="lblx">Reflection</p><p class="rq">${o.prompt}</p>
+            ${signed ? `<p class="rtext">${esc(text)}</p>` : `<label class="vh" for="sumtext">Your reflection</label><textarea id="sumtext" maxlength="1500" placeholder="Write at least 15 words.">${esc(text)}</textarea>`}</div>
+          <div class="rsign">${signed ? `<p>Signed by <b>${esc(signed.n || 'a student')}</b> · ${signed.d}</p><div class="fb"><button class="go" id="sumprint" type="button">Print or save as PDF</button><button class="go alt" id="sumedit" type="button">Edit</button></div>`
+            : `<label class="fl" for="sumname">Your name for the summary (stays in this browser)</label><div class="fb"><input id="sumname" maxlength="60" autocomplete="off"><button class="go" id="sumsign" type="button" ${ready ? '' : 'disabled'}>Sign the summary</button></div>
+              <p class="minor" id="sumready">${ready ? 'Ready to sign.' : 'Write at least 15 words in your reflection first.'}</p>`}</div>`;
+        if (signed) {
+          $('sumprint').onclick = () => printReport($('sumprint'), $('sumrep'));
+          $('sumedit').onclick = () => { API.data('sum_signed', null); draw(); };
+        } else {
+          $('sumtext').oninput = e => { API.data('sum_reflect', e.target.value);
+            const ok = e.target.value.trim().split(/\s+/).filter(Boolean).length >= 15;
+            $('sumsign').disabled = !ok; $('sumready').textContent = ok ? 'Ready to sign.' : 'Write at least 15 words in your reflection first.';
+            if (ok) API.mark('reflect'); };
+          $('sumsign').onclick = () => { API.data('sum_signed', { n: $('sumname').value.trim(), d: new Date().toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) }); API.mark('reflect'); API.mark('sign'); draw(); };
+        }
+      }
+      draw();
+    }
+  };
+}
+
+function boot() {
+  ST = (() => { try { return JSON.parse(localStorage.getItem(LAB.key)) || null; } catch (e) { return null; } })() || { cur: MODULES[0].id, done: {}, data: {} };
+  document.body.insertAdjacentHTML('afterbegin', `<a class="skip" href="#main">Skip to the lab</a>
+  <nav aria-label="Lab sections">
+    <div class="brand"><span class="tile big" style="--g:${LAB.g}" aria-hidden="true"><span class="emo">${LAB.emo}</span></span><b>${LAB.name}</b></div>
+    <p class="story">${LAB.story}</p>
+    <ol class="mods" id="mods"></ol>
+    <div class="navfoot">
+      <a href="https://jjirik77.github.io/#disc/d-stem">← Teaching Library</a>
+      ${LAB.sources ? '<button class="linkbtn" id="srcBtn" type="button">Sources and accuracy</button>' : ''}
+      <button class="linkbtn" id="resetAll" type="button">Start over</button>
+      <p>${LAB.note ? LAB.note + ' ' : ''}Education Pathway National Center (EPNC) · CC BY-NC-SA 4.0</p></div>
+  </nav>
+  ${LAB.sources ? `<dialog class="src" id="srcDlg" aria-labelledby="srcTitle"><div class="sh"><b id="srcTitle">Sources and accuracy</b><button class="ib" id="srcClose" aria-label="Close">✕</button></div><div class="sb">${LAB.sources}</div></dialog>` : ''}`);
+  document.addEventListener('keydown', e => { if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName) || !KEY) return; KEY(e); });
+  document.getElementById('mods').addEventListener('click', e => { const a = e.target.closest('[data-go]'); if (!a) return; e.preventDefault(); show(a.dataset.go, true); });
+  document.getElementById('resetAll').onclick = () => { if (confirm('Start over? This clears your progress in this browser.')) { ST = { cur: MODULES[0].id, done: {}, data: {} }; save(); show(MODULES[0].id, true); } };
+  if (LAB.sources) {
+    const d = document.getElementById('srcDlg');
+    document.getElementById('srcBtn').onclick = () => d.showModal();
+    document.getElementById('srcClose').onclick = () => d.close();
+  }
+  window.addEventListener('hashchange', () => { const id = location.hash.slice(1); if (id && id !== ST.cur && MODULES.some(m => m.id === id)) show(id, true); });
+  const h = location.hash.slice(1);
+  show(MODULES.some(m => m.id === h) ? h : ST.cur);
+}
+
+// title: Five Big Ideas Sorter: the ideas behind everyday AI
+LAB = {
+  key: 'ring-big_ideas-v2', name: 'Five Big Ideas Sorter', emo: '🧠', g: '#7c3aed',
+  story: 'You join the <b>AI Explainers team</b> at Lakeview High. Your job: help classmates see the five big ideas behind the AI they use every day.',
+  note: 'Lakeview High, its people and the AI moments are fictional examples.',
+  sources: `<p>The Five Big Ideas framework comes from the AI4K12 Initiative, a joint project of AAAI (the Association for the Advancement of Artificial Intelligence) and CSTA (the Computer Science Teachers Association).</p>
+    <ul>
+    <li>AI4K12 Initiative, "Five Big Ideas in Artificial Intelligence" poster and grade band progression charts, ai4k12.org. The one-line statement for each idea is quoted from the poster.</li>
+    <li>D. Touretzky, C. Gardner-McCune, F. Martin and D. Seehorn, "Envisioning AI for K-12: What Should Every Child Know about AI?" <i>Proceedings of the AAAI Conference on Artificial Intelligence</i> 33 (2019).</li></ul>
+    <p>The plain-language explanations are simplified for this lab. Real AI systems usually involve several big ideas at once. The "main idea" for each moment is a teaching judgment, so the lab also accepts other ideas you can defend.</p>`
+};
+
+const IDEAS = [
+  { k: 'p', n: 'Perception', emo: '👁️', g: '#2563eb', st: 'Computers perceive the world using sensors.',
+    plain: 'A <b>sensor</b> (camera, microphone, touch sensor) collects raw signals. <b>Perception</b> is pulling meaning out of those signals, like finding a face in camera pixels or words in sound.',
+    ex: 'A phone camera finds the faces in a group photo.', q: 'How does it sense the world and make sense of what it senses?',
+    no: 'No sensor like a camera or microphone is doing the key work here.' },
+  { k: 'r', n: 'Representation and reasoning', emo: '🧩', g: '#7c3aed', st: 'Agents maintain representations of the world and use them for reasoning.',
+    plain: 'A <b>representation</b> is how a computer stores what it knows, like a map stored as roads and crossings. <b>Reasoning</b> is using that stored knowledge to reach a conclusion or make a plan.',
+    ex: 'A map app searches its road network for the fastest route.', q: 'How does it store what it knows and use that to figure things out?',
+    no: 'Nothing here depends on a stored map, plan or set of facts being reasoned over.' },
+  { k: 'l', n: 'Learning', emo: '📈', g: '#0891b2', st: 'Computers can learn from data.',
+    plain: 'Instead of following only rules people wrote, a learning program finds patterns in <b>training data</b>: the examples used to teach it.',
+    ex: 'A spam filter learns from millions of emails people marked as spam.', q: 'How does it get better by studying examples?',
+    no: 'Learning may be hidden somewhere, but it is not what this moment is about.' },
+  { k: 'n', n: 'Natural interaction', emo: '💬', g: '#db2777', st: 'Intelligent agents require many kinds of knowledge to interact naturally with humans.',
+    plain: 'Talking with people takes more than hearing words. A system needs knowledge of language, context, feelings and social habits, like knowing "Oh great, more rain" is probably sarcasm. AI still struggles here.',
+    ex: 'A voice assistant understands a follow-up question like "What about tomorrow?"', q: 'How does it communicate with people in a human way?',
+    no: 'No one is talking or listening to the system in a human way here.' },
+  { k: 's', n: 'Societal impact', emo: '🌍', g: '#ea580c', st: 'AI applications can impact society in both positive and negative ways.',
+    plain: 'AI affects jobs, privacy, fairness and safety. <b>AI transparency</b> means people can find out how and why a system produced its output.',
+    ex: 'A town debates whether police should use face recognition.', q: 'Who is helped, who could be harmed, and is it fair?',
+    no: 'You could argue it, but this moment does not raise a clear question about people or fairness.' },
+];
+const IK = IDEAS.map(i => i.k);
+const idea = k => IDEAS.find(i => i.k === k);
+const ipill = k => `<span class="bi-ip" style="--g:${idea(k).g}"><span class="emo" aria-hidden="true">${idea(k).emo}</span>${idea(k).n}</span>`;
+
+/* ===== 1. Meet the five ideas ===== */
+const KEYQ = [['l', 'Which idea asks: how does it get better by studying examples?'], ['s', 'Which idea asks: who is helped, who could be harmed, and is it fair?'], ['p', 'Which idea asks: how does it sense the world and make sense of the signals?'], ['n', 'Which idea asks: how does it talk and listen to people in a human way?'], ['r', 'Which idea asks: how does it store what it knows and use that to plan?']];
+MODULES.push({
+  id: 'm1', emo: '🖐️', g: '#2563eb', title: 'Meet the ideas', concept: 'Five big ideas in AI',
+  heading: 'Five big ideas explain how AI works and why it matters',
+  memo: ['TN', 'Mr. Nwosu, computer science teacher', '"Teachers and researchers in the AI4K12 project boiled AI down to five big ideas. Open each one, then match each idea to the question it asks."'],
+  analogy: 'The five ideas are like the <em>five senses of a detective</em>: one notices clues, one keeps the case file, one learns from past cases, one interviews people, and one asks who gets hurt.',
+  tasks: [['read', 'Open all five idea cards.'], ['match', 'Match all five questions to the right idea.']],
+  hint: 'Each idea answers a different question about an AI system. The key question is at the bottom of each card.',
+  labLabel: 'The five big ideas',
+  lab: `<div class="labhead"><div class="tabs" role="tablist">
+      <button role="tab" id="b1tA" aria-selected="true">Explore the ideas</button>
+      <button role="tab" id="b1tB" aria-selected="false">Match the questions</button></div><span class="count" id="b1count"></span></div>
+    <div class="tabpane" id="b1paneA"><div class="pad"><div class="bi-tiles" id="b1tiles"></div><div id="b1card"></div></div></div>
+    <div class="tabpane" id="b1paneB" hidden><div class="pad"><div class="bi-mrows" id="b1rows"></div><div class="fbk" id="b1fb" aria-live="polite">Pick the idea that asks each question.</div></div></div>`,
+  init(API) {
+    const $ = API.$;
+    const st = API.data('b1') || { cur: 'p', seen: [], m: {} };
+    const save1 = () => API.data('b1', st);
+    function tiles() {
+      $('b1tiles').innerHTML = IDEAS.map((d, i) => `<button type="button" class="bi-tile" data-k="${d.k}" aria-pressed="${st.cur === d.k}" style="--g:${d.g}">
+        <span class="tile" style="--g:${d.g}" aria-hidden="true"><span class="emo">${d.emo}</span></span><span><small>Idea ${i + 1}</small>${d.n}</span>${st.seen.includes(d.k) ? '<span class="bi-seen" aria-label="opened">✓</span>' : ''}</button>`).join('');
+      const d = idea(st.cur), i = IK.indexOf(st.cur);
+      $('b1card').innerHTML = `<div class="bi-card" style="--g:${d.g}"><p class="lblx">Big idea ${i + 1}: ${d.n}</p>
+        <p class="bi-st">"${d.st}"</p><p>${d.plain}</p>
+        <p><span class="lblx">Example</span><br>${d.ex}</p>
+        <p class="bi-q"><span class="lblx">Key question</span><br>${d.q}</p></div>`;
+      $('b1count').textContent = `${st.seen.length} of 5 opened · ${KEYQ.filter((q, i) => st.m[i] === q[0]).length} of 5 matched`;
+      if (st.seen.length === 5) API.mark('read');
+    }
+    $('b1tiles').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b) return;
+      st.cur = b.dataset.k; if (!st.seen.includes(st.cur)) st.seen.push(st.cur); save1(); tiles();
+      $('b1tiles').querySelector(`[data-k="${st.cur}"]`).focus(); });
+    function rows() {
+      $('b1rows').innerHTML = KEYQ.map((q, i) => { const a = st.m[i], ok = a === q[0];
+        return `<div class="bi-mr ${a ? (ok ? 'ok' : 'no') : ''}" role="group" aria-label="${esc(q[1])}"><p><span class="vd">${a ? (ok ? '✓' : '✗') : ''}</span>${q[1]}</p>
+          <div class="opts">${IDEAS.map(d => `<button type="button" class="opt ${a === d.k ? (ok ? 'ok' : 'no') : ''}" data-i="${i}" data-a="${d.k}" aria-pressed="${a === d.k}">${d.n}</button>`).join('')}</div></div>`; }).join('');
+      if (KEYQ.every((q, i) => st.m[i] === q[0])) API.mark('match');
+      if ($('b1tiles').innerHTML) $('b1count').textContent = `${st.seen.length} of 5 opened · ${KEYQ.filter((q, i) => st.m[i] === q[0]).length} of 5 matched`;
+    }
+    $('b1rows').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return;
+      const i = +b.dataset.i; st.m[i] = b.dataset.a; save1(); rows(); const ok = st.m[i] === KEYQ[i][0];
+      $('b1fb').className = 'fbk ' + (ok ? 'ok' : 'no');
+      $('b1fb').innerHTML = ok ? `<b>Right.</b> ${idea(KEYQ[i][0]).n}: "${idea(KEYQ[i][0]).st}"` : '<b>Not quite.</b> Go back to the Explore tab and compare the key question on each card.';
+      const nb = $('b1rows').querySelector(`[data-i="${i}"][data-a="${b.dataset.a}"]`); nb && nb.focus(); });
+    if (!st.seen.includes(st.cur)) st.seen.push(st.cur);
+    save1(); tiles(); rows();
+    const tab = tabs(API, 'b1', ['A', 'B']);
+    tab(API.has('read') && !API.has('match') ? 'B' : 'A');
+  }
+});
+
+/* ===== 2. Sort the moments ===== */
+const MOM = [
+  { t: 'Your phone unlocks when it sees your face, even in a dim room.', p: 'p',
+    why: 'The camera collects pixels, and the phone pulls out meaning: this is your face. Turning sensor signals into meaning is perception.',
+    alt: { l: 'The face-matching model was trained on many face images before it ever met you.', s: 'Face data is sensitive. Who stores it, and does it work equally well for everyone?' },
+    hint: 'What must the phone do with its camera before anything else can happen?' },
+  { t: 'A map app finds the fastest route to the game and avoids a closed road.', p: 'r',
+    why: 'The app stores roads as a network of connections (a representation) and searches it for the best path (reasoning).',
+    alt: { l: 'Its traffic-speed guesses are often learned from past trip data.', s: 'Sending many drivers the same shortcut can flood quiet neighborhood streets.' },
+    hint: 'Think about what the app keeps in memory about the roads, and what it does with that.' },
+  { t: 'An email service moves a scam message to spam. Its filter was trained on millions of messages people marked as spam or not spam.', p: 'l',
+    why: 'The filter found patterns in labeled examples instead of following only hand-written rules. That is learning from data.',
+    alt: { s: 'A filter that is too strict can hide real messages, like a job offer.' },
+    hint: 'Look at how the filter got good at its job.' },
+  { t: 'You ask a voice assistant, "Will I need an umbrella today?" It answers, "Yes, rain starts around 3."', p: 'n',
+    why: 'You never said "rain forecast." The assistant had to grasp what you meant and answer in a natural way. That takes knowledge of language and everyday life.',
+    alt: { p: 'First it had to turn sound waves into words (speech recognition).', l: 'Its speech and language models were trained on huge amounts of recorded speech and text.', r: 'It links "umbrella" to "rain" and checks a forecast to reason out the answer.', s: 'An always-listening microphone raises privacy questions.' },
+    hint: 'You asked about an umbrella, not the weather. What does the system need to understand you?' },
+  { t: 'A school board debates using AI cameras that flag "suspicious" behavior in hallways.', p: 's',
+    why: 'The main question is not how it works but whether it is fair, private and worth the risks. Who decides what counts as "suspicious"?',
+    alt: { p: 'The cameras must detect people and movements.', l: 'The system learned "suspicious" from labeled examples. Whose labels were they?' },
+    hint: 'The board is debating, not building. What are they arguing about?' },
+  { t: 'A chess app looks several moves ahead before it chooses its next move.', p: 'r',
+    why: 'The app stores the board as a representation and searches possible future moves to reason about the best one.',
+    alt: { l: 'Many modern chess programs also learn how to score positions from huge numbers of practice games.', s: 'Players using chess programs to cheat in online games is a real fairness problem.' },
+    hint: 'What is the app doing while it "thinks"?' },
+  { t: 'After you watch three cooking videos, your video feed fills up with recipes.', p: 'l',
+    why: 'The recommender updates its guesses about you from your viewing data. Your clicks are its training examples.',
+    alt: { r: 'It keeps a profile of your interests (a representation) to choose what to show.', s: 'Feeds that learn too well can narrow what people see and keep them scrolling.' },
+    hint: 'What changed the feed: a rule someone typed, or your own clicks?' },
+  { t: 'A tutoring chatbot notices your messages sound frustrated and switches to a simpler explanation.', p: 'n',
+    why: 'Reading emotion in your words and adjusting how it talks is natural interaction. It includes social and emotional cues, not just words.',
+    alt: { l: 'The chatbot\'s language model was trained on huge amounts of text.', s: 'Should an app track how students feel? Who sees that data?' },
+    hint: 'What is the chatbot paying attention to besides the math?' },
+];
+const goodAlt = (st, i) => { const a = st[i]; return a && a.chk && a.m === MOM[i].p ? (a.s || []).filter(k => MOM[i].alt[k]).length : 0; };
+MODULES.push({
+  id: 'm2', emo: '🗂️', g: '#7c3aed', title: 'Sort the moments', concept: 'Main idea plus others',
+  heading: 'Which big idea is at the heart of each AI moment?',
+  memo: ['TN', 'Mr. Nwosu, computer science teacher', '"Real AI usually uses several big ideas at once. For each moment, pick the main idea. Then add any other ideas you can defend. I will tell you which ones hold up, and why."'],
+  analogy: 'Sorting moments is like naming a song\'s <em>main instrument</em>. A song can have drums, bass and piano, but one usually carries the tune.',
+  tasks: [['main', 'Pick the right main idea for all eight moments.'], ['alt', 'Add at least three other ideas you can defend.']],
+  hint: 'Ask: what is this moment mostly about? Sensing, planning with stored knowledge, learning from examples, talking with people, or effects on people?',
+  labLabel: 'Sort AI moments by big idea',
+  lab: `<div class="labhead"><b id="b2title">Moment</b><div class="pager"><button class="ib" id="b2prev" aria-label="Previous moment">‹</button><span id="b2pos"></span><button class="ib" id="b2next" aria-label="Next moment">›</button></div><span class="count" id="b2count"></span></div>
+    <div class="pad">
+      <p class="case" id="b2case"></p>
+      <div><p class="lblx">Main idea: pick one</p><div class="bi-ideas" role="radiogroup" aria-label="Main idea" id="b2main"></div></div>
+      <div><p class="lblx">Also fits? Pick any others you can defend (optional)</p><div class="bi-ideas" id="b2also"></div></div>
+      <div class="row"><button type="button" class="go" id="b2chk">Check</button><span class="small" id="b2note"></span></div>
+      <div class="fbk" id="b2fb" aria-live="polite"></div></div>`,
+  init(API) {
+    const $ = API.$;
+    const st = API.data('b2') || {}; let i = st.i || 0;
+    const save2 = () => { st.i = i; API.data('b2', st); };
+    const ib = (d, attrs, mk) => `<button type="button" class="bi-ib ${mk ? mk[0] : ''}" style="--g:${d.g}" ${attrs}><span class="emo" aria-hidden="true">${d.emo}</span>${mk ? mk[1] + ' ' : ''}${d.n}</button>`;
+    function draw(focusSel) {
+      const M = MOM[i], a = st[i] || { s: [] }, chk = a.chk, right = chk && a.m === M.p;
+      $('b2title').textContent = `Moment ${i + 1}`; $('b2pos').textContent = `${i + 1} / ${MOM.length}`;
+      $('b2prev').disabled = i === 0; $('b2next').disabled = i === MOM.length - 1;
+      $('b2case').textContent = M.t;
+      $('b2main').innerHTML = IDEAS.map(d => ib(d, `role="radio" data-m="${d.k}" aria-checked="${a.m === d.k}"`, chk && a.m === d.k ? (right ? ['ok', '✓'] : ['no', '✗']) : null)).join('');
+      $('b2also').innerHTML = IDEAS.map(d => ib(d, `data-s="${d.k}" aria-pressed="${(a.s || []).includes(d.k)}" ${a.m === d.k ? 'disabled title="This is your main pick"' : ''}`)).join('');
+      $('b2chk').disabled = !a.m;
+      $('b2note').textContent = a.m ? '' : 'Pick a main idea first.';
+      const fb = $('b2fb');
+      if (!chk) { fb.className = 'fbk'; fb.innerHTML = 'Pick a main idea, add any others you can defend, then check.'; }
+      else if (!right) { fb.className = 'fbk no'; fb.innerHTML = `<b>Not quite on the main idea.</b> ${M.hint}`; }
+      else {
+        const picks = (a.s || []).filter(k => k !== M.p);
+        const lines = picks.map(k => M.alt[k] ? `<li><b>✓ ${idea(k).n}:</b> defensible. ${M.alt[k]}</li>` : `<li><b>✗ ${idea(k).n}:</b> a stretch here. ${idea(k).no}</li>`);
+        const more = Object.keys(M.alt).filter(k => !picks.includes(k)).map(k => `<li><b>Also defensible, ${idea(k).n}:</b> ${M.alt[k]}</li>`);
+        fb.className = 'fbk ok';
+        fb.innerHTML = `<b>Right: the main idea is ${idea(M.p).n}.</b> ${M.why}${lines.length || more.length ? `<ul>${lines.join('')}${more.join('')}</ul>` : ''}`;
+      }
+      const nMain = MOM.filter((m, j) => st[j] && st[j].chk && st[j].m === m.p).length;
+      const nAlt = MOM.reduce((t, m, j) => t + goodAlt(st, j), 0);
+      $('b2count').textContent = `${nMain} of 8 main ideas right`;
+      if (nMain === MOM.length) API.mark('main');
+      if (nAlt >= 3) API.mark('alt');
+      if (focusSel) { const f = document.querySelector(focusSel); f && f.focus(); }
+    }
+    $('b2main').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (!b) return;
+      const a = st[i] = st[i] || { s: [] }; a.m = b.dataset.m; a.s = (a.s || []).filter(k => k !== a.m); a.chk = false; save2(); draw(`#b2main [data-m="${a.m}"]`); });
+    $('b2also').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (!b || b.disabled) return;
+      const a = st[i] = st[i] || { s: [] }; const k = b.dataset.s; a.s = a.s || [];
+      a.s = a.s.includes(k) ? a.s.filter(x => x !== k) : a.s.concat(k); a.chk = false; save2(); draw(`#b2also [data-s="${k}"]`); });
+    $('b2chk').onclick = () => { const a = st[i]; if (!a || !a.m) return; a.chk = true; save2(); draw('#b2chk'); };
+    $('b2prev').onclick = () => { i--; save2(); draw(); };
+    $('b2next').onclick = () => { i++; save2(); draw(); };
+    draw();
+  }
+});
+
+/* ===== 3. Jigsaw: one smart speaker ===== */
+const SEAT = [
+  { k: 'p', q: 'Which part of the speaker\'s job is perception?', o: ['The microphone records sound waves.', 'Software turns the sound of your voice into the words "set a timer for ten minutes."', 'The company stores your voice clips on a server.'], a: 1,
+    why: 'The microphone is the sensor. Perception is the next step: pulling words out of the raw sound.', f: { 0: 'That is the sensor collecting raw signals. Perception is what comes next.', 2: 'Storing clips is not sensing or making sense of anything.' },
+    poster: 'Turns the sound of your voice into words.' },
+  { k: 'r', q: 'Which shows representation and reasoning?', o: ['It plays the song louder.', 'It stores "ten minutes" as a time value, then works out that the timer should ring at 6:40.', 'Its lights glow when it hears its wake word.'], a: 1,
+    why: 'It keeps the request in a form it can work with (a representation) and uses it to draw a conclusion (reasoning).', f: { 0: 'Turning up the volume needs no stored knowledge or reasoning.', 2: 'That is a simple signal, not reasoning.' },
+    poster: 'Stores "ten minutes" as a time and works out when to ring.' },
+  { k: 'l', q: 'How did the speaker get good at recognizing its wake word?', o: ['An engineer wrote one rule for each person\'s voice.', 'Its model was trained on many recordings of people saying the word in different voices and rooms.', 'It copied the owner\'s voice on day one and never changes.'], a: 1,
+    why: 'It learned the pattern of the wake word from many examples. That is learning from training data.', f: { 0: 'No one could write a rule for every voice on Earth.', 2: 'It works for guests too, so it learned from many voices.' },
+    poster: 'Learned its wake word from many recorded voices.' },
+  { k: 'n', q: 'You say, "Ugh, play something happy." Which reply shows natural interaction?', o: ['It searches for a song named "Ugh."', 'It replies, "Command not recognized."', 'It picks upbeat songs and says, "Here is something to lift your mood."'], a: 2,
+    why: 'It grasped your mood and your meaning, then answered the way a person might.', f: { 0: 'That takes your words too literally.', 1: 'That is the opposite of a natural conversation.' },
+    poster: 'Grasps what you mean, like "something happy," and replies naturally.' },
+  { k: 's', q: 'Which is a societal impact question about the speaker?', o: ['How loud can it play?', 'Who can hear and keep recordings made in a family\'s kitchen?', 'How many songs are in its catalog?'], a: 1,
+    why: 'Privacy is a question about effects on people. Volume and catalog size are product features.', f: { 0: 'That is a product feature, not an effect on people.', 2: 'That is a product feature, not an effect on people.' },
+    poster: 'Raises privacy questions about a microphone in the home.' },
+];
+const TEAM = { p: [1, 'Speech recognition is perception. It is where the words come out wrong.'], r: [0, 'Storing and reasoning about the request is not where this goes wrong.'], l: [1, 'The model likely heard too few voices with this accent in its training data.'], n: [0, 'The words are wrong before the speaker can even try to grasp their meaning.'], s: [1, 'It is a fairness problem: the same product works worse for some people.'] };
+MODULES.push({
+  id: 'm3', emo: '🔊', g: '#db2777', title: 'Jigsaw: one speaker', concept: 'All five ideas, one device',
+  heading: 'One smart speaker, seen through all five ideas',
+  memo: ['TN', 'Mr. Nwosu, computer science teacher', '"In a jigsaw, each person becomes the expert on one piece, then the team puts the pieces together. Take each expert seat for the kitchen smart speaker. Then answer the team question."'],
+  analogy: 'A jigsaw team is like a <em>band</em>. Each player learns one part. The song only makes sense when all the parts play together.',
+  tasks: [['seats', 'Answer the question at all five expert seats.'], ['team', 'Answer the team question correctly.']],
+  hint: 'Each seat asks about one big idea only. On the team question, think about where the problem starts, why, and who it affects.',
+  labLabel: 'Jigsaw on a smart speaker',
+  lab: `<div class="labhead"><div class="tabs" role="tablist">
+      <button role="tab" id="b3tA" aria-selected="true">Expert seats</button>
+      <button role="tab" id="b3tB" aria-selected="false">Team question</button></div><span class="count" id="b3count"></span></div>
+    <div class="tabpane" id="b3paneA"><div class="pad">
+      <div class="bi-jig"><div class="bi-seats" role="group" aria-label="Expert seats" id="b3seats"></div><div class="qz" id="b3q"></div></div>
+      <div><p class="lblx">Team poster: the kitchen smart speaker</p><div class="bi-poster" id="b3poster"></div></div></div></div>
+    <div class="tabpane" id="b3paneB" hidden><div class="pad">
+      <p class="case">A student says the speaker keeps getting her words wrong, but works fine for her friends. She has a strong regional accent. <b>Which three big ideas does the team need to fix this?</b></p>
+      <div class="bi-ideas" id="b3team"></div>
+      <div class="row"><button type="button" class="go" id="b3chk">Check</button><span class="small" id="b3tnote"></span></div>
+      <div class="fbk" id="b3fb" aria-live="polite">Pick exactly three ideas, then check.</div></div></div>`,
+  init(API) {
+    const $ = API.$;
+    const st = API.data('b3') || { seat: 0, team: [], chk: false };
+    const save3 = () => API.data('b3', st);
+    const qa = () => API.data('b3q') || {};
+    const solved = j => { const a = qa()[j]; return a && a.pick === SEAT[j].a; };
+    function seats() {
+      $('b3seats').innerHTML = SEAT.map((s, j) => { const d = idea(s.k);
+        return `<button type="button" class="bi-seat" style="--g:${d.g}" data-seat="${j}" aria-pressed="${st.seat === j}"><span class="emo" aria-hidden="true">${d.emo}</span><span>${d.n}</span><span class="bi-seen">${solved(j) ? '✓<span class="vh"> done</span>' : ''}</span></button>`; }).join('');
+      $('b3poster').innerHTML = SEAT.map((s, j) => { const d = idea(s.k);
+        return `<div class="bi-pc ${solved(j) ? 'on' : ''}" style="--g:${d.g}"><b><span class="emo" aria-hidden="true">${d.emo}</span> ${d.n}</b><p>${solved(j) ? s.poster : '<span class="wait">Piece missing</span>'}</p></div>`; }).join('');
+      const n = SEAT.filter((s, j) => solved(j)).length;
+      $('b3count').textContent = `${n} of 5 pieces`;
+      if (n === 5) API.mark('seats');
+    }
+    function seatQuiz(focus) {
+      const j = st.seat, S = SEAT[j], d = idea(S.k), all = qa(), x = all[j], pick = x ? x.pick : null, ok = pick === S.a;
+      $('b3q').innerHTML = `<div class="qi ${x ? (ok ? 'ok' : 'no') : ''}"><p class="qq"><span class="bi-ip" style="--g:${d.g}"><span class="emo" aria-hidden="true">${d.emo}</span>${d.n} expert</span><br>${S.q}</p>
+        <div class="opts col1">${S.o.map((o, k) => `<button type="button" class="opt ${pick === k ? (ok ? 'ok' : 'no') : ''}" data-j="${k}" aria-pressed="${pick === k}">${o}</button>`).join('')}</div>
+        ${x ? `<div class="fbk ${ok ? 'ok' : 'no'}" aria-live="polite"><b>${ok ? 'Right.' : 'Not quite.'}</b> ${ok ? S.why : S.f[pick]}</div>` : ''}</div>`;
+      if (focus != null) { const f = $('b3q').querySelector(`[data-j="${focus}"]`); f && f.focus(); }
+    }
+    $('b3q').addEventListener('click', e => { const b = e.target.closest('[data-j]'); if (!b) return;
+      const all = qa(), k = +b.dataset.j; all[st.seat] = { first: all[st.seat] ? all[st.seat].first : k, pick: k }; API.data('b3q', all); seats(); seatQuiz(k); });
+    $('b3seats').addEventListener('click', e => { const b = e.target.closest('[data-seat]'); if (!b) return;
+      st.seat = +b.dataset.seat; save3(); seats(); seatQuiz(); $('b3seats').querySelector(`[data-seat="${st.seat}"]`).focus(); });
+    function team(focusSel) {
+      const ok = st.chk && st.team.length === 3 && IK.every(k => st.team.includes(k) === !!TEAM[k][0]);
+      $('b3team').innerHTML = IDEAS.map(d => { const on = st.team.includes(d.k);
+        const mk = st.chk && on ? (TEAM[d.k][0] ? '✓ ' : '✗ ') : '';
+        return `<button type="button" class="bi-ib ${st.chk && on ? (TEAM[d.k][0] ? 'ok' : 'no') : ''}" style="--g:${d.g}" data-t="${d.k}" aria-pressed="${on}"><span class="emo" aria-hidden="true">${d.emo}</span>${mk}${d.n}</button>`; }).join('');
+      $('b3chk').disabled = st.team.length !== 3;
+      $('b3tnote').textContent = `${st.team.length} of 3 picked`;
+      const fb = $('b3fb');
+      if (!st.chk) { fb.className = 'fbk'; fb.innerHTML = 'Pick exactly three ideas, then check.'; }
+      else if (ok) { st.solved = true; save3(); fb.className = 'fbk ok'; fb.innerHTML = `<b>Right.</b><ul>${['p', 'l', 's'].map(k => `<li><b>${idea(k).n}:</b> ${TEAM[k][1]}</li>`).join('')}</ul>Fixing it means collecting more varied voice recordings, retraining, and testing with many accents.`; API.mark('team'); }
+      else { fb.className = 'fbk no'; fb.innerHTML = `<b>Not quite.</b><ul>${st.team.filter(k => !TEAM[k][0]).map(k => `<li><b>${idea(k).n}:</b> ${TEAM[k][1]}</li>`).join('')}</ul>Think: where do the words go wrong, why did the model not learn this voice, and who is affected?`; }
+      if (focusSel) { const f = document.querySelector(focusSel); f && f.focus(); }
+    }
+    $('b3team').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (!b) return; const k = b.dataset.t;
+      st.team = st.team.includes(k) ? st.team.filter(x => x !== k) : st.team.concat(k); st.chk = false; save3(); team(`#b3team [data-t="${k}"]`); });
+    $('b3chk').onclick = () => { st.chk = true; save3(); team('#b3chk'); };
+    seats(); seatQuiz(); team();
+    const tab = tabs(API, 'b3', ['A', 'B']);
+    tab(API.has('seats') && !API.has('team') ? 'B' : 'A');
+  }
+});
+
+/* ===== 4. Tricky pairs ===== */
+const PAIRS = [
+  ['Sensor or perception?', 'A microphone records sound waves.', ['Sensor only', 'Perception'], 0, 'Recording sound is the sensor collecting raw signals. No meaning has been found yet.'],
+  ['Sensor or perception?', 'Software finds the words "turn off the lights" in that sound.', ['Sensor only', 'Perception'], 1, 'Pulling meaning (words) out of raw sound is perception.'],
+  ['Reasoning or learning?', 'A robot vacuum keeps a map of your rooms and plans a cleaning path.', ['Representation and reasoning', 'Learning'], 0, 'The map is a representation, and planning a path with it is reasoning.'],
+  ['Reasoning or learning?', 'The vacuum gets better at spotting socks after training on thousands of sock photos.', ['Representation and reasoning', 'Learning'], 1, 'Improving from training examples is learning.'],
+  ['Perception or interaction?', 'A chatbot reads "Oh great, another rainy day" and replies kindly instead of cheering.', ['Perception', 'Natural interaction'], 1, 'Spotting sarcasm takes knowledge of how people talk and feel. That is natural interaction.'],
+  ['Perception or interaction?', 'A car\'s camera spots a cyclist in the dark.', ['Perception', 'Natural interaction'], 0, 'Finding a cyclist in camera signals is perception. No one is talking with the car.'],
+];
+MODULES.push({
+  id: 'm4', emo: '⚖️', g: '#ea580c', title: 'Tricky pairs', concept: 'Ideas that get mixed up',
+  heading: 'Tell apart the ideas people mix up most',
+  memo: ['TN', 'Mr. Nwosu, computer science teacher', '"Three pairs trip people up: sensing versus perceiving, reasoning versus learning, and perceiving versus interacting. Each pair below has one of each. Decide which is which."'],
+  analogy: 'Hearing is not the same as <em>understanding</em>. Your ears pick up a joke, but you need to know the person to get it.',
+  tasks: [['all', 'Get all six statements right.']],
+  hint: 'Sensor: collects raw signals. Perception: finds meaning in them. Reasoning: uses stored knowledge. Learning: improves from examples. Natural interaction: understands people.',
+  labLabel: 'Tricky pairs',
+  lab: `<div class="labhead"><b>Three tricky pairs</b><span class="count" id="b4count"></span></div>
+    <div class="pad"><div class="bi-pairs" id="b4rows"></div>
+    <div class="fbk" id="b4fb" aria-live="polite">Choose an answer for each statement. The reasoning appears here.</div></div>`,
+  init(API) {
+    const $ = API.$;
+    const ans = API.data('b4') || {};
+    function rows() {
+      $('b4rows').innerHTML = PAIRS.map((c, i) => { const a = ans[i], g = a === c[3];
+        return `${i % 2 === 0 ? `<p class="lblx">${c[0]}</p>` : ''}<div class="bi-pr ${a !== undefined ? (g ? 'ok' : 'no') : ''}" role="group" aria-label="${esc(c[1])}"><span class="bi-pt"><span class="vd">${a !== undefined ? (g ? '✓' : '✗') : ''}</span>${c[1]}</span>
+          ${c[2].map((o, j) => `<button type="button" class="opt ${a === j ? (g ? 'ok' : 'no') : ''}" data-i="${i}" data-a="${j}" aria-pressed="${a === j}">${o}</button>`).join('')}</div>`; }).join('');
+      const n = PAIRS.filter((c, i) => ans[i] === c[3]).length;
+      $('b4count').textContent = `${n} of 6 right`;
+      if (n === 6) API.mark('all');
+    }
+    $('b4rows').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return;
+      const i = +b.dataset.i; ans[i] = +b.dataset.a; API.data('b4', ans); rows(); const g = ans[i] === PAIRS[i][3];
+      $('b4fb').className = 'fbk ' + (g ? 'ok' : 'no');
+      $('b4fb').innerHTML = g ? `<b>Right.</b> ${PAIRS[i][4]}` : `<b>Not quite.</b> ${i < 2 ? 'Has any meaning been found yet, or only raw signals?' : i < 4 ? 'Is it using stored knowledge, or improving from examples?' : 'Is it finding things in signals, or understanding a person?'}`;
+      const nb = $('b4rows').querySelector(`[data-i="${i}"][data-a="${b.dataset.a}"]`); nb && nb.focus(); });
+    rows();
+  }
+});
+
+/* ===== 5. Check ===== */
+const BQ = [
+  { q: 'Which big idea says "Computers can learn from data"?', o: ['Perception', 'Learning', 'Societal impact'], a: 1, why: 'Learning: systems find patterns in training data instead of only following rules people wrote.', f: { 0: 'Perception is about sensing and finding meaning in signals.', 2: 'Societal impact is about effects on people.' } },
+  { q: 'What is the difference between a sensor and perception?', o: ['They mean the same thing', 'A sensor collects raw signals; perception pulls meaning out of them', 'Perception collects signals; a sensor explains them'], a: 1, why: 'A camera is a sensor. Recognizing a face in its pixels is perception.', f: { 0: 'One collects, the other makes sense of what was collected.', 2: 'That is backwards.' } },
+  { q: 'A robot vacuum keeps a map of your home and plans a route around the couch. Which idea is the main one?', o: ['Representation and reasoning', 'Natural interaction', 'Societal impact'], a: 0, why: 'The map is a representation, and planning a route with it is reasoning.', f: { 1: 'No one is talking with the vacuum.', 2: 'Nothing here is about effects on people.' } },
+  { q: 'A chatbot recognizes that "Oh great, more homework" is sarcasm. Which idea is this?', o: ['Perception', 'Natural interaction', 'Learning'], a: 1, why: 'Understanding tone and meaning in how people talk is natural interaction.', f: { 0: 'The words were already typed. The hard part is their meaning.', 2: 'It may have learned this, but the skill shown is understanding people.' } },
+  { q: 'Why can one AI moment fit more than one big idea?', o: ['Because the ideas mean the same thing', 'Because real systems combine several abilities at once', 'It cannot; only one idea ever applies'], a: 1, why: 'A voice assistant senses, reasons, learns, talks and affects people all at once. The main idea is just the one that matters most in that moment.', f: { 0: 'Each idea is different. They overlap in real systems.', 2: 'Most real systems use several ideas together.' } },
+  { q: 'Which question belongs to societal impact?', o: ['Does the face scanner work equally well for everyone?', 'How many pixels does the camera have?', 'How fast does the app load?'], a: 0, why: 'Fairness across groups of people is a societal impact question.', f: { 1: 'That is a hardware detail.', 2: 'That is a performance detail.' } },
+  { q: 'What is training data?', o: ['The rules a programmer types', 'The examples a learning system studies to find patterns', 'The answers a system gives users'], a: 1, why: 'Training data is the set of examples used to teach a learning system.', f: { 0: 'Typed rules are not data the system learns from.', 2: 'Those are outputs, not training examples.' } },
+];
+MODULES.push({
+  id: 'm5', emo: '✅', g: '#16a34a', title: 'Check', concept: 'Seven questions',
+  heading: 'Check your understanding',
+  memo: ['TN', 'Mr. Nwosu, computer science teacher', '"Seven quick questions before you explain the big ideas to others. Your first answer counts toward your score. You can try again after you see the reasoning."'],
+  tasks: [['all', 'Answer all seven questions correctly.']],
+  hint: 'Your score uses your first answer on each question.',
+  labLabel: 'Seven-question check',
+  lab: `<div class="labhead"><b>Seven questions</b><span class="count" id="b5count"></span></div><div class="pad"><div class="qz" id="b5q"></div></div>`,
+  init(API) {
+    quiz(API, API.$('b5q'), BQ, 'b5', () => API.mark('all'), true);
+    const upd = () => { const a = API.data('b5') || {}; API.$('b5count').textContent = `First-try score: ${BQ.filter((it, i) => a[i] && a[i].first === it.a).length} of ${BQ.length}`; };
+    API.$('b5q').addEventListener('click', upd); upd();
+  }
+});
+
+/* ===== 6. Summary ===== */
+MODULES.push(summaryModule({
+  heading: 'Your Five Big Ideas summary',
+  memo: ['TN', 'Mr. Nwosu, computer science teacher', '"You are ready to explain AI to anyone. Write a short reflection, sign your summary and save it as a PDF if your teacher asks for it."'],
+  prompt: 'Pick one AI tool you used this week. Explain which big idea is at its heart, and name one other big idea it also uses.',
+  takeaways: [
+    'Perception: computers sense the world and pull meaning out of the signals.',
+    'Representation and reasoning: systems store knowledge and use it to plan or conclude.',
+    'Learning: systems find patterns in training data.',
+    'Natural interaction: talking with people takes knowledge of language, context and feelings.',
+    'Societal impact: AI helps and harms. Real systems use several ideas at once.',
+  ],
+  rows(API) {
+    const m = id => API.progress(API.modules().find(x => x.id === id)) >= 1;
+    const b1 = API.data('b1') || { seen: [], m: {} }, b2 = API.data('b2') || {}, b3 = API.data('b3q') || {}, b4 = API.data('b4') || {}, b5 = API.data('b5') || {};
+    const nMain = MOM.filter((mm, j) => b2[j] && b2[j].chk && b2[j].m === mm.p).length, nAlt = MOM.reduce((t, mm, j) => t + goodAlt(b2, j), 0);
+    return [
+      ['🖐️', 'Meet the ideas', `${b1.seen.length} of 5 ideas opened; ${KEYQ.filter((q, i) => b1.m[i] === q[0]).length} of 5 questions matched`, m('m1')],
+      ['🗂️', 'Sort the moments', `${nMain} of 8 main ideas right; ${nAlt} other ideas defended`, m('m2')],
+      ['🔊', 'Jigsaw: one speaker', `${SEAT.filter((s, j) => b3[j] && b3[j].pick === s.a).length} of 5 pieces; team question ${(API.data('b3') || {}).solved ? 'solved' : 'not yet solved'}`, m('m3')],
+      ['⚖️', 'Tricky pairs', `${PAIRS.filter((c, i) => b4[i] === c[3]).length} of 6 statements right`, m('m4')],
+      ['✅', 'Check', `First-try score: ${BQ.filter((it, i) => b5[i] && b5[i].first === it.a).length} of ${BQ.length}`, m('m5')],
+    ];
+  }
+}));
+
+boot();
+</script>
+</body>
+</html>

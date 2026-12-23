@@ -1,1487 +1,914 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI Engine Spotter // Tech Analyst Briefing</title>
-    <!-- Premium Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-    
-    <style>
-        :root {
-            /* Design Palette - Grade 10-12 Educational & Tech Appeal */
-            --bg-outer: #f1f5f9; /* Soft, warm slate-gray background like a professional dashboard workspace */
-            --bg-card: #ffffff;
-            --bg-nested: #f8fafc;
-            
-            --accent-blue: #2563eb;
-            --accent-blue-hover: #1d4ed8;
-            --accent-blue-soft: #eff6ff;
-            
-            --border-gray: #e2e8f0;
-            --border-active: #2563eb;
-            
-            --text-heading: #0f172a;
-            --text-body: #334155;
-            --text-muted: #64748b;
-            
-            /* Status Colors */
-            --color-success: #059669;
-            --color-error: #dc2626;
-            --bg-success-light: #ecfdf5;
-            --bg-error-light: #fef2f2;
-            --border-success-light: #a7f3d0;
-            --border-error-light: #fca5a5;
-
-            /* Architectures Categorization Colors */
-            --c-llm: #7c3aed;
-            --c-llm-bg: #f5f3ff;
-            --c-llm-border: #ddd6fe;
-
-            --c-cv: #d97706;
-            --c-cv-bg: #fffbeb;
-            --c-cv-border: #fde68a;
-
-            --c-rec: #2563eb;
-            --c-rec-bg: #eff6ff;
-            --c-rec-border: #bfdbfe;
-
-            --c-multi: #db2777;
-            --c-multi-bg: #fdf2f8;
-            --c-multi-border: #fbcfe8;
-
-            --c-nlp: #10b981;
-            --c-nlp-bg: #ecfdf5;
-            --c-nlp-border: #a7f3d0;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
-        body {
-            background-color: var(--bg-outer);
-            color: var(--text-body);
-            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 1.5rem;
-            overflow: auto; /* Avoid outer double scrollbars if screen is super small */
-        }
-
-        /* Centered, compact container matching Ethics Vocabulary Studio in layout and size */
-        .app-container {
-            width: 100%;
-            max-width: 100%;
-            background: var(--bg-card);
-            border: 3.5px solid var(--accent-blue); /* Bold blue border */
-            border-radius: 1.25rem;
-            box-shadow: 0 25px 50px -12px rgba(37, 99, 235, 0.18), 0 12px 24px -8px rgba(0, 0, 0, 0.08); /* Clean modern shadow */
-            overflow: hidden;
-            display: flex;
-            flex-direction: column;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-
-        @media (min-width: 768px) {
-            .app-container {
-                width: 950px;
-                height: 660px;
-                max-width: 950px;
-                max-height: 90vh; /* Avoid scrolling or stretching on shorter laptop screens */
-            }
-        }
-
-        /* Fixed height top-bar styled format */
-        .header-bar {
-            padding: 0.75rem 1.5rem;
-            border-bottom: 2px solid var(--border-gray);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background: #ffffff;
-            font-size: 0.85rem;
-            height: 54px;
-            flex-shrink: 0;
-        }
-
-        .stats-left {
-            display: flex;
-            align-items: center;
-            gap: 1.5rem;
-        }
-
-        .stat-item {
-            font-weight: 600;
-            color: var(--text-muted);
-        }
-
-        .stat-item span {
-            font-weight: 800;
-            color: var(--text-heading);
-        }
-
-        /* Progress Bar Center Area */
-        .progress-center {
-            flex-grow: 1;
-            max-width: 320px;
-            margin: 0 1.5rem;
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-        }
-
-        .progress-bar-track {
-            flex-grow: 1;
-            height: 8px;
-            background: #e2e8f0;
-            border-radius: 9999px;
-            overflow: hidden;
-            display: block;
-        }
-
-        .progress-bar-fill {
-            height: 100%;
-            width: 0%;
-            background: var(--accent-blue);
-            border-radius: 9999px;
-            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-
-        /* Reset Button */
-        .btn-reset {
-            background: #f1f5f9;
-            color: #334155;
-            border: 1px solid var(--border-gray);
-            border-radius: 0.5rem;
-            padding: 0.35rem 0.9rem;
-            font-weight: 700;
-            font-size: 0.75rem;
-            cursor: pointer;
-            text-transform: uppercase;
-            letter-spacing: 0.02em;
-            transition: all 0.2s ease;
-        }
-
-        .btn-reset:hover {
-            background: #e2e8f0;
-            border-color: #cbd5e1;
-        }
-
-        /* Content Area inside Card Body - Fixed height with standard zero-scrolling orientation */
-        .content-area {
-            padding: 1.5rem 2rem;
-            flex-grow: 1;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            height: calc(100% - 54px);
-            overflow: hidden; /* Prevent internal container scrollbars on desktop */
-        }
-
-        @media (max-width: 768px) {
-            .content-area {
-                overflow-y: auto; /* Fallback for mobile scrolling */
-                padding: 1.25rem 1.5rem;
-            }
-        }
-
-        /* Transition Screen Sections */
-        .screen-section {
-            display: none;
-            height: 100%;
-            animation: fadeIn 0.3s ease-out;
-        }
-
-        .screen-section.active {
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            height: 100%;
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(4px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        /* Headings */
-        h1 {
-            font-family: 'Outfit', sans-serif;
-            font-size: 2.2rem;
-            font-weight: 800;
-            color: var(--accent-blue);
-            line-height: 1.15;
-            margin-bottom: 0.35rem;
-            letter-spacing: -0.02em;
-        }
-
-        .subtitle {
-            font-size: 0.95rem;
-            font-weight: 500;
-            color: var(--text-muted);
-            margin-bottom: 1.25rem;
-            line-height: 1.4;
-        }
-
-        p {
-            color: var(--text-body);
-            line-height: 1.5;
-            font-size: 0.9rem;
-        }
-
-        /* Nested Content Info Card */
-        .info-card-panel {
-            background: var(--bg-nested);
-            border: 1.5px solid var(--border-gray);
-            border-radius: 0.85rem;
-            padding: 1.25rem 1.5rem;
-            margin-bottom: 1.5rem;
-        }
-
-        .bold-lead {
-            font-weight: 700;
-            color: var(--text-heading);
-            margin-bottom: 0.75rem;
-            font-size: 0.95rem;
-            font-family: 'Outfit', sans-serif;
-        }
-
-        /* Action Buttons */
-        .btn-primary {
-            background-color: var(--accent-blue);
-            color: #ffffff;
-            border: none;
-            border-radius: 0.6rem;
-            padding: 0.75rem 1.75rem;
-            font-family: 'Outfit', sans-serif;
-            font-weight: 700;
-            font-size: 0.95rem;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            box-shadow: 0 4px 10px rgba(37, 99, 235, 0.15);
-        }
-
-        .btn-primary:hover:not(:disabled) {
-            background-color: var(--accent-blue-hover);
-            transform: translateY(-1px);
-            box-shadow: 0 6px 15px rgba(37, 99, 235, 0.25);
-        }
-
-        .btn-primary:active:not(:disabled) {
-            transform: translateY(0);
-        }
-
-        .btn-primary:disabled {
-            background-color: #cbd5e1;
-            color: #94a3b8;
-            cursor: not-allowed;
-            box-shadow: none;
-        }
-
-        .btn-secondary {
-            background-color: #ffffff;
-            color: var(--text-body);
-            border: 1.5px solid var(--border-gray);
-            border-radius: 0.6rem;
-            padding: 0.75rem 1.5rem;
-            font-family: 'Outfit', sans-serif;
-            font-weight: 600;
-            font-size: 0.9rem;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            transition: all 0.2s ease;
-        }
-
-        .btn-secondary:hover {
-            background-color: #f8fafc;
-            border-color: #cbd5e1;
-        }
-
-        .button-group-row {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 1rem;
-            margin-top: auto;
-            padding-top: 0.75rem;
-            border-top: 1px solid var(--border-gray);
-        }
-
-        /* Briefing Section Grid Layout */
-        .briefing-layout-grid {
-            display: grid;
-            grid-template-columns: 1.2fr 1fr;
-            gap: 1.5rem;
-            margin-bottom: auto;
-            flex-grow: 1;
-        }
-
-        .expand-architecture-header {
-            font-family: 'Outfit', sans-serif;
-            font-size: 0.8rem;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            color: var(--accent-blue);
-            margin-bottom: 0.65rem;
-        }
-
-        /* Compact Accordions for zero-scrolling compatibility */
-        .card-accordion {
-            background: #ffffff;
-            border: 1.5px solid var(--border-gray);
-            border-radius: 0.6rem;
-            margin-bottom: 0.45rem;
-            cursor: pointer;
-            overflow: hidden;
-            transition: all 0.2s ease;
-        }
-
-        .card-accordion:hover {
-            border-color: var(--accent-blue);
-            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.04);
-            transform: translateY(-0.5px);
-        }
-
-        .card-accordion-header {
-            padding: 0.55rem 0.85rem;
-            font-weight: 700;
-            font-size: 0.8rem;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            color: var(--text-heading);
-            background: #ffffff;
-        }
-
-        .card-accordion-body {
-            padding: 0.5rem 0.85rem 0.65rem 0.85rem;
-            display: none;
-            font-size: 0.775rem;
-            color: var(--text-body);
-            line-height: 1.4;
-            border-top: 1px dashed var(--border-gray);
-            background: #fafbfc;
-        }
-
-        .card-accordion-body.active {
-            display: block;
-        }
-
-        .arrow-indicator {
-            transition: transform 0.25s ease;
-            color: var(--text-muted);
-            font-size: 0.75rem;
-        }
-
-        /* Data list styling */
-        .data-cards-summary {
-            background: #f8fafc;
-            border: 1.5px solid var(--border-gray);
-            border-radius: 0.6rem;
-            padding: 1rem;
-        }
-
-        .data-item-row {
-            display: flex;
-            align-items: flex-start;
-            gap: 0.5rem;
-            margin-bottom: 0.55rem;
-            font-size: 0.775rem;
-            line-height: 1.4;
-        }
-
-        .data-item-row:last-child {
-            margin-bottom: 0;
-        }
-
-        .bullet-tag {
-            font-weight: 800;
-            color: #0f172a;
-            font-family: 'JetBrains Mono', monospace;
-            white-space: nowrap;
-        }
-
-        /* S3 Layout */
-        .game-main-layout {
-            display: grid;
-            grid-template-columns: 210px 1fr;
-            gap: 1.5rem;
-            align-items: start;
-            flex-grow: 1;
-            margin-bottom: auto;
-        }
-
-        .status-vertical-bar {
-            background: #f8fafc;
-            border: 1.5px solid var(--border-gray);
-            border-radius: 0.6rem;
-            padding: 0.85rem 1.15rem;
-        }
-
-        .vertical-stat-row {
-            border-bottom: 1px dotted var(--border-gray);
-            padding: 0.6rem 0;
-        }
-
-        .vertical-stat-row:first-child {
-            padding-top: 0;
-        }
-
-        .vertical-stat-row:last-child {
-            border-bottom: none;
-            padding-bottom: 0;
-        }
-
-        .vertical-stat-label {
-            font-size: 0.7rem;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            color: var(--text-muted);
-            margin-bottom: 0.2rem;
-        }
-
-        .vertical-stat-value {
-            font-family: 'Outfit', sans-serif;
-            font-size: 1.15rem;
-            font-weight: 800;
-            color: var(--accent-blue);
-        }
-
-        /* Observation card panel */
-        .observation-panel {
-            background-color: #ffffff;
-            border: 1.5px solid var(--border-gray);
-            border-top: 3.5px solid var(--accent-blue);
-            border-radius: 0.6rem;
-            padding: 1rem 1.25rem;
-            margin-bottom: 1rem;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
-        }
-
-        .tag-upper {
-            font-size: 0.675rem;
-            font-weight: 900;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-            color: var(--accent-blue);
-            margin-bottom: 0.5rem;
-            display: block;
-        }
-
-        .observation-text {
-            font-size: 0.95rem;
-            font-weight: 600;
-            line-height: 1.45;
-            color: var(--text-heading);
-        }
-
-        /* Selection Pills */
-        .pills-container-label {
-            font-family: 'Outfit', sans-serif;
-            font-size: 0.75rem;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            color: var(--text-muted);
-            margin-bottom: 0.4rem;
-        }
-
-        .pill-selection-row {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.45rem;
-            margin-bottom: 0.85rem;
-        }
-
-        .interactive-pill {
-            padding: 0.4rem 0.85rem;
-            background: #ffffff;
-            border: 1.5px solid var(--border-gray);
-            border-radius: 9999px;
-            font-size: 0.8rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.15s ease;
-            color: var(--text-body);
-            display: inline-flex;
-            align-items: center;
-            gap: 0.4rem;
-        }
-
-        .interactive-pill:hover {
-            border-color: var(--accent-blue);
-            color: var(--accent-blue);
-            background-color: var(--accent-blue-soft);
-        }
-
-        .interactive-pill.selected {
-            background-color: var(--accent-blue);
-            color: #ffffff;
-            border-color: var(--accent-blue);
-            box-shadow: 0 4px 10px rgba(37, 99, 235, 0.15);
-        }
-
-        /* Interactive pill color specifics for architectures */
-        .interactive-pill.arch-pill[data-tech="LLM"]:hover { border-color: var(--c-llm); color: var(--c-llm); background-color: var(--c-llm-bg); }
-        .interactive-pill.arch-pill[data-tech="LLM"].selected { background-color: var(--c-llm); border-color: var(--c-llm); }
-
-        .interactive-pill.arch-pill[data-tech="CV"]:hover { border-color: var(--c-cv); color: var(--c-cv); background-color: var(--c-cv-bg); }
-        .interactive-pill.arch-pill[data-tech="CV"].selected { background-color: var(--c-cv); border-color: var(--c-cv); }
-
-        .interactive-pill.arch-pill[data-tech="REC"]:hover { border-color: var(--c-rec); color: var(--c-rec); background-color: var(--c-rec-bg); }
-        .interactive-pill.arch-pill[data-tech="REC"].selected { background-color: var(--c-rec); border-color: var(--c-rec); }
-
-        .interactive-pill.arch-pill[data-tech="MULTI"]:hover { border-color: var(--c-multi); color: var(--c-multi); background-color: var(--c-multi-bg); }
-        .interactive-pill.arch-pill[data-tech="MULTI"].selected { background-color: var(--c-multi); border-color: var(--c-multi); }
-
-        .interactive-pill.arch-pill[data-tech="NLP"]:hover { border-color: var(--c-nlp); color: var(--c-nlp); background-color: var(--c-nlp-bg); }
-        .interactive-pill.arch-pill[data-tech="NLP"].selected { background-color: var(--c-nlp); border-color: var(--c-nlp); }
-
-        .special-badge-info {
-            font-size: 0.65rem;
-            background: #f1f5f9;
-            color: #475569;
-            border-radius: 0.25rem;
-            padding: 0.1rem 0.35rem;
-            font-weight: 700;
-            display: inline-block;
-            margin-left: 0.4rem;
-            vertical-align: middle;
-            text-transform: uppercase;
-            letter-spacing: 0.02em;
-        }
-
-        .icon-svg-fit {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            width: 14px;
-            height: 14px;
-            color: currentColor;
-            flex-shrink: 0;
-        }
-
-        /* S3 Feedback structures */
-        .reveal-feedback-box {
-            border-radius: 0.6rem;
-            padding: 1.15rem;
-            display: none;
-            margin-top: 0.5rem;
-            border: 1.5px solid var(--border-gray);
-            background: var(--bg-nested);
-        }
-
-        .reveal-feedback-box.active {
-            display: block;
-            animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-
-        @keyframes slideUp {
-            from { opacity: 0; transform: translateY(6px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        .verdict-item {
-            display: flex;
-            gap: 0.75rem;
-            margin-bottom: 0.65rem;
-            padding: 0.75rem 1rem;
-            border-radius: 0.5rem;
-            background-color: #ffffff;
-            border: 1px solid var(--border-gray);
-        }
-
-        .verdict-item.verdict-correct {
-            border: 1.5px solid var(--border-success-light);
-            background-color: var(--bg-success-light);
-        }
-
-        .verdict-item.verdict-incorrect {
-            border: 1.5px solid var(--border-error-light);
-            background-color: var(--bg-error-light);
-        }
-
-        .verdict-icon {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            width: 20px;
-            height: 20px;
-            border-radius: 50%;
-            font-weight: 900;
-            font-size: 0.75rem;
-            flex-shrink: 0;
-        }
-
-        .verdict-correct .verdict-icon {
-            background-color: var(--color-success);
-            color: #ffffff;
-        }
-
-        .verdict-incorrect .verdict-icon {
-            background-color: var(--color-error);
-            color: #ffffff;
-        }
-
-        .verdict-content {
-            flex-grow: 1;
-        }
-
-        .verdict-title-text {
-            font-weight: 850;
-            font-size: 0.725rem;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            margin-bottom: 0.15rem;
-            display: block;
-        }
-
-        .verdict-correct .verdict-title-text {
-            color: var(--color-success);
-        }
-
-        .verdict-incorrect .verdict-title-text {
-            color: var(--color-error);
-        }
-
-        .verdict-body-text {
-            font-size: 0.8rem;
-            line-height: 1.4;
-            color: var(--text-heading);
-            font-weight: 500;
-        }
-
-        /* Timeline Page layout (S4) */
-        .timeline-scroll-wrapper {
-            background-color: var(--bg-nested);
-            border: 1.5px solid var(--border-gray);
-            border-radius: 0.6rem;
-            padding: 1rem;
-            margin-bottom: auto;
-            overflow-x: auto;
-        }
-
-        .timeline-flex {
-            display: flex;
-            gap: 1rem;
-            min-width: 800px;
-            padding: 0.25rem 0;
-        }
-
-        .timeline-node {
-            flex: 1;
-            text-align: center;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            position: relative;
-        }
-
-        .timeline-node-time {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.7rem;
-            color: var(--text-muted);
-            font-weight: 700;
-            margin-bottom: 0.35rem;
-        }
-
-        .timeline-node-dot {
-            width: 24px;
-            height: 24px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 0.75rem;
-            font-weight: 800;
-            color: #ffffff;
-            margin-bottom: 0.35rem;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
-            z-index: 2;
-        }
-
-        .timeline-node-dot.success {
-            background-color: var(--color-success);
-        }
-
-        .timeline-node-dot.error {
-            background-color: var(--color-error);
-        }
-
-        .timeline-node-title {
-            font-size: 0.75rem;
-            font-weight: 700;
-            color: var(--text-heading);
-            white-space: nowrap;
-        }
-
-        /* Report Screen Layout (S5) */
-        .mastery-progress-section {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 0.75rem;
-            margin-bottom: 1rem;
-        }
-
-        .mastery-row-item {
-            background: #ffffff;
-            border: 1px solid var(--border-gray);
-            border-radius: 0.5rem;
-            padding: 0.5rem 0.75rem;
-        }
-
-        .mastery-row-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            font-size: 0.725rem;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.02em;
-            margin-bottom: 0.3rem;
-        }
-
-        .mastery-name {
-            color: var(--text-heading);
-            display: flex;
-            align-items: center;
-            gap: 0.4rem;
-        }
-
-        .mastery-count {
-            color: var(--accent-blue);
-        }
-
-        .mastery-bar-track {
-            height: 6px;
-            background: var(--bg-nested);
-            border-radius: 9999px;
-            overflow: hidden;
-        }
-
-        .mastery-bar-fill {
-            height: 100%;
-            background-color: var(--accent-blue);
-            border-radius: 9999px;
-            width: 0%;
-            transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-
-        .badge-analyst {
-            display: inline-block;
-            background-color: var(--accent-blue-soft);
-            color: var(--accent-blue);
-            font-family: 'Outfit', sans-serif;
-            font-size: 1.1rem;
-            font-weight: 800;
-            padding: 0.4rem 1.25rem;
-            border-radius: 9999px;
-            margin-bottom: 1rem;
-            border: 1.5px solid var(--border-gray);
-        }
-
-        .narrative-notes {
-            padding-top: 0.75rem;
-            border-top: 1.5px solid var(--border-gray);
-            font-size: 0.8rem;
-            color: var(--text-body);
-            line-height: 1.5;
-        }
-
-        @media (max-width: 768px) {
-            .app-container {
-                border-radius: 0;
-                border: none;
-            }
-            .game-main-layout, .briefing-layout-grid, .mastery-progress-section {
-                grid-template-columns: 1fr;
-            }
-            .progress-center {
-                display: none;
-            }
-            .content-area {
-                padding: 1.25rem 1rem;
-                overflow-y: auto;
-                height: auto;
-            }
-        }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Spotter: rules, learning and the kinds of AI</title>
+<style>
+/* Extracted from Night Shift (soc.html): shared house style */
+
+
+:root{
+  --ink:#0f172a;--ink2:#334155;--mut:#64748b;--line:#e2e8f0;--bg:#f6f7f9;--card:#fff;
+  --safe:#0f766e;--safe-d:#115e59;--safe-l:#e6f4f2;--safe-m:#99d5cd;
+  --risk:#c2410c;--risk-l:#fff1eb;--risk-m:#fdba9d;
+  --gold:#a16207;--gold-l:#fef9e7;--kw:#4338ca;--kw-l:#eef2ff;
+  --r:12px;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:var(--bg);display:flex;overflow:hidden}
+button,select{font:inherit}
+:focus-visible{outline:3px solid #f59e0b;outline-offset:2px;border-radius:6px}
+.skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;z-index:9;background:#fff;padding:8px}
+
+/* sidebar */
+nav{width:248px;flex:none;background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column;padding:18px 12px 12px}
+.brand{display:flex;gap:10px;align-items:center;margin:0 6px 4px}
+.logo{width:34px;height:34px;border-radius:9px;background:var(--safe);display:grid;place-items:center}
+.brand b{font-size:15px;line-height:1.2;display:block}.brand small{color:var(--mut);font-size:12px}
+.story{margin:12px 6px 14px;font-size:12.5px;color:var(--ink2);background:var(--bg);border-radius:10px;padding:9px 11px}
+.story b{color:var(--ink)}
+.mods{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.mod{display:flex;gap:10px;align-items:center;padding:8px 9px;border-radius:10px;color:var(--ink2);text-decoration:none;font-size:14px;line-height:1.3}
+.mod:hover{background:var(--bg)}
+.mod.cur{background:var(--safe-l);color:var(--ink);font-weight:600}
+.mod .ring{width:30px;height:30px;flex:none;position:relative}
+.mod .ring svg{position:absolute;inset:0}
+.mod .ring span{position:absolute;inset:0;display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--mut)}
+.mod.cur .ring span{color:var(--safe)}.mod.done .ring span{color:#fff}
+.mod small{display:block;font-weight:400;color:var(--mut);font-size:12px}
+.navfoot{margin-top:auto;display:flex;flex-direction:column;gap:6px;padding:0 6px}
+.navfoot a{font-size:13px;color:var(--safe-d);text-decoration:none;font-weight:600}
+.navfoot p{margin:0;font-size:11.5px;color:var(--mut)}
+
+/* main */
+main{flex:1;min-width:0;display:flex;flex-direction:column;height:100vh}
+.top{display:flex;align-items:center;gap:14px;padding:12px 24px;border-bottom:1px solid var(--line);background:#fff}
+.ticket{display:flex;align-items:center;gap:12px;flex:1;min-width:0}
+.tag{font:600 11.5px var(--mono);color:var(--risk);background:var(--risk-l);border:1px solid var(--risk-m);padding:3px 8px;border-radius:6px;white-space:nowrap}
+.tag.ok{color:var(--safe);background:var(--safe-l);border-color:var(--safe-m)}
+.ticket h1{font-size:18px;margin:0;line-height:1.3}
+.ticket .from{font-size:12.5px;color:var(--mut)}
+.timer{font-size:12.5px;color:var(--mut);white-space:nowrap}
+.body{flex:1;min-height:0;display:grid;grid-template-columns:300px 1fr;gap:18px;padding:16px 24px}
+.col{min-height:0;display:flex;flex-direction:column;gap:12px}
+.memo{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:13px 15px}
+.memo p{margin:0;color:var(--ink2);font-size:14px}
+.memo .who{display:flex;gap:9px;align-items:center;margin-bottom:6px;font-size:12.5px;color:var(--mut)}
+.avatar{width:26px;height:26px;border-radius:50%;background:#e0e7ff;color:#3730a3;font-weight:700;font-size:11.5px;display:grid;place-items:center}
+.analogy{background:var(--gold-l);border:1px solid #f4e1a1;border-radius:var(--r);padding:12px 14px}
+.analogy b{font-size:12px;color:var(--gold);text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:3px}
+.analogy p{margin:0;color:var(--ink2);font-size:14px}
+.analogy em{font-style:normal;font-weight:700;color:var(--ink)}
+.steps{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;flex:1;min-height:0;overflow:auto}
+.steps h2{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin:0 0 8px}
+.steps ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+.steps li{display:grid;grid-template-columns:22px 1fr;gap:9px;align-items:start;font-size:13.5px;color:var(--ink2);line-height:1.45}
+.steps li .ck{width:20px;height:20px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;margin-top:1px}
+.steps li.done{color:var(--mut)}.steps li.done .ck{background:var(--safe);border-color:var(--safe)}
+.steps li.now{color:var(--ink);font-weight:600}.steps li.now .ck{border-color:var(--safe)}
+.steps code,.hint code{font:600 12.5px var(--mono);background:var(--bg);border:1px solid var(--line);padding:0 5px;border-radius:5px;color:var(--risk);cursor:pointer;white-space:nowrap}
+.hint{font-size:12.5px;color:var(--mut);margin:8px 0 0}
+
+/* lab */
+.lab{background:var(--card);border:1px solid var(--line);border-radius:var(--r);display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.labhead{display:flex;align-items:center;gap:12px;padding:9px 14px;border-bottom:1px solid var(--line)}
+.labhead b{font-size:14px;flex:1}
+.switch{display:flex;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px}
+.switch button{border:0;background:none;padding:4px 12px;border-radius:999px;font-size:12.5px;font-weight:600;color:var(--mut);cursor:pointer}
+.switch button[aria-pressed=true].v{background:var(--risk);color:#fff}
+.switch button[aria-pressed=true].s{background:var(--safe);color:#fff}
+.ctrl{display:flex;align-items:center;gap:6px;padding:8px 14px;border-bottom:1px solid var(--line);background:#fbfcfd}
+.ib{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:#fff;display:grid;place-items:center;cursor:pointer;color:var(--ink2);flex:none}
+.ib:hover:not(:disabled){border-color:var(--safe);color:var(--safe)}.ib:disabled{opacity:.35;cursor:default}
+.ib.play{width:auto;padding:0 10px;gap:5px;display:flex;font-size:12.5px;font-weight:600;background:var(--ink);color:#fff;border-color:var(--ink)}
+.ctrl select{font-size:12.5px;border:1px solid var(--line);border-radius:8px;padding:4px 6px;background:#fff;color:var(--ink2)}
+.cap{flex:1;min-width:0;font-size:13.5px;color:var(--ink);line-height:1.35;padding-left:8px;border-left:3px solid var(--safe);margin-left:4px;min-height:36px;display:flex;align-items:center}
+.cap .n{font:700 11.5px var(--mono);color:var(--safe);margin-right:8px;white-space:nowrap}
+/* ===== shared additions for modules 1, 3-6 ===== */
+.linkbtn{background:none;border:0;padding:0;color:var(--mut);text-decoration:underline;cursor:pointer;font-size:12.5px;text-align:left}
+.small{font-size:12.5px;color:var(--mut)}
+.minor{font-size:12px;color:var(--mut);line-height:1.4;margin:4px 0 0}
+.center{text-align:center}
+.fl{display:block;font-size:11.5px;color:var(--mut);font-weight:600;margin:4px 0 2px}
+.lab input:not([type]),.lab input[type=text]{width:100%;font:13px var(--mono);padding:5px 7px;border:1.5px solid #cbd5e1;border-radius:7px;color:var(--ink);min-width:0}
+.lab input:focus{border-color:var(--safe);outline:none;box-shadow:0 0 0 3px var(--safe-l)}
+.go{flex:none;border:0;background:var(--ink);color:#fff;border-radius:7px;padding:6px 12px;font-weight:600;cursor:pointer;font-size:13px}
+.go:disabled{background:#cbd5e1;cursor:not-allowed}
+.go.alt{background:#fff;color:var(--ink2);border:1.5px solid var(--line)}
+.go.alt:disabled{color:#cbd5e1;background:#fff}
+.go.wide{width:100%;margin-top:6px;padding:7px}
+.mono{font-family:var(--mono)}
+.lab{display:flex;flex-direction:column;min-height:0}
+.tabpane{flex:1;min-height:0;display:flex;flex-direction:column}
+.tabpane[hidden]{display:none}
+
+/* tabs + segmented */
+.tabs{display:flex;gap:4px;background:var(--bg);padding:3px;border-radius:10px}
+.tabs button{border:0;background:none;padding:5px 12px;border-radius:8px;font-size:13px;font-weight:600;color:var(--mut);cursor:pointer}
+.tabs button[aria-selected=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(15,23,42,.12)}
+.seg{display:flex;border:1.5px solid var(--line);border-radius:9px;overflow:hidden;background:#fff;margin:2px 0 4px}
+.seg button{flex:1;border:0;background:none;padding:5px 8px;font-size:12.5px;font-weight:600;color:var(--mut);cursor:pointer;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button[aria-checked=true]{background:var(--ink);color:#fff}
+.seg.sm button{padding:3px 8px;font-size:12px}
+
+/* emoji tiles (match the Teaching Library cards) */
+.emo{line-height:1;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.tile{position:relative;flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:17px;
+  background:linear-gradient(115deg,color-mix(in srgb,var(--g) 46%,#fff),color-mix(in srgb,var(--g) 14%,#fff))}
+.tile .emo{filter:drop-shadow(0 1px 2px rgba(20,34,56,.18))}
+.tile.big{width:40px;height:40px;border-radius:11px;font-size:22px}
+.tdone{position:absolute;right:-4px;bottom:-4px;width:15px;height:15px;border-radius:50%;background:var(--safe);color:#fff;font-size:9px;font-weight:800;display:grid;place-items:center;border:2px solid #fff}
+.brand{align-items:center}.brand b{font-size:17px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.tk{font:600 11.5px system-ui,sans-serif;color:var(--ink2);background:none;padding:0}
+.lrows li{grid-template-columns:20px 1fr auto}.lrows .emo{font-size:14px}
+.c6h .vd{margin-left:0;margin-right:auto}
+
+/* ===== Night Shift ===== */
+.labhead .tabs{flex:none}
+.labhead .small{margin-left:auto}
+.lblx{font-size:11px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;margin:4px 0 3px}
+.okc{color:var(--safe-d)}.noc{color:var(--risk)}
+.fbk{font-size:13px;border-radius:9px;padding:8px 11px;line-height:1.45;background:var(--bg);color:var(--ink2)}
+.fbk.ok{background:var(--safe-l);color:var(--safe-d)}.fbk.no{background:var(--risk-l);color:var(--risk)}
+.fbk ul{margin:4px 0 4px 18px;padding:0}.fbk code{font-size:12px}
+.wait{color:#94a3b8;font-size:12.5px;font-style:italic}
+
+.foot{display:flex;align-items:center;justify-content:space-between;padding:10px 24px;border-top:1px solid var(--line);background:#fff}
+.btn{border:1.5px solid var(--line);background:#fff;color:var(--ink);padding:7px 16px;border-radius:9px;font-weight:600;cursor:pointer}
+.btn.primary{background:var(--safe);border-color:var(--safe);color:#fff}
+.btn.primary:disabled{background:#cbd5e1;border-color:#cbd5e1;cursor:not-allowed}
+.btn.ghost{border-color:transparent;color:var(--safe-d)}
+.dots{display:flex;gap:6px}.dot{width:8px;height:8px;border-radius:50%;background:var(--line)}.dot.on{background:var(--safe)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.pk{display:none}}
+@media (max-width:1100px){body{overflow:auto;display:block}nav{width:auto;border-right:0;border-bottom:1px solid var(--line)}.mods{flex-direction:row;flex-wrap:wrap}.navfoot,.story{display:none}
+ main{height:auto}.body{grid-template-columns:1fr}.stage{grid-template-columns:1fr;grid-template-rows:auto}.ch{height:22px}.ch::before,.ch::after{display:none}.db{grid-template-columns:1fr}.db .ch{display:none}}
+
+
+/* ===== RING AI lab kit: components shared by every lab ===== */
+.pad{flex:1;min-height:0;padding:12px 16px;display:flex;flex-direction:column;gap:10px;overflow:auto}
+.row{display:flex;gap:10px;align-items:center}
+.grow{flex:1;min-width:0}
+.k{font-weight:700;color:var(--ink)}
+.pill{display:inline-block;font:700 11px system-ui,sans-serif;padding:2px 8px;border-radius:999px;background:var(--bg);color:var(--ink2);border:1px solid var(--line);white-space:nowrap}
+.pill.ok{background:var(--safe-l);color:var(--safe-d);border-color:var(--safe-m)}
+.pill.no{background:var(--risk-l);color:var(--risk);border-color:var(--risk-m)}
+.pill.mid{background:var(--gold-l);color:var(--gold);border-color:#f4e1a1}
+.pill.kw{background:var(--kw-l);color:var(--kw);border-color:#c7d2fe}
+
+/* choice buttons (verdicts, options) */
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opt{border:1.5px solid var(--line);background:#fff;border-radius:9px;padding:6px 12px;font-size:13px;font-weight:600;color:var(--ink2);cursor:pointer;text-align:left;line-height:1.35}
+.opt:hover:not(:disabled){border-color:var(--kw);color:var(--kw)}
+.opt[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.opt.ok,.opt.ok[aria-pressed=true]{background:var(--safe-l);border-color:var(--safe);color:var(--safe-d)}
+.opt.no,.opt.no[aria-pressed=true]{background:var(--risk-l);border-color:var(--risk);color:var(--risk)}
+.opt:disabled{cursor:default}
+.opts.col1{flex-direction:column}.opts.col1 .opt{width:100%}
+
+/* cards */
+.cardx{border:1.5px solid var(--line);border-radius:12px;background:#fff;padding:10px 12px}
+.cardx h3{margin:0 0 4px;font-size:14px}
+.cardx p{margin:0;font-size:13px;color:var(--ink2);line-height:1.45}
+.cardx.ok{border-color:var(--safe-m);background:#f7fcfb}.cardx.no{border-color:var(--risk-m);background:#fffaf7}
+.cardx.on{border-color:var(--kw);box-shadow:0 0 0 3px var(--kw-l)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+
+/* progress counter in lab head */
+.count{font-size:12.5px;color:var(--mut);margin-left:auto;white-space:nowrap}
+
+/* stepper inside a lab (case 1 of 6) */
+.pager{display:flex;align-items:center;gap:8px}
+.pager .ib{width:28px;height:28px}
+.pager span{font:600 12px var(--mono);color:var(--mut)}
+
+/* quiz (Check module) */
+.qz{display:flex;flex-direction:column;gap:8px}
+.qi{border:1.5px solid var(--line);border-radius:12px;padding:9px 12px;background:#fff}
+.qi.ok{border-color:var(--safe-m)}.qi.no{border-color:var(--risk-m)}
+.qi .qq{font-size:13.5px;font-weight:600;color:var(--ink);margin:0 0 6px;line-height:1.4}
+.qi .qq .qn{font:700 11.5px var(--mono);color:var(--mut);margin-right:6px}
+.qi .opts{gap:5px}.qi .opt{font-size:12.5px;padding:5px 10px;font-weight:500}
+.qi .fbk{margin-top:6px;font-size:12.5px;padding:6px 10px}
+.qnav{display:flex;gap:6px;align-items:center;margin-bottom:2px}
+.qb{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--line);background:#fff;font:700 12.5px var(--mono);color:var(--mut);cursor:pointer}
+.qb.ok{background:var(--safe);border-color:var(--safe);color:#fff}.qb.no{border-color:var(--risk);color:var(--risk)}
+.qb.cur{box-shadow:0 0 0 3px var(--kw-l);border-color:var(--kw);color:var(--kw)}.qb.ok.cur{color:#fff}
+.qnext{margin-left:auto}
+.qi .opts.col1 .opt{font-size:13px;padding:7px 12px}
+
+/* summary report */
+.rep{padding:12px 18px;display:flex;flex-direction:column;gap:8px;flex:1;min-height:0;overflow:auto}
+.rh{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid var(--ink);padding-bottom:6px}
+.rh b{font-size:17px}.rh span{font-size:12.5px;color:var(--mut)}
+.rgrid{display:grid;grid-template-columns:1.15fr 1fr;gap:18px}
+.rlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px}
+.rlist li{display:grid;grid-template-columns:22px 1fr auto;gap:6px;align-items:start;font-size:13px}
+.rlist li small{display:block;color:var(--mut);font-size:12px}
+.rlist .rk{color:var(--safe);font-weight:800}
+.rlist .emo{font-size:15px}
+.reflect textarea{width:100%;min-height:56px;font:13.5px/1.45 system-ui,sans-serif;padding:8px 10px;border:1.5px solid #cbd5e1;border-radius:9px;color:var(--ink);resize:vertical}
+.reflect textarea:focus{border-color:var(--safe);outline:none;box-shadow:0 0 0 3px var(--safe-l)}
+.reflect .rq{font-size:13.5px;font-weight:600;margin:0 0 5px;color:var(--ink)}
+.rtext{font-size:13.5px;color:var(--ink2);white-space:pre-wrap;margin:0;border-left:3px solid var(--line);padding-left:10px}
+.rsign{border-top:1px solid var(--line);padding-top:10px}
+.rsign p{margin:0 0 6px;font-size:13.5px}
+.rsign input{flex:1;font:14px system-ui;padding:6px 9px;border:1.5px solid #cbd5e1;border-radius:7px}
+.takes{margin:0;padding-left:18px;font-size:13px;color:var(--ink2);line-height:1.5}
+
+/* light selected state for segmented controls */
+.seg button[aria-checked=true]{background:var(--kw-l);color:var(--kw);box-shadow:inset 0 0 0 1.5px var(--kw)}
+
+/* sources dialog */
+dialog.src{border:1px solid var(--line);border-radius:14px;padding:0;max-width:620px;width:92vw;color:var(--ink);box-shadow:0 20px 50px rgba(15,23,42,.25)}
+dialog.src::backdrop{background:rgba(15,23,42,.35)}
+dialog.src .sh{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+dialog.src .sh b{font-size:15px}
+dialog.src .sb{padding:12px 16px;max-height:60vh;overflow:auto;font-size:13px;line-height:1.5;color:var(--ink2)}
+dialog.src .sb ul{margin:4px 0 10px;padding-left:18px}
+dialog.src .sb p{margin:0 0 8px}
+
+@media (max-width:1100px){.g2,.g3,.g4,.rgrid{grid-template-columns:1fr}}
+@media print{
+  body{display:block;overflow:visible;background:#fff}
+  nav,.foot,.col,.labhead,.skip,.go,.fb,.reflect textarea,.rsign label,.rsign .minor,.pblock,.noprint,dialog{display:none!important}
+  main,.body,.lab,.tabpane,.rep{display:block!important;height:auto;padding:0;border:0;overflow:visible}
+  .tabpane[hidden]{display:none!important}
+  .top{border:0}
+}
+
+/* compact nav footer so long labs fit */
+.navfoot{gap:4px}.navfoot p{font-size:11px;line-height:1.35}
+.rgrid{gap:14px}
+/* shared fixes requested by builders */
+.rsign .fb{display:flex;gap:8px;align-items:center}
+.qz[hidden]{display:none}
+.pad>.go{align-self:flex-start}
+.story{margin:10px 6px 10px}
+
+/* ===== lab ===== */
+/* m1 sort rows (same pattern as the reference lab) */
+.srt{display:flex;flex-direction:column;gap:5px}
+.sr{display:grid;grid-template-columns:1fr auto auto;gap:6px;align-items:center;border:1.5px solid var(--line);border-radius:10px;padding:4px 6px 4px 10px;background:#fff}
+.sr.ok{border-color:var(--safe-m);background:#f7fcfb}.sr.no{border-color:var(--risk-m)}
+.sr .opt{padding:4px 10px;font-size:12.5px}
+.st{font-size:13px;color:var(--ink2);line-height:1.35;position:relative;padding-left:18px}
+.st .vd{position:absolute;left:0;top:0;font-weight:800;margin:0}.sr.ok .vd{color:var(--safe)}.sr.no .vd{color:var(--risk)}
+
+/* m2 family tree */
+.sptree{display:flex}
+.spL{border:2px solid;border-radius:12px;padding:6px 8px 8px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.spL small{font-size:11.5px;color:var(--mut);margin-top:-4px}
+.spAI{flex:1;border-color:#93c5fd;background:#f5f9ff}
+.spIn{display:grid;grid-template-columns:150px 1fr;gap:8px}
+.spRu{border-color:#cbd5e1;background:#fff;border-style:dashed}
+.spML{border-color:#5eead4;background:#f0fdfa}
+.spDL{border-color:#c4b5fd;background:#f7f5ff}
+.spGen{border-color:#f9a8d4;background:#fff5fa}
+.spb{border:0;background:none;font:700 13px system-ui,sans-serif;color:var(--ink);text-align:left;padding:2px 6px;border-radius:7px;cursor:pointer;align-self:flex-start}
+.spb::after{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--kw);margin-left:7px;vertical-align:middle}
+.spb.seen::after{content:'✓';width:auto;height:auto;background:none;color:var(--safe);font-size:12px}
+.spb:hover{background:rgba(67,56,202,.07)}
+.spb.on{background:var(--ink);color:#fff}.spb.on.seen::after{color:#fff}
+.spjobs{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.spjl{font-size:12.5px;border:1.5px solid var(--line);background:#fff}
+.spjc{cursor:pointer;font-size:12px;padding:3px 10px}
+.spjc.on{background:var(--kw);color:#fff;border-color:var(--kw)}
+#s2info{min-height:58px}
+
+/* m3 cases */
+.spcase{margin:0;font-size:14.5px;line-height:1.5;color:var(--ink);background:var(--bg);border-radius:10px;padding:10px 12px;min-height:66px}
+.opt.spon{background:var(--kw-l);border-color:var(--kw);color:var(--kw)}
+#s3d{margin-bottom:8px}
+#s3kfb,#s3dfb{min-height:56px}
+
+/* m4 narrow / general */
+.sp4{gap:8px}
+.sp4c{padding:8px 10px;display:flex;flex-direction:column;justify-content:space-between;gap:6px}
+.sp4c p{font-size:13px}
+.sp4c .seg{margin:0}.sp4c .seg button{white-space:nowrap;padding:4px 4px}
+
+/* m5 timeline */
+.sptl{display:flex;flex-direction:column;gap:4px}
+.sptr{display:grid;grid-template-columns:44px 1fr 150px auto auto;gap:6px;align-items:center;border:1.5px solid var(--line);border-radius:9px;padding:3px 6px 3px 8px;background:#fff}
+.sptr.ok{border-color:var(--safe-m);background:#f7fcfb}.sptr.no{border-color:var(--risk-m)}
+.sptt{font-size:12px;color:var(--mut)}
+.sptn{font-size:13px;font-weight:600;position:relative;padding-left:16px}
+.sptn .vd{position:absolute;left:0;top:0;font-weight:800}.sptr.ok .vd{color:var(--safe)}.sptr.no .vd{color:var(--risk)}
+.sptr .pill{font-size:10.5px;white-space:normal;line-height:1.25}
+.sptr .opt{padding:3px 9px;font-size:12px;font-weight:500}
+.sp4c .seg button[aria-checked=true]{background:var(--ink);color:#fff}
+.sp4c.ok .seg button[aria-checked=true]{background:var(--safe);color:#fff}
+.sp4c.no .seg button[aria-checked=true]{background:var(--risk);color:#fff}
+#s4q .opts{flex-direction:row}
+
+</style>
 </head>
 <body>
+<main id="main" tabindex="-1"></main>
+<script>
+/* ===== RING AI lab shell (framework shared with Ship It Safely, Build It Right, Night Shift) =====
+   A lab file sets LAB = {key, name, emo, g, story, note, sources} and pushes MODULES, then calls boot(). */
+const MODULES = [];
+let LAB = {};
+const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let ST = null;
+// meta lets the RING AI hub show real progress: n = sections, d = sections complete
+const save = () => { try { ST.meta = { n: MODULES.length, d: MODULES.filter(m => (ST.done[m.id] || []).length >= m.tasks.length).length };
+  localStorage.setItem(LAB.key, JSON.stringify(ST)); } catch (e) {} };
+let LEAVE = [], KEY = null, CURMOD = null;
 
-    <div class="app-container">
-        <!-- Top bar always visible. Answer count & correct count update iteratively -->
-        <div class="header-bar">
-            <div class="stats-left">
-                <div class="stat-item">Answered: <span id="answered-count">0/12</span></div>
-                <div class="stat-item">Correct: <span id="correct-count">0</span></div>
-            </div>
-            
-            <div class="progress-center">
-                <span style="font-size: 0.75rem; font-weight: 800; color: var(--text-muted); text-transform: uppercase;">Progress</span>
-                <div class="progress-bar-track">
-                    <div id="progress-bar-fill" class="progress-bar-fill"></div>
-                </div>
-            </div>
+const CHECK = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4"><path d="M5 12l5 5 9-10"/></svg>';
+const doneList = m => ST.done[m.id] || [];
+const progress = m => doneList(m).length / m.tasks.length;
 
-            <button class="btn-reset" onclick="resetActivity()">Reset</button>
-        </div>
+function drawNav() {
+  document.getElementById('mods').innerHTML = MODULES.map(m => {
+    const done = progress(m) >= 1, cur = m.id === ST.cur;
+    return `<li><a class="mod ${cur ? 'cur' : ''} ${done ? 'done' : ''}" href="#${m.id}" data-go="${m.id}" ${cur ? 'aria-current="page"' : ''}>
+      <span class="tile" style="--g:${m.g}" aria-hidden="true"><span class="emo">${m.emo}</span>${done ? '<span class="tdone">✓</span>' : ''}</span>
+      <span>${m.title}<small>${m.concept}</small></span>${done ? '<span class="vh"> (done)</span>' : ''}</a></li>`;
+  }).join('');
+}
 
-        <div class="content-area">
-            
-            <!-- S1: INTRO SCREEN -->
-            <section id="s1" class="screen-section active">
-                <div style="max-width: 650px; margin: 0 auto; text-align: center; padding: 1.5rem 0;">
-                    <h1>The AI Engine Spotter</h1>
-                    <div class="subtitle">Spotting the active software architectures and data pipelines behind modern apps</div>
-                    
-                    <div class="info-card-panel" style="text-align: left;">
-                        <div class="bold-lead">Mission Briefing // High School Technology Suite</div>
-                        <p style="margin-bottom: 1rem;">Every single swipe, search, photo snap, and text generation that powers your daily life runs on a specific, optimized AI architecture. Understanding these models is the first step of a master systems analyst.</p>
-                        <p><strong>Your Task:</strong> Walk through 12 real-world student case files. Determine the primary <strong>AI Architecture</strong> and <strong>Data Input</strong> powering each. Audit your precision and claim your analyst engineering rank.</p>
-                    </div>
+function paint() {
+  const m = CURMOD; if (!m) return;
+  const d = doneList(m); let nowSet = false;
+  document.querySelectorAll('#steps li').forEach(li => {
+    const ok = d.includes(li.dataset.k);
+    li.classList.toggle('done', ok);
+    li.querySelector('.ck').innerHTML = ok ? CHECK : '';
+    const now = !ok && !nowSet; li.classList.toggle('now', now); if (now) nowSet = true;
+  });
+  const all = d.length >= m.tasks.length;
+  const nx = document.getElementById('next'), last = MODULES.indexOf(m) === MODULES.length - 1;
+  if (last) { nx.style.visibility = 'hidden'; }
+  else { nx.className = 'btn ' + (all ? 'primary' : 'ghost'); nx.textContent = all ? 'Continue →' : 'Skip ahead →'; }
+  drawNav();
+}
 
-                    <button class="btn-primary" onclick="nextScreen('s2')">Access Briefing Hub &rarr;</button>
-                </div>
-            </section>
+function mark(k) {
+  const m = CURMOD, d = ST.done[m.id] = ST.done[m.id] || [];
+  if (d.includes(k)) return;
+  d.push(k); save(); paint();
+}
 
-            <!-- S2: BRIEFING SCREEN -->
-            <section id="s2" class="screen-section">
-                <div>
-                    <h2 style="font-family: 'Outfit', sans-serif; font-size: 1.6rem; font-weight: 800; color: var(--text-heading); margin-bottom: 0.5rem;">The Spotter's Guide Book</h2>
-                    <div class="subtitle" style="margin-bottom: 1.5rem;">Review the foundational components before starting your analytics run.</div>
-                    
-                    <div class="briefing-layout-grid">
-                        <!-- Left Panel: Interactive Dropdowns -->
-                        <div>
-                            <div class="expand-architecture-header">Core Target Architectures</div>
-                            
-                            <div class="card-accordion" onclick="toggleAccordion(this)">
-                                <div class="card-accordion-header">
-                                    <span style="display: flex; align-items: center; gap: 0.65rem; font-weight: 700;">
-                                        <span class="icon-svg-fit" style="color: var(--c-llm);">
-                                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.5a2.5 2.5 0 0 0-4.96-.46 2.5 2.5 0 0 0-1.98 3 2.5 2.5 0 0 0 .98 4.96 2.5 2.5 0 0 0 0 5.04 2.5 2.5 0 0 0-.98 4.96 2.5 2.5 0 0 0 1.98 3 2.5 2.5 0 0 0 4.96-.46 2.5 2.5 0 0 0 4.96.46 2.5 2.5 0 0 0 1.98-3 2.5 2.5 0 0 0-.98-4.96 2.5 2.5 0 0 0 0-5.04 2.5 2.5 0 0 0 .98-4.96 2.5 2.5 0 0 0-1.98-3A2.5 2.5 0 0 0 12 4.5Z"/><path d="M12 8v8"/><path d="M8 12h8"/></svg>
-                                        </span>
-                                        Large Language Model (LLM)
-                                    </span>
-                                    <span class="arrow-indicator">&#9662;</span>
-                                </div>
-                                <div class="card-accordion-body">
-                                    Uses self-attention Transformer networks to process colossal text corpuses, calculating the mathematical probabilities of next word chunks (tokens) in a sequence.
-                                </div>
-                            </div>
-
-                            <div class="card-accordion" onclick="toggleAccordion(this)">
-                                <div class="card-accordion-header">
-                                    <span style="display: flex; align-items: center; gap: 0.65rem; font-weight: 700;">
-                                        <span class="icon-svg-fit" style="color: var(--c-cv);">
-                                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
-                                        </span>
-                                        Computer Vision (CV)
-                                    </span>
-                                    <span class="arrow-indicator">&#9662;</span>
-                                </div>
-                                <div class="card-accordion-body">
-                                    Employs deep layers (CNNs / ViTs) to inspect, classify, trace, and extract numeric structural vectors straight from raw image or video matrices.
-                                </div>
-                            </div>
-
-                            <div class="card-accordion" onclick="toggleAccordion(this)">
-                                <div class="card-accordion-header">
-                                    <span style="display: flex; align-items: center; gap: 0.65rem; font-weight: 700;">
-                                        <span class="icon-svg-fit" style="color: var(--c-rec);">
-                                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4"/><path d="M12 16V8"/></svg>
-                                        </span>
-                                        Recommendation Engine (REC)
-                                    </span>
-                                    <span class="arrow-indicator">&#9662;</span>
-                                </div>
-                                <div class="card-accordion-body">
-                                    Applies collaborative filtering to map clicking sequences, purchase patterns, and engagement metadata, predicting high-affinity future targets.
-                                </div>
-                            </div>
-
-                            <div class="card-accordion" onclick="toggleAccordion(this)">
-                                <div class="card-accordion-header">
-                                    <span style="display: flex; align-items: center; gap: 0.65rem; font-weight: 700;">
-                                        <span class="icon-svg-fit" style="color: var(--c-multi);">
-                                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 8v8"/><path d="M8 12h8"/></svg>
-                                        </span>
-                                        Multimodal AI (MULTI)
-                                    </span>
-                                    <span class="arrow-indicator">&#9662;</span>
-                                </div>
-                                <div class="card-accordion-body">
-                                    Houses joint vector encoders to link text, audio, and visual nodes directly into one unified spatial reasoning dimension for cross-domain generation.
-                                </div>
-                            </div>
-
-                            <div class="card-accordion" onclick="toggleAccordion(this)">
-                                <div class="card-accordion-header">
-                                    <span style="display: flex; align-items: center; gap: 0.65rem; font-weight: 700;">
-                                        <span class="icon-svg-fit" style="color: var(--c-nlp);">
-                                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
-                                        </span>
-                                        Natural Language Processing (NLP)
-                                    </span>
-                                    <span class="arrow-indicator">&#9662;</span>
-                                </div>
-                                <div class="card-accordion-body">
-                                    Performs parsing, sentiment tracking, phonetic breakdowns, speech translation, and command intent extraction from natural written or spoken queries.
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Right Panel: Data Inputs Summary -->
-                        <div>
-                            <div class="expand-architecture-header">Primary Data Channels</div>
-                            <div class="data-cards-summary">
-                                <div class="data-item-row">
-                                    <span class="bullet-tag">&bull; Text [text]:</span>
-                                    <span>Linguistic characters, paragraphs, prompt commands, search queries.</span>
-                                </div>
-                                <div class="data-item-row">
-                                    <span class="bullet-tag">&bull; Pixel [img]:</span>
-                                    <span>Still photograph rasters, live feeds, graphical frames.</span>
-                                </div>
-                                <div class="data-item-row">
-                                    <span class="bullet-tag">&bull; Behavioral [beh]:</span>
-                                    <span>Dwell metadata, skips, click paths, view historical timestamps.</span>
-                                </div>
-                                <div class="data-item-row">
-                                    <span class="bullet-tag">&bull; Audio [audio]:</span>
-                                    <span>Vocal frequencies, noise waveforms, acoustic signals.</span>
-                                </div>
-                                <div class="data-item-row">
-                                    <span class="bullet-tag">&bull; Sensor [sensor]:</span>
-                                    <span>Continuous space telemetry, GPS, accelerometers, proximity fields.</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="button-group-row">
-                    <button class="btn-secondary" onclick="nextScreen('s1')">Back to Intro</button>
-                    <button class="btn-primary" onclick="nextScreen('s3')">Begin Active Diagnostics &rarr;</button>
-                </div>
-            </section>
-
-            <!-- S3: DIAGNOSTICS/SPOTTER SCREEN -->
-            <section id="s3" class="screen-section">
-                <div class="game-main-layout">
-                    <!-- Left Stats Sidebar -->
-                    <aside class="status-vertical-bar">
-                        <div class="vertical-stat-row">
-                            <div class="vertical-stat-label">Analyzing File</div>
-                            <div class="vertical-stat-value" id="sidebar-analysis-file">1 / 12</div>
-                        </div>
-                        <div class="vertical-stat-row">
-                            <div class="vertical-stat-label">Running Accuracy</div>
-                            <div class="vertical-stat-value" id="sidebar-running-acc">0%</div>
-                        </div>
-                        <div class="vertical-stat-row">
-                            <div class="vertical-stat-label">Correct Architectures</div>
-                            <div class="vertical-stat-value" id="sidebar-correct-arch">0 / 12</div>
-                        </div>
-                    </aside>
-
-                    <!-- Main Spotter Interface -->
-                    <main>
-                        <div class="observation-panel">
-                            <span class="tag-upper">Real-World Case Study</span>
-                            <div id="active-observation-text" class="observation-text">Loading daily experience report...</div>
-                        </div>
-
-                        <!-- User Selection Zone -->
-                        <div id="selection-inputs-zone">
-                            <!-- Step 1: Architecture choice -->
-                            <div>
-                                <div class="pills-container-label">Identify AI Architecture</div>
-                                <div class="pill-selection-row" id="tech-selection-row">
-                                    <button class="interactive-pill arch-pill" data-tech="LLM">
-                                        <span class="icon-svg-fit" style="color: var(--c-llm);">
-                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4.5a2.5 2.5 0 0 0-4.96-.46 2.5 2.5 0 0 0-1.98 3 2.5 2.5 0 0 0 .98 4.96 2.5 2.5 0 0 0 0 5.04 2.5 2.5 0 0 0-.98 4.96 2.5 2.5 0 0 0 1.98 3 2.5 2.5 0 0 0 4.96-.46 2.5 2.5 0 0 0 4.96.46 2.5 2.5 0 0 0 1.98-3 2.5 2.5 0 0 0-.98-4.96 2.5 2.5 0 0 0 0-5.04 2.5 2.5 0 0 0 .98-4.96 2.5 2.5 0 0 0-1.98-3A2.5 2.5 0 0 0 12 4.5Z"/></svg>
-                                        </span>
-                                        LLM / Transformer
-                                    </button>
-                                    <button class="interactive-pill arch-pill" data-tech="CV">
-                                        <span class="icon-svg-fit" style="color: var(--c-cv);">
-                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
-                                        </span>
-                                        Computer Vision
-                                    </button>
-                                    <button class="interactive-pill arch-pill" data-tech="REC">
-                                        <span class="icon-svg-fit" style="color: var(--c-rec);">
-                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4"/><path d="M12 16V8"/></svg>
-                                        </span>
-                                        Recommendation
-                                    </button>
-                                    <button class="interactive-pill arch-pill" data-tech="MULTI">
-                                        <span class="icon-svg-fit" style="color: var(--c-multi);">
-                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 8v8"/><path d="M8 12h8"/></svg>
-                                        </span>
-                                        Multimodal AI
-                                    </button>
-                                    <button class="interactive-pill arch-pill" data-tech="NLP">
-                                        <span class="icon-svg-fit" style="color: var(--c-nlp);">
-                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
-                                        </span>
-                                        NLP Parser
-                                    </button>
-                                </div>
-                            </div>
-
-                            <!-- Step 2: Input pipeline choice -->
-                            <div>
-                                <div class="pills-container-label">
-                                    Map Primary Data Input
-                                    <span id="multiselect-badge" class="special-badge-info" style="display:none;">Multi-Selection Active</span>
-                                </div>
-                                <div class="pill-selection-row" id="data-selection-row">
-                                    <button class="interactive-pill data-pill" data-data="text">Text Context</button>
-                                    <button class="interactive-pill data-pill" data-data="img">Camera Frame [Pixel]</button>
-                                    <button class="interactive-pill data-pill" data-data="beh">User Behaviors</button>
-                                    <button class="interactive-pill data-pill" data-data="audio">Voice/Audio Wave</button>
-                                    <button class="interactive-pill data-pill" data-data="sensor">Spatial Telemetry [GPS]</button>
-                                    <button class="interactive-pill data-pill" data-data="multi">Joint Multi-Inputs</button>
-                                </div>
-                            </div>
-
-                            <button class="btn-primary" id="validate-answers-btn" disabled onclick="validateDiagnostics()" style="width: 100%; justify-content: center;">
-                                Analyze Technology Node &rarr;
-                            </button>
-                        </div>
-
-                        <!-- Feedback Reveal Panel -->
-                        <div class="reveal-feedback-box" id="diagnostic-results-reveal">
-                            <div id="tech-result-verdict"></div>
-                            <div id="data-result-verdict"></div>
-                            
-                            <button class="btn-primary" style="width: 100%; margin-top: 1rem; background-color: #0f172a;" onclick="proceedToNextObservation()">
-                                Next Diagnostic Case File &rarr;
-                            </button>
-                        </div>
-                    </main>
-                </div>
-            </section>
-
-            <!-- S4: TIMELINE MAP -->
-            <section id="s4" class="screen-section">
-                <div>
-                    <h2 style="font-family: 'Outfit', sans-serif; font-size: 1.6rem; font-weight: 800; color: var(--text-heading); margin-bottom: 0.5rem;">Daily AI Activity Log</h2>
-                    <div class="subtitle" style="margin-bottom: 1.5rem;">Visualizing how intelligent tech accompanied you throughout your day.</div>
-
-                    <div class="timeline-scroll-wrapper">
-                        <div class="timeline-flex" id="timeline-node-container">
-                            <!-- Filled dynamically in script -->
-                        </div>
-                    </div>
-                </div>
-
-                <div class="button-group-row">
-                    <button class="btn-secondary" onclick="nextScreen('s3')">Return to Diagnostic Suite</button>
-                    <button class="btn-primary" onclick="nextScreen('s5')">Complete Mastery Audit &rarr;</button>
-                </div>
-            </section>
-
-            <!-- S5: REPORT OUTCOME SCREEN -->
-            <section id="s5" class="screen-section">
-                <div style="max-width: 650px; margin: 0 auto; text-align: center; padding: 1rem 0;">
-                    <div style="font-size: 4rem; font-family: 'Outfit', sans-serif; font-weight: 900; color: var(--accent-blue); line-height: 1;" id="report-final-score">0 / 24</div>
-                    <div style="font-size: 0.95rem; font-weight: 800; color: var(--text-muted); text-transform: uppercase; margin-bottom: 0.75rem;">Total Precision Points Earned</div>
-                    
-                    <div id="report-analyst-badge" class="badge-analyst">Analyst Junior</div>
-
-                    <div class="info-card-panel" style="text-align: left; margin-bottom: 1.75rem;">
-                        <p style="font-size: 0.75rem; font-weight: 800; color: var(--accent-blue); margin-bottom: 1.25rem; text-transform: uppercase; letter-spacing: 0.05em;">AI Architecture Skill Mastery Summary</p>
-                        
-                        <div id="mastery-bars-container" class="mastery-progress-section">
-                            <!-- Filled dynamically in script -->
-                        </div>
-
-                        <div id="narrative-expert-notes" class="narrative-notes">
-                            Expert diagnostic evaluation is completing...
-                        </div>
-                    </div>
-
-                    <button class="btn-primary" onclick="resetActivity()">Restart Diagnostics &orarr;</button>
-                </div>
-            </section>
-
-        </div>
+function show(id, focus) {
+  LEAVE.forEach(f => { try { f(); } catch (e) {} }); LEAVE = []; KEY = null;
+  const m = MODULES.find(x => x.id === id) || MODULES[0]; CURMOD = m; ST.cur = m.id; save();
+  const i = MODULES.indexOf(m);
+  const main = document.getElementById('main');
+  main.innerHTML = `
+  <header class="top">
+    <div class="ticket"><span class="tile big" style="--g:${m.g}" aria-hidden="true"><span class="emo">${m.emo}</span></span>
+      <div><h1>${m.heading}</h1><div class="from">${m.concept}</div></div></div>
+  </header>
+  <div class="body" ${m.colW ? `style="grid-template-columns:${m.colW}px 1fr"` : ''}>
+    <div class="col">
+      ${m.memo ? `<div class="memo"><div class="who"><span class="avatar" aria-hidden="true">${m.memo[0]}</span>${m.memo[1]}</div><p>${m.memo[2]}</p></div>` : ''}
+      ${m.analogy ? `<div class="analogy"><b>${m.analogyLabel || 'The analogy'}</b><p>${m.analogy}</p></div>` : ''}
+      <div class="steps"><h2>Your tasks</h2><ol id="steps">${m.tasks.map(([k, h]) => `<li data-k="${k}"><span class="ck" aria-hidden="true"></span><span>${h}</span></li>`).join('')}</ol>
+        ${m.hint ? `<p class="hint">${m.hint}</p>` : ''}</div>
     </div>
+    <section class="lab" aria-label="${esc(m.labLabel || m.title)}">${m.lab}</section>
+  </div>
+  <footer class="foot">
+    <button class="btn ghost" id="prev" ${i === 0 ? 'disabled style="visibility:hidden"' : ''}>← ${i > 0 ? MODULES[i - 1].title : ''}</button>
+    <div class="dots" aria-hidden="true">${MODULES.map((x, j) => `<span class="dot ${j <= i ? 'on' : ''}"></span>`).join('')}</div>
+    <button class="btn" id="next"></button>
+  </footer>`;
+  document.getElementById('prev').onclick = () => show(MODULES[i - 1].id, true);
+  document.getElementById('next').onclick = () => { if (i < MODULES.length - 1) show(MODULES[i + 1].id, true); };
+  m.init(API);
+  paint();
+  if (focus) { main.focus({ preventScroll: true }); }
+  if (location.hash !== '#' + m.id) history.replaceState(null, '', '#' + m.id);
+}
 
-    <script>
-        const EXPERIENCES = [
-            { id: 1, time: "07:00", title: "Playlist", text: "You open your music app. A playlist has been generated overnight that includes your favorites and three songs you've never heard.", tech: "REC", data: ["beh"], techExplanation: "Recommendation engines are the primary architects of personalized feeds.", dataExplanation: "Behavioral signals (listening history, skips) provide the data required to match your tastes with similar users." },
-            { id: 2, time: "17:30", title: "Translate", text: "You photograph a Japanese sign. The app instantly overlays an English translation on top of the original text.", tech: "MULTI", data: ["multi"], techExplanation: "Multimodal AI is required to process and reason across both visual (image) and linguistic (text) data simultaneously.", dataExplanation: "This requires an integrated pipeline of both pixel data and extracted text tokens." },
-            { id: 3, time: "08:15", title: "Reminder", text: "You ask your phone to 'remind me when I get to school.' The reminder triggers when your GPS detects the school location.", tech: "NLP", data: ["audio", "sensor"], techExplanation: "NLP (Natural Language Processing) is required to understand the intent and entities in your spoken command.", dataExplanation: "This relies on Audio data (for the command) and Sensor data (GPS) to execute the location-based trigger." },
-            { id: 4, time: "15:00", title: "Viral", text: "Your feed shows a video on a topic you've never searched for, but watched a similar video to the end recently.", tech: "REC", data: ["beh"], techExplanation: "The algorithm identified 'dwell time' as a high-interest signal to surface related content.", dataExplanation: "Watch completion rate is a purely behavioral metric, not based on the video's pixels or text captions." },
-            { id: 5, time: "07:30", title: "Unlock", text: "You unlock your phone by looking at the camera in a dark room while wearing glasses.", tech: "CV", data: ["img"], techExplanation: "Computer Vision interprets the geometric patterns of your face from camera sensors.", dataExplanation: "Even in darkness, infrared image sensors capture the visual data required for biometric mapping." },
-            { id: 6, time: "09:00", title: "Predict", text: "You type a query and the search engine suggests exactly what you were going to type before you finish.", tech: "LLM", data: ["text"], techExplanation: "Large Language Models are the masters of predicting the next likely characters in a linguistic sequence.", dataExplanation: "The model only needs the text you have already typed to calculate the statistical probability of the next words." },
-            { id: 7, time: "16:00", title: "Captions", text: "You watch a Spanish video. Real-time English captions appear at the bottom, keeping up word-for-word.", tech: "NLP", data: ["audio"], techExplanation: "Processing spoken language and translating it into another language is a core Natural Language Processing task.", dataExplanation: "The AI listens to the audio waveform to identify words before translating them." },
-            { id: 8, time: "11:45", title: "Tracking", text: "A store homepage shows products you were just looking at on a different website an hour ago.", tech: "REC", data: ["beh"], techExplanation: "Recommendation AI uses cross-site signals to personalize marketing long before you click anything on the page.", dataExplanation: "Third-party cookies share your external browsing behavior with the algorithm's tracking model." },
-            { id: 9, time: "12:30", title: "Album", text: "You photograph a dog. The app automatically creates an album named 'Dogs' and identifies your specific pet.", tech: "CV", data: ["img"], techExplanation: "Identifying objects (dogs) and specific entities (your pet) within a scene is a classic Computer Vision task.", dataExplanation: "The neural network analyzes the pixels of the photograph to detect shapes, coat patterns, and facial structures." },
-            { id: 10, time: "10:30", title: "Email", text: "An assistant writes a formal email to your teacher that sounds exactly like you in just 3 seconds.", tech: "LLM", data: ["text"], techExplanation: "Generating coherent, context-aware text from a prompt is the defining capability of an LLM.", dataExplanation: "LLMs are trained exclusively on massive text corpora to learn the probability of word sequences." },
-            { id: 11, time: "13:00", title: "Stock", text: "A site says 'Only 3 left!' for an item you viewed twice. The next day, it still says 'Only 3 left.'", tech: "REC", data: ["beh"], techExplanation: "The AI uses 'scarcity' as a recommendation tactic to push high-intent users toward a conversion.", dataExplanation: "The 'Only 3 left' message was triggered by your behavioral signals (two views), not actual inventory." },
-            { id: 12, time: "20:00", title: "Skin", text: "A health app analyzes a photo of a skin lesion and provides a melanoma risk assessment.", tech: "CV", data: ["img"], techExplanation: "Computer Vision can detect visual markers of disease that are often imperceptible to the human eye.", dataExplanation: "The model processes the image of the lesion to classify it based on thousands of biopsy-confirmed visual examples." }
-        ];
+const API = {
+  $: id => document.getElementById(id),
+  mark, has: k => doneList(CURMOD).includes(k),
+  onKey: f => { KEY = f; },
+  onLeave: f => LEAVE.push(f),
+  data: (k, v) => { if (v === undefined) return ST.data[k]; ST.data[k] = v; save(); },
+  allDone: () => MODULES.every(m => progress(m) >= 1),
+  modules: () => MODULES, progress,
+};
 
-        let state = {
-            currentIndex: 0,
-            answers: [],
-            techScore: 0,
-            dataScore: 0,
-            selectedTech: null,
-            selectedData: []
-        };
+function flash(el, cls) { if (!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); setTimeout(() => el.classList.remove(cls), 900); }
+function tabs(API, pfx, names, onSwitch) {
+  const $ = API.$;
+  const set = t => { names.forEach(n => { const on = n === t; $(pfx + 't' + n).setAttribute('aria-selected', on); $(pfx + 'pane' + n).hidden = !on; }); if (onSwitch) onSwitch(t); };
+  names.forEach(n => $(pfx + 't' + n).onclick = () => set(n));
+  return set;
+}
 
-        // Screen routing function
-        function nextScreen(id) {
-            document.querySelectorAll('.screen-section').forEach(s => s.classList.remove('active'));
-            const targetScreen = document.getElementById(id);
-            if (targetScreen) {
-                targetScreen.classList.add('active');
-            }
-            
-            if (id === 's3') {
-                renderActiveObservation();
-            } else if (id === 's4') {
-                renderTimelineNodes();
-            } else if (id === 's5') {
-                renderFinalAnalystReport();
-            }
-            window.scrollTo(0, 0);
+/* Check-module quiz. items: [{q, o:[options], a: index, why, f:{wrongIndex: hint}}]. Saves answers under key.
+   First answer counts for the score; the student can retry after seeing the reasoning.
+   paged: one question at a time with numbered buttons (use when items do not fit). */
+function quiz(API, el, items, key, onAll, paged) {
+  const ans = API.data(key) || {};
+  let cur = 0;
+  if (paged) { const k = items.findIndex((it, i) => !(ans[i] && ans[i].pick === it.a)); cur = k < 0 ? 0 : k; }
+  const score = () => items.filter((it, i) => ans[i] && ans[i].first === it.a).length;
+  const itemHTML = (it, i) => { const a = ans[i], pick = a ? a.pick : null, ok = pick === it.a;
+    return `<div class="qi ${a ? (ok ? 'ok' : 'no') : ''}"><p class="qq"><span class="qn">${i + 1}</span>${it.q}</p>
+      <div class="opts ${paged ? 'col1' : ''}">${it.o.map((o, j) => `<button type="button" class="opt ${pick === j ? (ok ? 'ok' : 'no') : ''}" data-i="${i}" data-j="${j}" aria-pressed="${pick === j}">${o}</button>`).join('')}</div>
+      ${a ? `<div class="fbk ${ok ? 'ok' : 'no'}" aria-live="polite"><b>${ok ? 'Right.' : 'Not quite.'}</b> ${ok ? it.why : ((it.f && it.f[pick]) || 'Try another answer.')}</div>` : ''}</div>`; };
+  function draw() {
+    if (!paged) { el.innerHTML = items.map(itemHTML).join(''); return; }
+    const done = i => ans[i] && ans[i].pick === items[i].a;
+    el.innerHTML = `<div class="qnav" role="group" aria-label="Questions">${items.map((it, i) => `<button type="button" class="qb ${i === cur ? 'cur' : ''} ${ans[i] ? (done(i) ? 'ok' : 'no') : ''}" data-q="${i}" aria-label="Question ${i + 1}${ans[i] ? (done(i) ? ', right' : ', try again') : ''}" ${i === cur ? 'aria-current="true"' : ''}>${i + 1}</button>`).join('')}
+      <span class="qnext">${done(cur) && cur < items.length - 1 ? `<button type="button" class="go" data-q="${cur + 1}">Next question →</button>` : ''}</span></div>${itemHTML(items[cur], cur)}`;
+  }
+  el.addEventListener('click', e => {
+    const q = e.target.closest('[data-q]'); if (q) { cur = +q.dataset.q; draw(); const f = el.querySelector('.opt'); f && f.focus(); return; }
+    const b = e.target.closest('[data-j]'); if (!b) return;
+    const i = +b.dataset.i, j = +b.dataset.j; const a = ans[i] || { first: j }; a.pick = j; ans[i] = a; API.data(key, ans);
+    draw(); const nb = el.querySelector(`[data-i="${i}"][data-j="${j}"]`); nb && nb.focus();
+    if (items.every((it, k) => ans[k] && ans[k].pick === it.a) && onAll) onAll(score(), items.length); });
+  draw();
+  if (items.every((it, k) => ans[k] && ans[k].pick === it.a) && onAll) onAll(score(), items.length);
+  return { score, total: items.length };
+}
+
+/* Print a report. Some embedded previews block window.print(); if no print dialog opens,
+   offer the report as a download that prints itself. */
+function printReport(btn, el) {
+  let opened = false; const f = () => { opened = true; };
+  window.addEventListener('beforeprint', f, { once: true });
+  try { window.print(); } catch (e) {}
+  setTimeout(() => {
+    window.removeEventListener('beforeprint', f); if (opened) return;
+    const old = document.querySelector('.pblock'); if (old) old.remove();
+    const css = [...document.querySelectorAll('style')].map(s => s.textContent).join('\n');
+    const doc = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>${esc(document.title)}: summary</title><style>${css}
+      html,body{height:auto}body{display:block;overflow:visible;background:#fff;padding:24px;max-width:780px;margin:0 auto}.go,.fb,label.fl,.pblock,.reflect textarea{display:none!important}</style></head>
+      <body>${el.outerHTML}<script>window.onload=()=>print()<\/script></body></html>`;
+    const url = URL.createObjectURL(new Blob([doc], { type: 'text/html' }));
+    btn.insertAdjacentHTML('afterend', `<p class="minor pblock">This window blocks printing. <a href="${url}" download="summary.html">Download the summary</a>, open it, and print or save it as a PDF from there.</p>`);
+    const a = document.querySelector('.pblock a');
+    a.onclick = async e => {
+      const cl = window.claude, dl = cl && cl.use ? await cl.use('downloads').catch(() => null) : null;
+      if (!dl) return;
+      e.preventDefault();
+      try { await dl.save({ filename: 'summary.html', data: doc }); } catch (err) { if (err && err.code !== 'declined') a.textContent = 'Download unavailable here'; }
+    };
+  }, 500);
+}
+
+/* Final module: printable summary with a short reflection.
+   o: {emo, g, title, concept, heading, memo, analogy, rows(API) -> [[emo, title, detail, done]], takeaways:[], prompt} */
+function summaryModule(o) {
+  return {
+    id: 'sum', emo: o.emo || '📄', g: o.g || '#0f766e', title: o.title || 'Summary', concept: o.concept || 'Reflection and PDF',
+    heading: o.heading, memo: o.memo, analogy: o.analogy, analogyLabel: o.analogyLabel,
+    tasks: [['reflect', 'Answer the reflection question in a few sentences.'], ['sign', 'Sign your summary. Print it or save it as a PDF if your instructor asks.']],
+    hint: o.hint || 'Your summary stays in this browser. Nothing is sent anywhere.',
+    labLabel: 'Summary and reflection',
+    lab: `<div class="rep" id="sumrep"></div>`,
+    init(API) {
+      const $ = API.$;
+      function draw() {
+        const rows = o.rows(API), signed = API.data('sum_signed'), text = API.data('sum_reflect') || '';
+        const ready = text.trim().split(/\s+/).filter(Boolean).length >= 15;
+        $('sumrep').innerHTML = `<div class="rh"><b>${o.reportTitle || LAB.name + ': summary'}</b><span>RING AI · EPNC</span></div>
+          <div class="rgrid">
+            <div><p class="lblx">What you did</p><ul class="rlist">${rows.map(r => `<li><span class="emo">${r[0]}</span><span><b>${r[1]}</b><small>${r[2]}</small></span><span class="rk">${r[3] ? '✓' : ''}</span></li>`).join('')}</ul></div>
+            <div><p class="lblx">Key ideas</p><ul class="takes">${o.takeaways.map(t => `<li>${t}</li>`).join('')}</ul></div>
+          </div>
+          <div class="reflect"><p class="lblx">Reflection</p><p class="rq">${o.prompt}</p>
+            ${signed ? `<p class="rtext">${esc(text)}</p>` : `<label class="vh" for="sumtext">Your reflection</label><textarea id="sumtext" maxlength="1500" placeholder="Write at least 15 words.">${esc(text)}</textarea>`}</div>
+          <div class="rsign">${signed ? `<p>Signed by <b>${esc(signed.n || 'a student')}</b> · ${signed.d}</p><div class="fb"><button class="go" id="sumprint" type="button">Print or save as PDF</button><button class="go alt" id="sumedit" type="button">Edit</button></div>`
+            : `<label class="fl" for="sumname">Your name for the summary (stays in this browser)</label><div class="fb"><input id="sumname" maxlength="60" autocomplete="off"><button class="go" id="sumsign" type="button" ${ready ? '' : 'disabled'}>Sign the summary</button></div>
+              <p class="minor" id="sumready">${ready ? 'Ready to sign.' : 'Write at least 15 words in your reflection first.'}</p>`}</div>`;
+        if (signed) {
+          $('sumprint').onclick = () => printReport($('sumprint'), $('sumrep'));
+          $('sumedit').onclick = () => { API.data('sum_signed', null); draw(); };
+        } else {
+          $('sumtext').oninput = e => { API.data('sum_reflect', e.target.value);
+            const ok = e.target.value.trim().split(/\s+/).filter(Boolean).length >= 15;
+            $('sumsign').disabled = !ok; $('sumready').textContent = ok ? 'Ready to sign.' : 'Write at least 15 words in your reflection first.';
+            if (ok) API.mark('reflect'); };
+          $('sumsign').onclick = () => { API.data('sum_signed', { n: $('sumname').value.trim(), d: new Date().toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) }); API.mark('reflect'); API.mark('sign'); draw(); };
         }
+      }
+      draw();
+    }
+  };
+}
 
-        // Accordion utility for s2 briefing
-        function toggleAccordion(element) {
-            const body = element.querySelector('.card-accordion-body');
-            const arrow = element.querySelector('.arrow-indicator');
-            const isCurrentlyActive = body.classList.contains('active');
-            
-            // Close all first to keep the visual spacing immaculate
-            document.querySelectorAll('.card-accordion-body').forEach(b => b.classList.remove('active'));
-            document.querySelectorAll('.arrow-indicator').forEach(a => a.innerHTML = '&#9662;');
+function boot() {
+  ST = (() => { try { return JSON.parse(localStorage.getItem(LAB.key)) || null; } catch (e) { return null; } })() || { cur: MODULES[0].id, done: {}, data: {} };
+  document.body.insertAdjacentHTML('afterbegin', `<a class="skip" href="#main">Skip to the lab</a>
+  <nav aria-label="Lab sections">
+    <div class="brand"><span class="tile big" style="--g:${LAB.g}" aria-hidden="true"><span class="emo">${LAB.emo}</span></span><b>${LAB.name}</b></div>
+    <p class="story">${LAB.story}</p>
+    <ol class="mods" id="mods"></ol>
+    <div class="navfoot">
+      <a href="https://jjirik77.github.io/#disc/d-stem">← Teaching Library</a>
+      ${LAB.sources ? '<button class="linkbtn" id="srcBtn" type="button">Sources and accuracy</button>' : ''}
+      <button class="linkbtn" id="resetAll" type="button">Start over</button>
+      <p>${LAB.note ? LAB.note + ' ' : ''}Education Pathway National Center (EPNC) · CC BY-NC-SA 4.0</p></div>
+  </nav>
+  ${LAB.sources ? `<dialog class="src" id="srcDlg" aria-labelledby="srcTitle"><div class="sh"><b id="srcTitle">Sources and accuracy</b><button class="ib" id="srcClose" aria-label="Close">✕</button></div><div class="sb">${LAB.sources}</div></dialog>` : ''}`);
+  document.addEventListener('keydown', e => { if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName) || !KEY) return; KEY(e); });
+  document.getElementById('mods').addEventListener('click', e => { const a = e.target.closest('[data-go]'); if (!a) return; e.preventDefault(); show(a.dataset.go, true); });
+  document.getElementById('resetAll').onclick = () => { if (confirm('Start over? This clears your progress in this browser.')) { ST = { cur: MODULES[0].id, done: {}, data: {} }; save(); show(MODULES[0].id, true); } };
+  if (LAB.sources) {
+    const d = document.getElementById('srcDlg');
+    document.getElementById('srcBtn').onclick = () => d.showModal();
+    document.getElementById('srcClose').onclick = () => d.close();
+  }
+  window.addEventListener('hashchange', () => { const id = location.hash.slice(1); if (id && id !== ST.cur && MODULES.some(m => m.id === id)) show(id, true); });
+  const h = location.hash.slice(1);
+  show(MODULES.some(m => m.id === h) ? h : ST.cur);
+}
 
-            if (!isCurrentlyActive) {
-                body.classList.add('active');
-                arrow.innerHTML = '&#9660;';
-            }
-        }
+// title: AI Spotter: rules, learning and the kinds of AI
+LAB = {
+  key: 'ring-ai_tech-v2', name: 'AI Spotter', emo: '🔍', g: '#2563eb',
+  story: 'You join the <b>tech club help desk</b> at Lakeview High. People ask: "Is this app AI?" and "What kind?" Your job is to tell rules from learning and name the job each system does.',
+  note: 'Lakeview High and its people are fictional. Apps in the cases are generic, not specific brands.',
+  sources: `<p>The cases describe common kinds of apps, not any one company's product. How a specific product works can change, so the lab does not make brand claims. Checked mid-2026.</p>
+    <p><b>Frameworks and definitions</b></p><ul>
+    <li>AI4K12 Initiative, <i>Five Big Ideas in AI</i> (perception, representation and reasoning, learning, natural interaction, societal impact).</li>
+    <li>Regulation (EU) 2024/1689 (the EU AI Act) uses the term <b>general-purpose AI model</b> for models that can do a wide range of tasks.</li>
+    <li>There is no agreed test or definition for artificial general intelligence (AGI). Researchers disagree about how close current systems are.</li></ul>
+    <p><b>Consumer protection and health</b></p><ul>
+    <li>U.S. Federal Trade Commission staff report, <i>Bringing Dark Patterns to Light</i> (September 2022), which lists false scarcity claims among deceptive design tricks.</li>
+    <li>Skin-check apps give a risk guess, not a diagnosis. Anyone with a spot that changes should see a doctor.</li></ul>
+    <p><b>About the AI family tree</b></p><ul>
+    <li>Rule-based expert systems were a major part of AI research in the 1970s and 1980s. Today, "AI" in everyday talk usually means machine learning.</li>
+    <li>Large language models are trained on large amounts of text, often with images and audio too, and are then tuned with human feedback.</li></ul>`
+};
 
-        // Render index of experience diagnostic
-        function renderActiveObservation() {
-            const exp = EXPERIENCES[state.currentIndex];
-            
-            // Core DOM Update
-            document.getElementById('active-observation-text').innerText = exp.text;
-            document.getElementById('sidebar-analysis-file').innerText = `${exp.id} / 12`;
-            
-            // Clean selection lists
-            state.selectedTech = null;
-            state.selectedData = [];
-            
-            document.querySelectorAll('.interactive-pill').forEach(p => p.classList.remove('selected'));
-            document.getElementById('validate-answers-btn').disabled = true;
-            document.getElementById('diagnostic-results-reveal').classList.remove('active');
-            document.getElementById('selection-inputs-zone').style.display = 'block';
+/* ===== 1. Rules or learning? ===== */
+MODULES.push({
+  id: 'm1', emo: '⚙️', g: '#2563eb', title: 'Rules or learning?', concept: 'Fixed rules vs data',
+  heading: 'Does it follow fixed rules, or learn from data?',
+  memo: ['LT', 'Ms. Tran, computer science teacher', '"People call everything AI now. Here is the test we use: did a person write every rule, or did the system learn patterns from examples? Sort these eight."'],
+  analogy: 'A recipe card is <em>fixed rules</em>: same steps every time. A cook who tastes hundreds of dishes and adjusts is <em>learning from data</em>.',
+  tasks: [['sort', 'Sort all eight everyday tools.'], ['all', 'Get all eight right.']],
+  hint: 'A sensor or a schedule does not make something AI. Look for a system that changes because of examples or experience.',
+  labLabel: 'Sort: fixed rules or learns from data',
+  lab: `<div class="labhead"><b>Fixed rules or learns from data?</b><span class="count" id="s1count"></span></div>
+    <div class="pad"><div class="srt" id="s1rows"></div>
+    <div class="fbk" id="s1fb" aria-live="polite">Choose an answer for each tool. The reasoning appears here.</div></div>`,
+  init(API) {
+    const $ = API.$;
+    const C = [
+      ['A calculator app adds up your lunch money.', 'r', 'It follows math rules people wrote. It gives the same answer every time and never learns.'],
+      ['An email spam filter gets better as millions of people mark messages as spam.', 'l', 'It learns what spam looks like from examples people labeled. That is <b>machine learning</b>.'],
+      ['A thermostat turns the heat on at 6:00 a.m. on weekdays because you set a schedule.', 'r', 'It runs the schedule you typed in. A timer is a fixed rule, even on a "smart" device.'],
+      ['A phone keyboard starts suggesting the slang words you type most.', 'l', 'Its suggestions change based on your own typing. Changing from data is the key sign of learning.'],
+      ['Automatic doors open when a motion sensor detects someone.', 'r', 'One sensor plus one rule: if motion, open. Sensors alone do not make something AI.'],
+      ['A photo app groups your pictures by the faces in them.', 'l', 'It learned what faces look like from huge numbers of example images. No one wrote a rule for each face.'],
+      ['A music app suggests songs based on what you and similar listeners played.', 'l', 'It finds patterns in listening data from many people. That is learning, not a fixed list.'],
+      ['Tax software asks you questions and applies tax rules written by experts.', 'r', 'Experts wrote every rule by hand. Older AI called <b>expert systems</b> worked this way, but it does not learn from data.'],
+    ];
+    const ans = API.data('s1') || {};
+    const right = () => C.filter((c, i) => ans[i] === c[1]).length;
+    function rows() {
+      $('s1rows').innerHTML = C.map((c, i) => { const a = ans[i], ok = a === c[1];
+        return `<div class="sr ${a ? (ok ? 'ok' : 'no') : ''}" role="group" aria-label="${esc(c[0])}"><span class="st"><span class="vd">${a ? (ok ? '✓' : '✗') : ''}</span>${c[0]}</span>
+          <button type="button" class="opt ${a === 'r' ? (ok ? 'ok' : 'no') : ''}" data-i="${i}" data-a="r" aria-pressed="${a === 'r'}">Fixed rules</button>
+          <button type="button" class="opt ${a === 'l' ? (ok ? 'ok' : 'no') : ''}" data-i="${i}" data-a="l" aria-pressed="${a === 'l'}">Learns from data</button></div>`; }).join('');
+      $('s1count').textContent = `${right()} of ${C.length} right`;
+      if (Object.keys(ans).length === C.length) API.mark('sort');
+      if (right() === C.length) API.mark('all');
+    }
+    $('s1rows').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return;
+      const i = +b.dataset.i; ans[i] = b.dataset.a; API.data('s1', ans); rows();
+      const ok = ans[i] === C[i][1];
+      $('s1fb').className = 'fbk ' + (ok ? 'ok' : 'no');
+      $('s1fb').innerHTML = `<b>${ok ? 'Right.' : 'Not quite.'}</b> ${ok ? C[i][2] : 'Ask: would this tool act any differently after seeing more examples? If not, a person wrote its rules.'}`;
+      const nb = $('s1rows').querySelector(`[data-i="${i}"][data-a="${b.dataset.a}"]`); nb && nb.focus(); });
+    rows();
+  }
+});
 
-            // Special instruction indicator for multiselect case file 3
-            const multiselectBadge = document.getElementById('multiselect-badge');
-            if (exp.id === 3) {
-                multiselectBadge.style.display = 'inline-block';
-            } else {
-                multiselectBadge.style.display = 'none';
-            }
+/* ===== 2. The AI family tree ===== */
+const LAYERS = {
+  ai: '<b>Artificial intelligence (AI)</b> is the big umbrella: computer systems that do tasks we usually think need human thinking, like recognizing, predicting, deciding or creating. It holds both rule systems and learning systems.',
+  rules: '<b>Hand-written rules.</b> People write every if-then rule. Systems that copy an expert\'s decisions this way are called <b>expert systems</b>. They were a big part of AI in the 1980s. They do not learn on their own.',
+  ml: '<b>Machine learning (ML)</b> finds patterns in examples (data) instead of following rules a person wrote. Show it thousands of spam and normal emails, and it learns what spam tends to look like.',
+  dl: '<b>Deep learning</b> is one kind of machine learning. It uses <b>neural networks</b> (math loosely inspired by brain cells) with many layers. It works well on images, sound and text.',
+  gen: '<b>Generative AI</b> uses deep learning to make new text, images, sound or code. <b>Large language models (LLMs)</b> are generative AI for text, and many now handle images and audio too. They can sound sure and still be wrong.',
+  jobs: '<b>Jobs, not layers.</b> Computer vision, language, speech, recommendation and robotics name <b>what a system does</b>, not how it was built. One job can use rules, machine learning, or both. Click a job to see what it means.',
+};
+const JOBS = {
+  vision: ['Computer vision', 'Understanding images and video, like finding faces in photos.'],
+  lang: ['Language', 'Working with written words, like translating or sorting emails. Also called natural language processing (NLP).'],
+  speech: ['Speech', 'Turning talk into text, and text into talk.'],
+  rec: ['Recommendation', 'Predicting what you will like from what you and similar people did.'],
+  robot: ['Robotics', 'Machines that sense and move in the physical world.'],
+};
+MODULES.push({
+  id: 'm2', emo: '🌳', g: '#0d9488', title: 'AI family tree', concept: 'How the parts fit',
+  heading: 'The AI family tree: boxes inside boxes',
+  memo: ['LT', 'Ms. Tran, computer science teacher', '"Old charts list seven AI types side by side, like they never overlap. They do overlap. Deep learning is a kind of machine learning. Open each box, then answer three questions."'],
+  analogy: 'It works like <em>nesting dolls</em>. Generative AI sits inside deep learning, which sits inside machine learning, which sits inside AI.',
+  tasks: [['open', 'Open all five boxes and the jobs row.'], ['q', 'Answer the three questions.']],
+  hint: 'A job (like computer vision) says what a system does. A layer (like deep learning) says how it was built. One system has both.',
+  labLabel: 'AI family tree',
+  lab: `<div class="labhead"><b>Click each box</b><span class="count" id="s2count"></span></div>
+    <div class="pad" id="s2pad">
+      <div class="sptree" role="group" aria-label="AI family tree: AI holds hand-written rules and machine learning. Machine learning holds deep learning, which holds generative AI.">
+        <div class="spL spAI"><button type="button" class="spb" data-l="ai">Artificial intelligence (AI)</button>
+          <div class="spIn">
+            <div class="spL spRu"><button type="button" class="spb" data-l="rules">Hand-written rules</button><small>expert systems</small></div>
+            <div class="spL spML"><button type="button" class="spb" data-l="ml">Machine learning</button>
+              <div class="spL spDL"><button type="button" class="spb" data-l="dl">Deep learning</button>
+                <div class="spL spGen"><button type="button" class="spb" data-l="gen">Generative AI</button><small>includes large language models (LLMs)</small></div></div></div>
+          </div></div>
+      </div>
+      <div class="spjobs"><button type="button" class="spb spjl" data-l="jobs">Jobs AI does ›</button><span id="s2jobs"></span></div>
+      <div class="fbk" id="s2info" aria-live="polite">Start with the outer box.</div>
+      <div class="qz" id="s2q"></div></div>`,
+  init(API) {
+    const $ = API.$;
+    const seen = new Set(API.data('s2seen') || []);
+    const N = ['ai', 'rules', 'ml', 'dl', 'gen', 'jobs'];
+    $('s2jobs').innerHTML = Object.keys(JOBS).map(k => `<button type="button" class="pill kw spjc" data-job="${k}">${JOBS[k][0]}</button>`).join('');
+    function upd() {
+      document.querySelectorAll('.sptree .spb, .spjl').forEach(b => { b.classList.toggle('seen', seen.has(b.dataset.l)); b.setAttribute('aria-label', b.textContent.replace(' ›', '') + (seen.has(b.dataset.l) ? ' (opened)' : '')); });
+      $('s2count').textContent = `${N.filter(n => seen.has(n)).length} of 6 opened`;
+      if (N.every(n => seen.has(n))) API.mark('open');
+    }
+    $('s2pad').addEventListener('click', e => {
+      const b = e.target.closest('[data-l],[data-job]'); if (!b) return;
+      document.querySelectorAll('.sptree .on, .spjobs .on').forEach(x => x.classList.remove('on'));
+      b.classList.add('on');
+      if (b.dataset.l) { seen.add(b.dataset.l); $('s2info').innerHTML = LAYERS[b.dataset.l]; }
+      else { seen.add('jobs'); const j = JOBS[b.dataset.job]; $('s2info').innerHTML = `<b>${j[0]}.</b> ${j[1]} This is a job, so it can be built with rules or with learning.`; }
+      $('s2info').className = 'fbk';
+      API.data('s2seen', [...seen]); upd();
+    });
+    upd();
+    const items = [
+      { q: 'Is every machine learning system a deep learning system?', o: ['Yes, the two words mean the same thing.', 'No. Deep learning is one kind of machine learning.', 'No. Deep learning is a separate field outside machine learning.'], a: 1,
+        why: 'Deep learning sits inside machine learning. A simple spam filter can learn from data without any deep neural network.', f: { 0: 'Look at the tree. Is one box inside the other, or are they the same box?', 2: 'Check where the deep learning box sits in the tree.' } },
+      { q: 'A plant app uses deep learning to name a plant from a photo. How would you describe it?', o: ['Computer vision, not deep learning', 'Deep learning, not computer vision', 'Both: vision is the job, deep learning is how it was built'], a: 2,
+        why: 'The job is seeing (computer vision). The method is deep learning. Real systems have both a job and a method, so old charts that force one label are misleading.', f: { 0: 'The question already says it was built with deep learning.', 1: 'What job is the app doing with the photo?' } },
+      { q: 'Where do large language models (LLMs) fit?', o: ['They are a kind of generative AI built with deep learning.', 'They are expert systems built from hand-written rules.', 'They are not AI because they only predict words.'], a: 0,
+        why: 'LLMs learn from huge amounts of data with deep neural networks, then generate new text. That puts them in the innermost box.', f: { 1: 'LLMs learn from data. Nobody writes their rules by hand.', 2: 'Predicting words well takes learning from data. That is AI.' } },
+    ];
+    quiz(API, $('s2q'), items, 's2', () => API.mark('q'), true);
+  }
+});
 
-            updateTopBarIndicators();
-        }
+/* ===== 3. Spot the AI job ===== */
+const KIND = { vision: 'Computer vision', lang: 'Language', speech: 'Speech', rec: 'Recommendation', gen: 'Generative', rules: 'Not AI: fixed rules' };
+const DATA = { text: 'Text you type', img: 'Camera images', audio: 'Sound or voice', beh: 'Clicks and history', loc: 'Location or sensors', none: 'Nothing about you' };
+const CASES = [
+  { t: '07:00', n: 'Morning playlist', s: 'Your music app made a new playlist overnight. It has your favorite songs plus three you have never heard.', best: 'rec', also: [],
+    why: 'A recommendation system learned from your listening, and from people with similar taste, to predict songs you might like.', h: 'Ask what the app is trying to do: see, read, listen, predict or create?',
+    req: ['beh'], opt: [], dwhy: 'Your plays, skips and likes are history data. The app does not need your camera or voice for this.', me: 'y', mw: 'Your listening habits are data about you.' },
+  { t: '07:30', n: 'Face unlock', s: 'You unlock your phone by looking at it, even in a dim room with your glasses on.', best: 'vision', also: [],
+    why: 'Matching your face in a camera image is computer vision. The system learned how faces look from many examples, then compares yours to the face you set up.', h: 'Which of your senses would you use to recognize a friend here?',
+    req: ['img'], opt: ['loc'], dwhy: 'Camera images of your face go in. Some phones add depth or infrared sensors, so that pick is also fine.', me: 'y', mw: 'Your face is biometric data: data about your body.' },
+  { t: '08:15', n: 'Spoken reminder', s: 'You say, "Remind me to return my library book when I get to school." The reminder pops up when you arrive.', best: 'speech', also: ['lang'],
+    why: 'Speech AI turns your voice into text, and language AI works out what you want. Then a simple location rule fires the reminder. Several parts work together.', h: 'How did your request get into the phone in the first place?',
+    req: ['audio', 'loc'], opt: [], dwhy: 'Your voice goes in first. Then the phone uses location (GPS) to know when you reach school.', me: 'y', mw: 'Your voice and your location are both data about you.' },
+  { t: '09:00', n: 'Search suggestions', s: 'You type "how to" in a search bar. Popular searches that start with those words appear before you finish.', best: 'rec', also: ['lang'],
+    why: 'Suggestions predict what you probably want, mostly from what many other people searched. That is recommendation-style prediction. Language AI can help too, so Language is also accepted.', h: 'The suggestions are "popular searches." Where does popularity come from?',
+    req: ['text', 'beh'], opt: [], dwhy: 'Your typed words go in, plus history: what many other people searched. Some services also use your own past searches.', me: 'e', mw: 'It depends. Your typed words are yours, and some services save them. But the suggestions mostly come from other people\'s searches.' },
+  { t: '10:30', n: 'Email draft', s: 'You give an assistant three short notes and ask for a polite email to your teacher. A full draft appears in seconds.', best: 'gen', also: ['lang'],
+    why: 'Making new text from a request is generative AI, built on a large language model. Read every draft before you send it: it can get facts wrong or sound unlike you.', h: 'Is the app sorting something that exists, or making something new?',
+    req: ['text'], opt: [], dwhy: 'Your notes and your request are text.', me: 'y', mw: 'Your notes are your words. Many services store what you type.' },
+  { t: '12:30', n: '"Only 3 left!"', s: 'A shopping site says "Only 3 left!" on a hoodie you viewed. You check every day for a week. It always says 3.', best: 'rules', also: [],
+    why: 'A message that never changes is a fixed rule, not AI. A false "low stock" claim is a <b>dark pattern</b>: a design trick that pushes you to buy. The FTC has warned that fake scarcity can be deceptive.', h: 'Does the message ever change because of anything?',
+    req: ['none'], opt: [], dwhy: 'The same message shows every day, no matter what you do. Nothing about you goes into it.', me: 'n', mw: 'The message stays the same no matter what you do.' },
+  { t: '13:00', n: 'Translate a sign', s: 'You point your camera at a sign in Japanese. English words appear on top of it.', best: 'vision', also: ['lang'],
+    why: 'Two jobs work together. Computer vision finds and reads the letters in the image. Then language AI translates them. Either answer names a real part.', h: 'What does the app have to do before it can translate anything?',
+    req: ['img'], opt: [], dwhy: 'One camera image goes in. The app pulls the words out of the picture, so you did not type anything.', me: 'n', mw: 'It reads a sign, not you.' },
+  { t: '15:00', n: 'Feed surprise', s: 'Your video feed shows a topic you never searched for. Yesterday you watched a similar video all the way to the end.', best: 'rec', also: [],
+    why: 'Watching to the end tells a recommendation system you were interested. It predicts you will like similar videos.', h: 'The feed is guessing what you will want next. What kind of AI does that?',
+    req: ['beh'], opt: [], dwhy: 'How long you watched is history data. The feed did not need your camera or voice.', me: 'y', mw: 'What you watch, and for how long, is data about you.' },
+  { t: '16:00', n: 'Live captions', s: 'You watch a video in Spanish. English captions appear as people talk.', best: 'speech', also: ['lang'],
+    why: 'Speech AI turns the spoken Spanish into text. Language AI translates it into English. Either answer names a real part.', h: 'The words start out as sound. What has to happen first?',
+    req: ['audio'], opt: [], dwhy: 'The sound of the video goes in.', me: 'n', mw: 'It listens to the video, not to you.' },
+  { t: '17:30', n: 'Parking sign', s: 'A garage sign says "12 spaces left." A gate sensor adds one when a car leaves and subtracts one when a car enters.', best: 'rules', also: [],
+    why: 'Counting cars and showing the number is a fixed rule. It is useful and honest, but it is not AI. Compare it with the "Only 3 left!" message.', h: 'Is anything being learned here, or is it just counting?',
+    req: ['loc'], opt: [], dwhy: 'A gate sensor counts cars. Nothing about you as a person goes in.', me: 'n', mw: 'It counts cars, not people.' },
+  { t: '19:00', n: 'Poster image', s: 'You type "a cat in a space suit, watercolor style." A brand-new picture appears.', best: 'gen', also: [],
+    why: 'Making a new image from a text prompt is generative AI. It learned from huge numbers of images paired with descriptions.', h: 'Did this picture exist before you asked?',
+    req: ['text'], opt: [], dwhy: 'Your prompt is text. The output is an image, but the input is your words.', me: 'e', mw: 'Mostly no. But many services save prompts, so keep private details out of them.' },
+  { t: '20:00', n: 'Skin spot check', s: 'A health app looks at a photo of a mole on your arm and says "low risk."', best: 'vision', also: [],
+    why: 'Finding patterns in a photo is computer vision. But an app\'s guess is <b>not a diagnosis</b>, and it can miss problems. Show any spot that changes to a doctor.', h: 'The app only gets a picture. What kind of AI works with pictures?',
+    req: ['img'], opt: [], dwhy: 'One photo goes in.', me: 'y', mw: 'A photo of your body is health data about you.' },
+];
+const kindOk = (c, k) => k === c.best || c.also.includes(k);
+const dataOk = (c, sel) => sel && c.req.every(x => sel.includes(x)) && sel.every(x => c.req.includes(x) || c.opt.includes(x));
+MODULES.push({
+  id: 'm3', emo: '🕵️', g: '#7c3aed', title: 'Spot the AI job', concept: 'Kind of AI and its data',
+  heading: 'A day of tech: what kind of AI, and what data goes in?',
+  memo: ['JR', 'Jay R., tech club', '"Twelve things from one school day. For each one, name the job it does and the data it takes in. Some use two kinds of AI at once."'],
+  analogy: 'Spotting AI is like <em>reading a food label</em>: first what it is, then what went into it.',
+  tasks: [['kind', 'Name the kind of AI (or "not AI") for all 12 cases.'], ['data', 'Get the data inputs right for all 12 cases.']],
+  hint: 'Some cases have two accepted answers, because real apps chain jobs together. For data, pick everything that goes in, and nothing extra.',
+  labLabel: 'Twelve everyday cases',
+  lab: `<div class="labhead"><b id="s3title">Case</b><span class="count" id="s3count"></span><div class="pager"><button class="ib" id="s3prev" aria-label="Previous case">‹</button><span id="s3pos"></span><button class="ib" id="s3next" aria-label="Next case">›</button></div></div>
+    <div class="pad"><p class="spcase" id="s3case"></p>
+      <div><p class="lblx">1. What kind of AI is it?</p><div class="opts" id="s3k"></div></div>
+      <div class="fbk" id="s3kfb" aria-live="polite"></div>
+      <div><p class="lblx">2. What data goes in? Pick all that apply.</p><div class="opts" id="s3d"></div>
+        <button type="button" class="go" id="s3chk">Check inputs</button></div>
+      <div class="fbk" id="s3dfb" aria-live="polite"></div></div>`,
+  init(API) {
+    const $ = API.$;
+    const st = API.data('s3') || { i: 0, k: {}, d: {}, dc: {} };
+    const save3 = () => API.data('s3', st);
+    let pend = null;
+    function draw() {
+      const i = st.i, c = CASES[i], k = st.k[i], chk = st.dc[i];
+      const sel = pend || st.d[i] || [];
+      $('s3title').textContent = `${c.t} · ${c.n}`; $('s3pos').textContent = `${i + 1} / ${CASES.length}`;
+      $('s3prev').disabled = i === 0; $('s3next').disabled = i === CASES.length - 1;
+      $('s3case').textContent = c.s;
+      $('s3k').innerHTML = Object.keys(KIND).map(x => `<button type="button" class="opt ${k === x ? (kindOk(c, x) ? 'ok' : 'no') : ''}" data-k="${x}" aria-pressed="${k === x}">${k === x ? (kindOk(c, x) ? '✓ ' : '✗ ') : ''}${KIND[x]}</button>`).join('');
+      const kf = $('s3kfb');
+      if (!k) { kf.className = 'fbk'; kf.innerHTML = 'Pick the job this system does.'; }
+      else if (k === c.best) { kf.className = 'fbk ok'; kf.innerHTML = `<b>Right: ${KIND[k]}.</b> ${c.why}`; }
+      else if (c.also.includes(k)) { kf.className = 'fbk ok'; kf.innerHTML = `<b>Also accepted: ${KIND[k]}.</b> The main job is ${KIND[c.best]}. ${c.why}`; }
+      else { kf.className = 'fbk no'; kf.innerHTML = `<b>Not quite.</b> ${c.h}`; }
+      const shown = chk && !pend;
+      $('s3d').innerHTML = Object.keys(DATA).map(x => { const on = sel.includes(x);
+        const cls = shown && on ? ((c.req.includes(x) || c.opt.includes(x)) ? 'ok' : 'no') : (on ? 'spon' : '');
+        return `<button type="button" class="opt ${cls}" data-d="${x}" aria-pressed="${on}">${on ? (shown ? ((c.req.includes(x) || c.opt.includes(x)) ? '✓ ' : '✗ ') : '● ') : ''}${DATA[x]}</button>`; }).join('');
+      $('s3chk').disabled = !sel.length;
+      const df = $('s3dfb');
+      if (!shown) { df.className = 'fbk'; df.innerHTML = sel.length ? 'Press Check inputs when you are ready.' : 'Pick one or more inputs.'; }
+      else if (dataOk(c, sel)) { df.className = 'fbk ok'; df.innerHTML = `<b>Right.</b> ${c.dwhy}`; }
+      else { const miss = c.req.filter(x => !sel.includes(x)).length, extra = sel.filter(x => !c.req.includes(x) && !c.opt.includes(x)).length;
+        df.className = 'fbk no'; df.innerHTML = `<b>Not quite.</b> ${extra ? `${extra === 1 ? 'One pick is' : 'Some picks are'} not used here (marked ✗). ` : ''}${miss ? `${miss === 1 ? 'One input is' : 'Some inputs are'} missing. ` : ''}Picture the moment: what does the system see, hear or record?`; }
+      const nk = CASES.filter((x, j) => st.k[j] && kindOk(x, st.k[j])).length, nd = CASES.filter((x, j) => st.dc[j] && dataOk(x, st.d[j])).length;
+      $('s3count').textContent = `Kind ${nk}/12 · Data ${nd}/12`;
+      if (nk === CASES.length) API.mark('kind');
+      if (nd === CASES.length) API.mark('data');
+    }
+    $('s3k').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b) return;
+      st.k[st.i] = b.dataset.k; save3(); draw(); const nb = $('s3k').querySelector(`[data-k="${b.dataset.k}"]`); nb && nb.focus(); });
+    $('s3d').addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (!b) return;
+      const cur = (pend || st.d[st.i] || []).slice(), x = b.dataset.d, j = cur.indexOf(x);
+      if (j < 0) cur.push(x); else cur.splice(j, 1); pend = cur; draw(); const nb = $('s3d').querySelector(`[data-d="${x}"]`); nb && nb.focus(); });
+    $('s3chk').onclick = () => { if (pend) st.d[st.i] = pend; pend = null; st.dc[st.i] = true; save3(); draw(); };
+    const go = d => { pend = null; st.i += d; save3(); draw(); };
+    $('s3prev').onclick = () => go(-1); $('s3next').onclick = () => go(1);
+    draw();
+  }
+});
 
-        // Handle dynamic pill selection
-        document.querySelectorAll('#tech-selection-row .arch-pill').forEach(p => {
-            p.onclick = () => {
-                document.querySelectorAll('#tech-selection-row .arch-pill').forEach(btn => btn.classList.remove('selected'));
-                p.classList.add('selected');
-                state.selectedTech = p.dataset.tech;
-                validateVerificationReadiness();
-            }
-        });
+/* ===== 4. Narrow or general? ===== */
+const SC = { n: 'Narrow', g: 'General-purpose', a: 'AGI (not built)' };
+MODULES.push({
+  id: 'm4', emo: '🧠', g: '#db2777', title: 'Narrow or general?', concept: 'A debated spectrum',
+  heading: 'Narrow, general-purpose, or AGI?',
+  memo: ['LT', 'Ms. Tran, computer science teacher', '"Some AI does one job. Some handles many jobs. And some only exists in movies so far. Experts argue about where the lines go, so listen for the debate."'],
+  analogy: 'A <em>can opener</em> does one job. A <em>pocket knife</em> does many jobs, but it is still not a full toolbox.',
+  tasks: [['sort', 'Place all six systems.'], ['debate', 'Answer the debate question.']],
+  hint: '<b>Narrow</b> AI does one task. <b>General-purpose</b> AI handles many kinds of tasks but still has limits. <b>AGI</b> (artificial general intelligence) would match people across almost everything; it does not exist yet.',
+  labLabel: 'Six systems to place',
+  lab: `<div class="labhead"><b>Where does each one fit?</b><span class="count" id="s4count"></span></div>
+    <div class="pad"><div class="g2 sp4" id="s4cards"></div>
+      <div class="fbk" id="s4fb" aria-live="polite">Place each system. The reasoning appears here.</div>
+      <div class="qz" id="s4q"></div></div>`,
+  init(API) {
+    const $ = API.$;
+    const C = [
+      ['♟️', 'A chess program that beats grandmasters but can do nothing else.', 'n', 'Superhuman at one task, useless at others. That is narrow AI.'],
+      ['💬', 'A chatbot that writes essays, explains math and writes code, but makes confident mistakes.', 'g', 'It handles many kinds of tasks, so it is often called general-purpose AI. Its mistakes show it is not human-level at everything.'],
+      ['📧', 'A spam filter that sorts your email.', 'n', 'One job: spam or not spam. That is narrow AI, even though it learns from data.'],
+      ['🚀', 'A movie spaceship computer that flies, does surgery and learns any skill in hours.', 'a', 'Human-level skill at almost everything describes AGI. So far it exists only in fiction.'],
+      ['📱', 'Face unlock on a phone.', 'n', 'It does one thing: check whether a face matches yours. Narrow AI.'],
+      ['🖼️', 'A model that describes photos, talks out loud and writes code in one chat.', 'g', 'It works across images, speech and text, so it is general-purpose. It still has clear limits and makes errors.'],
+    ];
+    const ans = API.data('s4') || {};
+    function draw() {
+      $('s4cards').innerHTML = C.map((c, i) => { const a = ans[i], ok = a === c[2];
+        return `<div class="cardx sp4c ${a ? (ok ? 'ok' : 'no') : ''}"><p><span class="emo" aria-hidden="true">${c[0]}</span> ${c[1]}</p>
+        <div class="seg sm" role="radiogroup" aria-label="${esc(c[1])}">${Object.keys(SC).map(x => `<button type="button" role="radio" data-i="${i}" data-x="${x}" aria-checked="${a === x}">${a === x ? (ok ? '✓ ' : '✗ ') : ''}${SC[x]}</button>`).join('')}</div></div>`; }).join('');
+      const n = C.filter((c, i) => ans[i] === c[2]).length;
+      $('s4count').textContent = `${n} of 6 right`;
+      if (n === C.length) API.mark('sort');
+    }
+    $('s4cards').addEventListener('click', e => { const b = e.target.closest('[data-x]'); if (!b) return;
+      const i = +b.dataset.i; ans[i] = b.dataset.x; API.data('s4', ans); draw(); const ok = ans[i] === C[i][2];
+      $('s4fb').className = 'fbk ' + (ok ? 'ok' : 'no');
+      $('s4fb').innerHTML = `<b>${ok ? 'Right.' : 'Not quite.'}</b> ${ok ? C[i][3] : 'Count its tasks. One? Many, with limits? Or almost everything a person can do?'}`;
+      const nb = $('s4cards').querySelector(`[data-i="${i}"][data-x="${b.dataset.x}"]`); nb && nb.focus(); });
+    draw();
+    quiz(API, $('s4q'), [{ q: 'Some laws and researchers call today\'s big chatbots "general-purpose AI." Does that make them AGI?', o: ['Yes: general-purpose means human-level.', 'No: they do many tasks but still fail some easy ones. When (or if) AGI arrives is debated.', 'No: they are narrow AI.'], a: 1,
+      why: 'General-purpose describes range, not human-level skill. Experts disagree about how close today\'s systems are to AGI, and there is no agreed test. Treat bold claims either way with care.', f: { 0: 'Look at the chatbot card again. What do its mistakes tell you?', 2: 'A chatbot that writes, translates and codes does more than one task.' } }], 's4q', () => API.mark('debate'));
+  }
+});
 
-        document.querySelectorAll('#data-selection-row .data-pill').forEach(p => {
-            p.onclick = () => {
-                const exp = EXPERIENCES[state.currentIndex];
-                
-                if (exp.id === 3) {
-                    // Multi-selection is explicitly active for the NLP school reminder trigger!
-                    p.classList.toggle('selected');
-                    const value = p.dataset.data;
-                    
-                    if (p.classList.contains('selected')) {
-                        if (!state.selectedData.includes(value)) {
-                            state.selectedData.push(value);
-                        }
-                    } else {
-                        state.selectedData = state.selectedData.filter(v => v !== value);
-                    }
-                } else {
-                    // Single select default
-                    document.querySelectorAll('#data-selection-row .data-pill').forEach(btn => btn.classList.remove('selected'));
-                    p.classList.add('selected');
-                    state.selectedData = [p.dataset.data];
-                }
-                
-                validateVerificationReadiness();
-            }
-        });
+/* ===== 5. My AI day ===== */
+MODULES.push({
+  id: 'm5', emo: '🗓️', g: '#b45309', title: 'My AI day', concept: 'Data about you',
+  heading: 'Your day in order: which moments use data about you?',
+  memo: ['JR', 'Jay R., tech club', '"Here is the same day in time order, with your answers. Now the privacy question: which moments take in data about you, like your face, voice, location or habits?"'],
+  analogy: 'Every app is a <em>guest at your house</em>. Some only look at the weather outside. Others look through your photo albums.',
+  tasks: [['me', 'Decide for all 12 moments: does it use data about you?']],
+  hint: 'Data about you includes your face, body, voice, location, and what you click, watch or type. Two moments are honestly "it depends."',
+  labLabel: 'Your AI day timeline',
+  lab: `<div class="labhead"><b>Your day, in time order</b><span class="count" id="s5count"></span></div>
+    <div class="pad"><div class="sptl" id="s5rows"></div>
+      <div class="fbk" id="s5fb" aria-live="polite">Your kind-of-AI answers from the last step are shown. Choose Yes or No for each moment.</div></div>`,
+  init(API) {
+    const $ = API.$;
+    const ans = API.data('s5') || {};
+    const s3 = (API.data('s3') || { k: {} }).k;
+    const ok = (c, a) => c.me === 'e' ? !!a : a === c.me;
+    function draw() {
+      $('s5rows').innerHTML = CASES.map((c, i) => { const a = ans[i], k = s3[i], good = a && ok(c, a);
+        return `<div class="sptr ${a ? (good ? 'ok' : 'no') : ''}" role="group" aria-label="${esc(c.t + ' ' + c.n)}">
+          <span class="mono sptt">${c.t}</span><span class="sptn"><span class="vd">${a ? (good ? '✓' : '✗') : ''}</span>${c.n}</span>
+          <span>${k ? `<span class="pill ${kindOk(c, k) ? 'ok' : 'no'}">${kindOk(c, k) ? '' : '✗ '}${KIND[k]}</span>` : '<span class="pill">Not answered yet</span>'}</span>
+          ${['y', 'n'].map(x => `<button type="button" class="opt ${a === x ? (good ? 'ok' : 'no') : ''}" data-i="${i}" data-a="${x}" aria-pressed="${a === x}">${x === 'y' ? 'About me' : 'Not about me'}</button>`).join('')}</div>`; }).join('');
+      const n = CASES.filter((c, i) => ok(c, ans[i])).length;
+      $('s5count').textContent = `${n} of 12 right`;
+      if (n === CASES.length) API.mark('me');
+    }
+    $('s5rows').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return;
+      const i = +b.dataset.i, c = CASES[i]; ans[i] = b.dataset.a; API.data('s5', ans); draw();
+      const good = ok(c, ans[i]), fb = $('s5fb');
+      fb.className = 'fbk ' + (good ? 'ok' : 'no');
+      fb.innerHTML = good ? `<b>${c.me === 'e' ? 'Fair answer: it depends.' : 'Right.'}</b> ${c.mw}` : `<b>Not quite.</b> Picture the moment. Does the system see, hear or record something about you as a person, or something else?`;
+      const nb = $('s5rows').querySelector(`[data-i="${i}"][data-a="${b.dataset.a}"]`); nb && nb.focus(); });
+    draw();
+  }
+});
 
-        // Toggle activity button on validate state
-        function validateVerificationReadiness() {
-            const exp = EXPERIENCES[state.currentIndex];
-            const dataReady = exp.id === 3 ? state.selectedData.length >= 1 : state.selectedData.length === 1;
-            document.getElementById('validate-answers-btn').disabled = !(state.selectedTech && dataReady);
-        }
+/* ===== 6. Check ===== */
+MODULES.push({
+  id: 'm6', emo: '✅', g: '#16a34a', title: 'Check', concept: 'Seven questions',
+  heading: 'Check your understanding',
+  memo: ['LT', 'Ms. Tran, computer science teacher', '"Seven quick questions. Your first answer counts toward your score. You can try again after you see the reasoning."'],
+  tasks: [['all', 'Answer all seven questions correctly.']],
+  hint: 'Your score uses your first answer on each question.',
+  labLabel: 'Seven-question check',
+  lab: `<div class="labhead"><b>Seven questions</b><span class="count" id="s6count"></span></div><div class="pad"><div class="qz" id="s6q"></div></div>`,
+  init(API) {
+    const items = CHECK6;
+    quiz(API, API.$('s6q'), items, 's6', () => API.mark('all'), true);
+    const upd = () => { const a = API.data('s6') || {}; API.$('s6count').textContent = `First-try score: ${items.filter((it, i) => a[i] && a[i].first === it.a).length} of ${items.length}`; };
+    API.$('s6q').addEventListener('click', upd); upd();
+  }
+});
+const CHECK6 = [
+  { q: 'A smart light turns on at 7:00 p.m. every day because of a schedule you set. Is it learning from data?', o: ['No. It follows a fixed rule you set.', 'Yes, because it is a smart device.', 'Yes, because it uses the internet.'], a: 0,
+    why: 'A schedule is a fixed rule. "Smart" or "connected" does not mean the device learns.', f: { 1: '"Smart" is a marketing word. What actually decides when it turns on?', 2: 'Being online does not make a device learn. What decides when it turns on?' } },
+  { q: 'What makes machine learning different from hand-written rules?', o: ['It runs faster.', 'It finds patterns in examples instead of following rules a person wrote.', 'It never makes mistakes.'], a: 1,
+    why: 'Learning from data is the key difference. Learned systems can still make mistakes, sometimes odd ones.', f: { 0: 'Speed is not the difference. Think about where the rules come from.', 2: 'Learned systems make mistakes too.' } },
+  { q: 'A photo app finds your friends\' faces in your pictures. What kind of AI job is that?', o: ['Recommendation', 'Speech', 'Computer vision'], a: 2,
+    why: 'Understanding what is in an image is computer vision.', f: { 0: 'Is it predicting what you will like, or looking at something?', 1: 'Is there any sound involved?' } },
+  { q: 'Which statement about the AI family tree is true?', o: ['Generative AI is a kind of deep learning, which is a kind of machine learning.', 'Computer vision and deep learning are two separate boxes that never overlap.', 'All AI learns from data.'], a: 0,
+    why: 'The boxes nest. Jobs like computer vision cut across them. Rule-based expert systems are AI that does not learn.', f: { 1: 'A vision app can be built with deep learning. Jobs and methods overlap.', 2: 'Expert systems use hand-written rules. They do not learn.' } },
+  { q: 'A site shows "Only 2 left!" on every product, every day. What is going on?', o: ['A recommendation AI tracked your clicks.', 'Computer vision counted the stock.', 'A fixed message, not AI. It may be a dark pattern called fake scarcity.'], a: 2,
+    why: 'A message that never changes is a fixed rule. If it is false, it is a dark pattern meant to rush you.', f: { 0: 'Does the message ever change based on what you do?', 1: 'Nothing is being counted. The number never changes.' } },
+  { q: 'A skin-check app says your mole is "low risk," but the mole has been growing. What should you do?', o: ['Trust the app, since AI sees what eyes cannot.', 'Show it to a doctor. An app\'s guess is not a diagnosis.', 'Take more photos until it says "high risk."'], a: 1,
+    why: 'Vision apps can miss problems. A change in a spot is a reason to see a doctor, whatever the app says.', f: { 0: 'Apps can be wrong. Who should make a medical call?', 2: 'Retaking photos does not make the app a doctor.' } },
+  { q: 'A chatbot can write, translate and code. Is it AGI?', o: ['No. It is often called general-purpose AI, but experts disagree about how close any system is to AGI.', 'Yes, it does many tasks.', 'No. It is narrow AI with one task.'], a: 0,
+    why: 'Many tasks is not the same as human-level at almost everything. The line is debated, and there is no agreed test.', f: { 1: 'Does it match people at almost everything, without basic mistakes?', 2: 'It does more than one task.' } },
+];
 
-        // Analyze input choices and reveal feedback output
-        function validateDiagnostics() {
-            const exp = EXPERIENCES[state.currentIndex];
-            const isTechPerfect = state.selectedTech === exp.tech;
-            
-            // Calculate accurate point metrics
-            let calculatedDataPoints = 0;
-            if (exp.id === 3) {
-                // Highly customized score verification for mixed inputs
-                if (state.selectedData.includes('audio')) {
-                    calculatedDataPoints += 0.5;
-                }
-                if (state.selectedData.includes('sensor')) {
-                    calculatedDataPoints += 0.5;
-                }
-            } else {
-                calculatedDataPoints = (state.selectedData[0] === exp.data[0] ? 1 : 0);
-            }
+/* ===== 7. Summary ===== */
+MODULES.push(summaryModule({
+  heading: 'Your AI Spotter summary',
+  memo: ['LT', 'Ms. Tran, computer science teacher', '"Nice work. Write a short reflection, sign your summary and save it as a PDF if your teacher asks for it."'],
+  prompt: 'Pick one app you used today. Is it fixed rules or learning from data? What kind of AI job does it do, and what data about you does it take in?',
+  takeaways: [
+    'Not everything is AI. Fixed rules, timers and sensors are not learning.',
+    'Machine learning finds patterns in examples. Deep learning and generative AI sit inside it.',
+    'Name the job (vision, language, speech, recommendation) and the method separately. Real apps often chain jobs.',
+    'Ask what data goes in, and whether it is about you.',
+    'General-purpose AI is not AGI. Where the line falls is debated.',
+  ],
+  rows(API) {
+    const s1 = API.data('s1') || {}, s3 = API.data('s3') || { k: {}, d: {}, dc: {} }, s4 = API.data('s4') || {}, s5 = API.data('s5') || {}, s6 = API.data('s6') || {};
+    const m = id => API.progress(API.modules().find(x => x.id === id)) >= 1;
+    const R1 = ['r', 'l', 'r', 'l', 'r', 'l', 'l', 'r'], R4 = ['n', 'g', 'n', 'a', 'n', 'g'];
+    const nk = CASES.filter((c, j) => s3.k[j] && kindOk(c, s3.k[j])).length, nd = CASES.filter((c, j) => s3.dc[j] && dataOk(c, s3.d[j])).length;
+    const n5 = CASES.filter((c, i) => c.me === 'e' ? !!s5[i] : s5[i] === c.me).length;
+    return [
+      ['⚙️', 'Rules or learning?', `${R1.filter((a, i) => s1[i] === a).length} of 8 tools sorted correctly`, m('m1')],
+      ['🌳', 'AI family tree', `${(API.data('s2seen') || []).length} of 6 boxes opened`, m('m2')],
+      ['🕵️', 'Spot the AI job', `Kind of AI: ${nk} of 12 · Data inputs: ${nd} of 12`, m('m3')],
+      ['🧠', 'Narrow or general?', `${R4.filter((a, i) => s4[i] === a).length} of 6 systems placed`, m('m4')],
+      ['🗓️', 'My AI day', `${n5} of 12 privacy calls right`, m('m5')],
+      ['✅', 'Check', `First-try score: ${CHECK6.filter((it, i) => s6[i] && s6[i].first === it.a).length} of 7`, m('m6')],
+    ];
+  }
+}));
 
-            state.answers.push({
-                id: exp.id,
-                techPerfect: isTechPerfect,
-                dataPoints: calculatedDataPoints,
-                selectedTechLabel: state.selectedTech,
-                selectedDataLabel: [...state.selectedData]
-            });
-
-            state.techScore += isTechPerfect ? 1 : 0;
-            state.dataScore += calculatedDataPoints;
-
-            // Structure custom premium diagnostic feedbacks
-            const techVerdictDiv = document.getElementById('tech-result-verdict');
-            const dataVerdictDiv = document.getElementById('data-result-verdict');
-
-            techVerdictDiv.innerHTML = `
-                <div class="verdict-item ${isTechPerfect ? 'verdict-correct' : 'verdict-incorrect'}">
-                    <div class="verdict-icon">${isTechPerfect ? '&#10003;' : '&#10007;'}</div>
-                    <div class="verdict-content">
-                        <span class="verdict-title-text">Architecture Evaluation: ${isTechPerfect ? 'Correct Analysis' : 'Incorrect Analysis'}</span>
-                        <div class="verdict-body-text">${exp.techExplanation}</div>
-                    </div>
-                </div>
-            `;
-
-            const isDataPerfect = calculatedDataPoints === 1;
-            const partialDataHelp = calculatedDataPoints > 0 && calculatedDataPoints < 1;
-            
-            dataVerdictDiv.innerHTML = `
-                <div class="verdict-item ${isDataPerfect ? 'verdict-correct' : 'verdict-incorrect'}">
-                    <div class="verdict-icon">${isDataPerfect ? '&#10003;' : (partialDataHelp ? 'p' : '&#10007;')}</div>
-                    <div class="verdict-content">
-                        <span class="verdict-title-text">Data Mapping: ${isDataPerfect ? 'Perfect Attribution' : (partialDataHelp ? 'Partial Attribution (+0.5)' : 'Incorrect Attribution')}</span>
-                        <div class="verdict-body-text">${exp.dataExplanation}</div>
-                    </div>
-                </div>
-            `;
-
-            // Display reveal step UI blocks
-            document.getElementById('selection-inputs-zone').style.display = 'none';
-            document.getElementById('diagnostic-results-reveal').classList.add('active');
-
-            updateTopBarIndicators();
-        }
-
-        // Go next
-        function proceedToNextObservation() {
-            state.currentIndex++;
-            if (state.currentIndex < EXPERIENCES.length) {
-                renderActiveObservation();
-            } else {
-                nextScreen('s4');
-            }
-        }
-
-        // Active indicators update
-        function updateTopBarIndicators() {
-            // Calculated values
-            const totalAnswered = state.answers.length;
-            const currentPoints = state.techScore + state.dataScore;
-            
-            // Progress Bar Percentage calculation
-            const progressPct = (totalAnswered / 12) * 100;
-            
-            // DOM Elements Updates
-            document.getElementById('answered-count').innerText = `${totalAnswered} / 12`;
-            document.getElementById('correct-count').innerText = `${Math.floor(currentPoints)}`;
-            document.getElementById('progress-bar-fill').style.width = `${progressPct}%`;
-
-            // Active Sidebar metrics inside diagnostics layout
-            const analysisIndexDisplay = document.getElementById('sidebar-analysis-file');
-            if (analysisIndexDisplay) {
-                const stepCount = Math.min(state.currentIndex + 1, 12);
-                analysisIndexDisplay.innerText = `${stepCount} / 12`;
-            }
-            
-            const runningAccDisplay = document.getElementById('sidebar-running-acc');
-            if (runningAccDisplay) {
-                if (totalAnswered > 0) {
-                    const maximumPossiblePoints = totalAnswered * 2;
-                    const accuracyPercent = Math.round((currentPoints / maximumPossiblePoints) * 100);
-                    runningAccDisplay.innerText = `${accuracyPercent}%`;
-                } else {
-                    runningAccDisplay.innerText = `0%`;
-                }
-            }
-
-            const correctArchDisplay = document.getElementById('sidebar-correct-arch');
-            if (correctArchDisplay) {
-                correctArchDisplay.innerText = `${state.techScore} / 12`;
-            }
-        }
-
-        // Visual logarithmic horizontal timeline log render (S4)
-        function renderTimelineNodes() {
-            const container = document.getElementById('timeline-node-container');
-            container.innerHTML = '';
-
-            EXPERIENCES.forEach((exp, idx) => {
-                const outcome = state.answers[idx];
-                const nodeDiv = document.createElement('div');
-                nodeDiv.className = 'timeline-node';
-
-                const pointsGot = outcome ? (outcome.techPerfect ? 1 : 0) + outcome.dataPoints : 0;
-                const statusClass = pointsGot >= 1.5 ? 'success' : 'error';
-                const statusSym = pointsGot >= 1.5 ? '&#10003;' : '&#10007;';
-
-                nodeDiv.innerHTML = `
-                    <div class="timeline-node-time">${exp.time}</div>
-                    <div class="timeline-node-dot ${statusClass}">${statusSym}</div>
-                    <div class="timeline-node-title">${exp.title}</div>
-                    <div style="font-size:0.65rem; font-weight:700; color:var(--text-muted); margin-top:0.25rem;">+${pointsGot} Pts</div>
-                `;
-                container.appendChild(nodeDiv);
-            });
-        }
-
-        // Completion audit and grading reports
-        function renderFinalAnalystReport() {
-            const combinedScore = state.techScore + state.dataScore;
-            document.getElementById('report-final-score').innerText = `${Math.floor(combinedScore)} / 24`;
-
-            // Grading algorithm matching professional master parameters
-            let finalRank = "Junior Field Scout";
-            let rankClass = "Analyst Junior";
-            let reviewNotes = "";
-
-            if (combinedScore >= 22) {
-                finalRank = "Principal Systems Architect";
-                reviewNotes = "Remarkable logic. You have absolute precision in segmenting transformer probabilities, visual pixel processing pipelines, and joint multimodal spaces. Your design mindset is aligned for immediate deployment to cloud infrastructure teams.";
-            } else if (combinedScore >= 17) {
-                finalRank = "Senior Solutions Analyst";
-                reviewNotes = "Excellent accuracy! You easily recognize the core separation between behavioral streams (used in recommendation engines) and direct raw telemetry. Keep auditing real-world edge cases to step into Principal grade.";
-            } else if (combinedScore >= 11) {
-                finalRank = "Technology Field Analyst";
-                reviewNotes = "Good initial metrics. You are successfully building up core intuition of machine learning layers. Be careful to remember that camera-based biometrics are always direct Computer Vision operations, while multi-dimensional tasks fall under Multimodal AI.";
-            } else {
-                finalRank = "Associate Systems Scout";
-                reviewNotes = "Solid effort. To improve your precision rank, carefully read through the Spotter guide cards. Pay special attention to what constitutes Behavioral metadata (clicks and delays) versus active Natural Language Processing (spoken intents).";
-            }
-
-            document.getElementById('report-analyst-badge').innerText = finalRank;
-
-            // Generate category Mastery levels bars
-            const domains = [
-                { name: "LLM / Transformer", key: "LLM", max: 2 },
-                { name: "Computer Vision", key: "CV", max: 3 },
-                { name: "Recommendation", key: "REC", max: 4 },
-                { name: "Natural Language", key: "NLP", max: 2 },
-                { name: "Multimodal Reasoning", key: "MULTI", max: 1 }
-            ];
-
-            const masteryBreakdown = {
-                LLM: 0,
-                CV: 0,
-                REC: 0,
-                NLP: 0,
-                MULTI: 0
-            };
-
-            state.answers.forEach((ans, idx) => {
-                const targetArch = EXPERIENCES[idx].tech;
-                if (ans.techPerfect && targetArch in masteryBreakdown) {
-                    masteryBreakdown[targetArch]++;
-                }
-            });
-
-            const barsContainer = document.getElementById('mastery-bars-container');
-            barsContainer.innerHTML = '';
-
-            domains.forEach(d => {
-                const score = masteryBreakdown[d.key];
-                const pct = (score / d.max) * 100;
-                
-                barsContainer.innerHTML += `
-                    <div class="mastery-row-item">
-                        <div class="mastery-row-header">
-                            <span class="mastery-name">${d.name}</span>
-                            <span class="mastery-count">${score} / ${d.max}</span>
-                        </div>
-                        <div class="mastery-bar-track">
-                            <div class="mastery-bar-fill" style="width: ${pct}%"></div>
-                        </div>
-                    </div>
-                `;
-            });
-
-            document.getElementById('narrative-expert-notes').innerHTML = `
-                <p><strong>Educational Diagnostics Audit:</strong> ${reviewNotes}</p>
-            `;
-        }
-
-        // Full app session reset
-        function resetActivity() {
-            state = {
-                currentIndex: 0,
-                answers: [],
-                techScore: 0,
-                dataScore: 0,
-                selectedTech: null,
-                selectedData: []
-            };
-            
-            updateTopBarIndicators();
-            nextScreen('s1');
-        }
-    </script>
+boot();
+</script>
 </body>
 </html>
