@@ -8,7 +8,7 @@ RING AI (Region Investing in Next Generation): hands-on AI labs for high school 
 |---|---|
 | Audience | Students |
 | Format | Labs |
-| Pages | 16 |
+| Pages | 15 |
 
 ## Pages
 
@@ -27,7 +27,8 @@ RING AI (Region Investing in Next Generation): hands-on AI labs for high school 
 - [Ethical Autopsy](https://jjirik77.github.io/ring_ai/autopsy.html)
 - [AI Vocabulary Studio](https://jjirik77.github.io/ring_ai/terms_unit1.html)
 - [Ethics Vocabulary Studio](https://jjirik77.github.io/ring_ai/terms_unit2.html)
-- [Night Shift: Inside a Security Operations Center](https://jjirik77.github.io/ring_ai/soc.html)
+
+The bonus cybersecurity lab, Night Shift, now lives in [Cybersecurity Labs](https://jjirik77.github.io/cyber_labs/night_shift.html).
 
 Old addresses still work: `index.html` opens the Teaching Library, `similarity.html` opens VectorVerse and `ai_technology.html` opens AI Spotter.
 
